@@ -22,7 +22,8 @@
     "test": "node --test \"test/*.test.mjs\"",
     "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"server/**\" --test-coverage-include=\"public/js/**\" --test-coverage-lines=39 \"test/*.test.mjs\"",
     "check": "npm run check:hygiene && npm run check:version && npm run check:sw && npm test",
-    "test:e2e": "node --test test/e2e-smoke.spec.mjs test/e2e-local-shelf.spec.mjs"
+    "test:e2e": "node --test test/e2e-smoke.spec.mjs test/e2e-local-shelf.spec.mjs",
+    "test:visual": "node --test test/e2e-visual.spec.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

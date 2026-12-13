@@ -108,6 +108,9 @@ jobs:
       - name: Run minimal Playwright E2E smoke suite
         run: npm run test:e2e
 
+      - name: Run Playwright headless visual & layout regression suite
+        run: npm run test:visual
+
   docker-smoke:
     name: Docker Build & Vulnerability Scan
     runs-on: ubuntu-latest
