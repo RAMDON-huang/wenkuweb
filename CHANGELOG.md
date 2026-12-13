@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.7 (2026-12-13)
+- **工程基座优化（无功能与对外行为变化）**：
+  - **代码格式统一**：启用 Biome formatter（`npm run format` / `npm run format:check`）并完成全量格式化，配套新增 `.git-blame-ignore-revs`、`.editorconfig` 与 `.gitattributes` 统一换行与缩进约定。
+  - **静态质量与类型检查**：开启 Biome `recommended` 规则集并应用安全自动修复；在开发依赖引入 `typescript@5` 与 `@types/node@22`，通过 `tsconfig.server.json`（`checkJs` + JSDoc，`npm run typecheck`）完成服务端全量类型校验且零运行时依赖侵入。
+  - **服务端纯逻辑拆分与测试补强**：从 `server.js` 拆出 `server/toc.js` 与 `server/progress-store.js`；新增 `test/toc.test.mjs`、`test/progress-store.test.mjs`、`test/http-util.test.mjs` 与 `test/profile-schema.test.mjs`（新增 11 条单元测试），并配置 `npm run test:coverage` 行覆盖率 `>= 33%` 门禁。
+  - **依赖安全升级**：将开发依赖 `playwright` 升级至 `1.55.1` 修复高危证书校验漏洞（`npm audit` 0 vulnerabilities）。
+  - **CI 与开源治理完善**：重组 `.github/workflows/ci.yml`（新增 `quality` 门禁任务与 Node 22/24 测试矩阵），新增基于 tag 的自动发布工作流 `.github/workflows/release.yml`、`.github/dependabot.yml`、中文行为准则 `CODE_OF_CONDUCT.md` 与功能建议模板 `feature_request.yml`；更新 `CONTRIBUTING.md`、`docs/ARCHITECTURE.md` 并新增 `docs/README.md`、`docs/DECISIONS.md` 与 `docs/ROADMAP.md`。
+
 ## v0.9.6 (2026-12-12)
 - **线上可用性与安全缺陷修复**：
   - 修复 `Dockerfile` `HEALTHCHECK` 请求 `/api/library` 导致开启邀请码门禁后容器持续报 `unhealthy` 的问题，改为请求免鉴权的 `/api/health`。

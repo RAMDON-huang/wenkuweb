@@ -1,7 +1,7 @@
 services:
   wenkuweb:
     build: .
-    image: wenkuweb:${WENKUWEB_VERSION:-0.9.6}
+    image: wenkuweb:${WENKUWEB_VERSION:-0.9.7}
     container_name: wenkuweb
     restart: unless-stopped
     ports:
