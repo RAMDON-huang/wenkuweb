@@ -33,11 +33,7 @@ const SHEET_SELECTOR = [
   '.wk-sheet-backdrop',
 ].join(',');
 
-const SURFACE_SELECTOR = [
-  '.archive-backdrop',
-  '.archive-registration',
-  '.palette-preview',
-].join(',');
+const SURFACE_SELECTOR = ['.archive-backdrop', '.archive-registration', '.palette-preview'].join(',');
 
 /* ------------------------------------------------------------------ *
  * 颜色工具
@@ -54,8 +50,16 @@ function parseColor(css) {
   const hex = value.match(/^#([0-9a-f]{3,8})$/i);
   if (hex) {
     let h = hex[1];
-    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-    if (h.length === 4) h = h.split('').map((c) => c + c).join('');
+    if (h.length === 3)
+      h = h
+        .split('')
+        .map((c) => c + c)
+        .join('');
+    if (h.length === 4)
+      h = h
+        .split('')
+        .map((c) => c + c)
+        .join('');
     return {
       r: parseInt(h.slice(0, 2), 16),
       g: parseInt(h.slice(2, 4), 16),
@@ -122,9 +126,7 @@ export function drawHalftone(ctx, bounds, options = {}) {
           strength = v;
           break;
         case 'radial':
-          strength = radialExtent <= 0
-            ? 0
-            : 1 - Math.hypot(u - focus[0], v - focus[1]) / radialExtent;
+          strength = radialExtent <= 0 ? 0 : 1 - Math.hypot(u - focus[0], v - focus[1]) / radialExtent;
           break;
         default:
           strength = 1;
@@ -178,7 +180,7 @@ export function mountHalftone(host, options = {}) {
     const ctx = canvas.getContext('2d');
     if (ctx && rect.width > 0 && rect.height > 0) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const dpr = (window.devicePixelRatio || 1);
+      const dpr = window.devicePixelRatio || 1;
       ctx.scale(dpr, dpr);
       drawHalftone(ctx, { left: 0, top: 0, width: rect.width, height: rect.height }, options);
     }
@@ -205,7 +207,8 @@ function safeAreaTop() {
   if (safeTop != null) return safeTop;
   if (typeof document === 'undefined') return 0;
   const probe = document.createElement('div');
-  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+  probe.style.cssText =
+    'position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
   document.documentElement.appendChild(probe);
   safeTop = probe.getBoundingClientRect().height || 0;
   probe.remove();
@@ -405,7 +408,9 @@ export function refreshHalftoneSurfaces() {
   refreshScheduled = false;
   safeTop = null;
   document.querySelectorAll('.archive-backdrop').forEach((host) => host.__wkHalftoneCanvas && drawBackdrop(host));
-  document.querySelectorAll('.archive-registration, .palette-preview').forEach((host) => host.__wkHalftoneReg && drawRegistration(host));
+  document
+    .querySelectorAll('.archive-registration, .palette-preview')
+    .forEach((host) => host.__wkHalftoneReg && drawRegistration(host));
 }
 
 /** 卸载所有 Canvas 覆盖层，恢复 CSS（调试/降级用） */

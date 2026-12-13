@@ -44,12 +44,7 @@ const INDEX_MAGIC = 'WKDIDX01';
 const INDEX_HEADER_BYTES = 32;
 const INDEX_ENTRY_BYTES = 12;
 const SUPPORTED_TYPES = new Set(['m', 'h', 'g', 't', 'x', 'y', 'k', 'w', 'n']);
-const FILE_SUFFIXES = [
-  '.idx.gz', '.dict.dz',
-  '.idx', '.dict', '.ifo', '.syn',
-  '.mdx', '.mdd',
-  '.mobi', '.prc', '.azw',
-];
+const FILE_SUFFIXES = ['.idx.gz', '.dict.dz', '.idx', '.dict', '.ifo', '.syn', '.mdx', '.mdd', '.mobi', '.prc', '.azw'];
 
 // MDict 2.x（MDX/MDD）限制：与 Flutter 版 dictionary_validation.dart 对齐。
 const MDX_MAGIC = 'WKMDX01';
@@ -552,7 +547,9 @@ async function inflateZlib(bytes, expected, label) {
       if (!value || !value.byteLength) continue;
       total += value.byteLength;
       if (expected && total > expected) {
-        try { await reader.cancel(); } catch {}
+        try {
+          await reader.cancel();
+        } catch {}
         throw new Error(`${label}展开后超过声明大小`);
       }
       chunks.push(value);
@@ -713,14 +710,22 @@ async function parseMdictDescriptor(bytes, isMdd) {
       pos = last.next;
       const compressed = num(width);
       const expanded = num(width);
-      if (compressed < 8 || compressed > MDX_MAX_BLOCK_BYTES + 65536 || expanded < 8 || expanded > MDX_MAX_BLOCK_BYTES) {
+      if (
+        compressed < 8 ||
+        compressed > MDX_MAX_BLOCK_BYTES + 65536 ||
+        expanded < 8 ||
+        expanded > MDX_MAX_BLOCK_BYTES
+      ) {
         throw new Error('MDX 索引块大小无效');
       }
       blocks.push({ count, compressed, expanded });
     }
     let compressedKeys = 0;
     let expandedKeys = 0;
-    for (const block of blocks) { compressedKeys += block.compressed; expandedKeys += block.expanded; }
+    for (const block of blocks) {
+      compressedKeys += block.compressed;
+      expandedKeys += block.expanded;
+    }
     if (compressedKeys !== keyBlockBytes) throw new Error('MDX 索引块长度与文件声明不一致');
     if (expandedKeys > MDX_MAX_KEYS_BYTES) throw new Error('MDX 索引展开后超过 64 MiB');
     let blockCursor = keyBlocksStart;
@@ -781,7 +786,7 @@ async function parseMdictDescriptor(bytes, isMdd) {
   keyEntries.sort((a, b) => {
     const folded = compareFold(a.word, b.word);
     if (folded !== 0) return folded;
-    return a.word === b.word ? a.offset - b.offset : (a.word < b.word ? -1 : 1);
+    return a.word === b.word ? a.offset - b.offset : a.word < b.word ? -1 : 1;
   });
   for (const entry of keyEntries) entry.fold = foldAscii(entry.word);
   const offsets = [...new Set(keyEntries.map((entry) => entry.offset))].sort((a, b) => a - b);
@@ -856,7 +861,10 @@ async function buildMdictIndex(descriptor, entries) {
   view.setUint32(36, descriptor.recordOffsets.length);
   new Uint32Array(buffer, headerBytes, count + 1).set(wordStarts);
   let position = wordsOffset;
-  for (const part of wordParts) { bytes.set(part, position); position += part.length; }
+  for (const part of wordParts) {
+    bytes.set(part, position);
+    position += part.length;
+  }
   // offsetsOffset 可能不是 4 的倍数（UTF-8 词头长度不定），用 DataView 写入。
   for (let i = 0; i < count; i += 1) view.setUint32(offsetsOffset + i * 4, offsets[i]);
   return buffer;
@@ -964,7 +972,10 @@ async function readMdictRecord(reader, offset, maximum) {
   if (chunks.length === 1) return chunks[0];
   const output = new Uint8Array(length);
   let position = 0;
-  for (const chunk of chunks) { output.set(chunk, position); position += chunk.length; }
+  for (const chunk of chunks) {
+    output.set(chunk, position);
+    position += chunk.length;
+  }
   return output;
 }
 
@@ -979,8 +990,13 @@ function mdictResourceKey(source) {
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|bmp|svg)$/i;
 const IMAGE_MIME = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
-  webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  bmp: 'image/bmp',
+  svg: 'image/svg+xml',
 };
 
 async function findMdictEntry(reader, word) {
@@ -1174,14 +1190,26 @@ async function importMdictGroup(group) {
   try {
     tx.objectStore(STORE_META).add(meta);
     tx.objectStore(STORE_INDEX).put({ id, kind: 'mdict', index: indexBuffer, descriptor });
-    tx.objectStore(STORE_DATA).put({ id, kind: 'mdict', data: bodyBlobOf(mdxEntry.file), length: descriptor.payloadTotal });
+    tx.objectStore(STORE_DATA).put({
+      id,
+      kind: 'mdict',
+      data: bodyBlobOf(mdxEntry.file),
+      length: descriptor.payloadTotal,
+    });
     for (const record of resourceRecords) {
-      tx.objectStore(STORE_INDEX).put({ id: record.id, kind: 'mdd', index: record.index, descriptor: record.descriptor });
+      tx.objectStore(STORE_INDEX).put({
+        id: record.id,
+        kind: 'mdd',
+        index: record.index,
+        descriptor: record.descriptor,
+      });
       tx.objectStore(STORE_DATA).put({ id: record.id, kind: 'mdd', data: record.blob, length: record.dataBytes });
     }
     await done;
   } catch (error) {
-    try { tx.abort(); } catch {}
+    try {
+      tx.abort();
+    } catch {}
     throw error;
   }
   metas = [...metas, meta].sort((a, b) => a.order - b.order);
@@ -1201,10 +1229,12 @@ async function loadMdictDictionary(meta) {
     idbResult(tx.objectStore(STORE_DATA).get(meta.id)),
   ]);
   const resourceRecords = await Promise.all(
-    (meta.resources || []).map((resource) => Promise.all([
-      idbResult(tx.objectStore(STORE_INDEX).get(resource.id)),
-      idbResult(tx.objectStore(STORE_DATA).get(resource.id)),
-    ]))
+    (meta.resources || []).map((resource) =>
+      Promise.all([
+        idbResult(tx.objectStore(STORE_INDEX).get(resource.id)),
+        idbResult(tx.objectStore(STORE_DATA).get(resource.id)),
+      ])
+    )
   );
   await done;
   if (!indexRecord || !(indexRecord.index instanceof ArrayBuffer) || !indexRecord.descriptor) {
@@ -1296,16 +1326,22 @@ function palmDocDecompress(input) {
   while (i < input.length) {
     const c = input[i++];
     if (c === 0) {
-      ensure(1); out[o++] = 0;
+      ensure(1);
+      out[o++] = 0;
     } else if (c <= 8) {
       ensure(c);
       for (let n = 0; n < c && i < input.length; n += 1) out[o++] = input[i++];
     } else if (c <= 0x7f) {
-      ensure(1); out[o++] = c;
+      ensure(1);
+      out[o++] = c;
     } else if (c <= 0xbf) {
-      ensure(2); out[o++] = c; if (i < input.length) out[o++] = input[i++];
+      ensure(2);
+      out[o++] = c;
+      if (i < input.length) out[o++] = input[i++];
     } else if (c >= 0xc0) {
-      ensure(2); out[o++] = 0x20; out[o++] = c ^ 0x80;
+      ensure(2);
+      out[o++] = 0x20;
+      out[o++] = c ^ 0x80;
     }
   }
   return out.subarray(0, o);
@@ -1355,8 +1391,11 @@ function mobiExth(bytes, start, end) {
 function decodeMobiText(bytes, encoding) {
   if (encoding === 65001) return decodeUtf8(bytes, 'MOBI 文本');
   if (encoding === 1252) {
-    try { return new TextDecoder('windows-1252').decode(bytes); }
-    catch { return String.fromCharCode(...bytes); }
+    try {
+      return new TextDecoder('windows-1252').decode(bytes);
+    } catch {
+      return String.fromCharCode(...bytes);
+    }
   }
   throw new Error('暂不支持此 MOBI 文本编码（仅支持 UTF-8 / Windows-1252）');
 }
@@ -1389,7 +1428,10 @@ async function parseMobiDictionary(bytes) {
   }
   const joined = new Uint8Array(total);
   let position = 0;
-  for (const chunk of chunks) { joined.set(chunk, position); position += chunk.length; }
+  for (const chunk of chunks) {
+    joined.set(chunk, position);
+    position += chunk.length;
+  }
   let textBytes = joined;
   if (compression === 2 && textLength < joined.length) textBytes = joined.subarray(0, textLength);
   if (record0.length < 24 || String.fromCharCode(...record0.subarray(16, 20)) !== 'MOBI') {
@@ -1400,16 +1442,25 @@ async function parseMobiDictionary(bytes) {
   const text = decodeMobiText(textBytes, encoding);
   const exthStart = records[0] + 16 + mobiHeaderLength;
   const exth = mobiExth(bytes, exthStart, records[1]);
-  const pdbName = String.fromCharCode(...bytes.subarray(0, 32)).replace(/\0+$/, '').trim();
+  const pdbName = String.fromCharCode(...bytes.subarray(0, 32))
+    .replace(/\0+$/, '')
+    .trim();
   const titleBytes = exth.get(503) || exth.get(100);
-  const title = (titleBytes ? decodeMobiText(titleBytes, encoding) : pdbName).replace(/<[^>]+>/g, '').trim().slice(0, 160) || 'MOBI 词典';
+  const title =
+    (titleBytes ? decodeMobiText(titleBytes, encoding) : pdbName)
+      .replace(/<[^>]+>/g, '')
+      .trim()
+      .slice(0, 160) || 'MOBI 词典';
   const dictionaryShortName = exth.get(401) ? decodeMobiText(exth.get(401), encoding).trim() : '';
   let indxDetected = false;
   for (let i = 1; i < count; i += 1) {
     const start = records[i];
     if (start + 4 > bytes.length) break;
     const magic = String.fromCharCode(...bytes.subarray(start, start + 4));
-    if (magic === 'INDX' || magic === 'TAGX') { indxDetected = true; break; }
+    if (magic === 'INDX' || magic === 'TAGX') {
+      indxDetected = true;
+      break;
+    }
   }
   const entries = extractMobiOrthEntries(text);
   if (!entries.length) {
@@ -1454,7 +1505,7 @@ async function importMobiGroup(group) {
   const parsed = await parseMobiDictionary(bytes);
   const entries = parsed.entries.slice().sort((a, b) => {
     const folded = compareFold(a.word, b.word);
-    return folded !== 0 ? folded : (a.word < b.word ? -1 : 1);
+    return folded !== 0 ? folded : a.word < b.word ? -1 : 1;
   });
   const order = metas.reduce((max, meta) => Math.max(max, meta.order), 0) + 1;
   const id = createId('mobi');
@@ -1474,7 +1525,11 @@ async function importMobiGroup(group) {
   const tx = db.transaction([STORE_META, STORE_INDEX], 'readwrite');
   const done = transactionDone(tx);
   tx.objectStore(STORE_META).add(meta);
-  tx.objectStore(STORE_INDEX).put({ id, kind: 'mobi', entries: entries.map((entry) => ({ word: entry.word, html: entry.html, definition: entry.definition })) });
+  tx.objectStore(STORE_INDEX).put({
+    id,
+    kind: 'mobi',
+    entries: entries.map((entry) => ({ word: entry.word, html: entry.html, definition: entry.definition })),
+  });
   await done;
   metas = [...metas, meta].sort((a, b) => a.order - b.order);
   return meta;
@@ -1786,11 +1841,12 @@ export async function lookup(text) {
         const dict = await loadDictionary(meta);
         const loadDone = now();
         const queryStarted = now();
-        const definitions = meta.format === 'mdict'
-          ? await queryMdict(dict, target)
-          : meta.format === 'mobi'
-            ? queryMobi(dict, target)
-            : await queryDictionary(dict, target);
+        const definitions =
+          meta.format === 'mdict'
+            ? await queryMdict(dict, target)
+            : meta.format === 'mobi'
+              ? queryMobi(dict, target)
+              : await queryDictionary(dict, target);
         const queryDone = now();
         return {
           meta,
@@ -2062,7 +2118,10 @@ function htmlToText(value) {
   text = text.replace(/<\/(p|div|li|ul|ol|tr|td|th|h[1-6]|section|dd|dt|blockquote)\s*>/gi, '\n');
   text = text.replace(/<[^>]*>/g, '');
   text = decodeEntities(text);
-  return text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return text
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 function decodeEntities(value) {
@@ -2077,7 +2136,8 @@ function decodeEntities(value) {
   }
   return value.replace(/&(amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);/gi, (match, entity) => {
     if (entity[0] === '#') {
-      const code = entity[1] === 'x' || entity[1] === 'X' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
+      const code =
+        entity[1] === 'x' || entity[1] === 'X' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10);
       return Number.isFinite(code) ? String.fromCodePoint(code) : match;
     }
     const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -2256,5 +2316,3 @@ export const __test__ = {
 if (typeof window !== 'undefined') {
   window.wkDictionary = api;
 }
-
-

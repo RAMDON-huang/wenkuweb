@@ -115,7 +115,9 @@ export function sanitizeCssValue(prop, rawValue) {
     if ((unit === '%' || unit === 'em' || unit === 'rem') && Math.abs(n) > 400) return null;
     return `${n}${unit}`;
   }
-  if (/^(margin|padding|border|letter-spacing|word-spacing|text-indent|border-radius|text-underline-offset)/.test(prop)) {
+  if (
+    /^(margin|padding|border|letter-spacing|word-spacing|text-indent|border-radius|text-underline-offset)/.test(prop)
+  ) {
     const nums = value.match(/-?[\d.]+/g);
     if (!nums) return null;
     if (nums.some((n) => Math.abs(Number(n)) > 400)) return null;
@@ -154,7 +156,8 @@ export function sanitizeDeclarations(text) {
  * ------------------------------------------------------------------ */
 
 const SKIP_SELECTOR = /(::|:hover|:focus|:active|:visited|:link|:target|:before|:after|:first-letter|:first-line)/i;
-const ALLOWED_PSEUDO = /:((first|last|only)-child|nth-child\([^)]*\)|nth-of-type\([^)]*\)|first-of-type|last-of-type|not\([^)]*\)|root)/gi;
+const ALLOWED_PSEUDO =
+  /:((first|last|only)-child|nth-child\([^)]*\)|nth-of-type\([^)]*\)|first-of-type|last-of-type|not\([^)]*\)|root)/gi;
 
 function selectorSpecificity(selector) {
   let s = selector.replace(ALLOWED_PSEUDO, '');
@@ -501,7 +504,9 @@ export function buildRichChapter(doc, { chapterLabel = '', respectBookSpacing = 
     return !el.parentElement?.closest('blockquote, figure');
   });
 
-  let blocks = rawBlocks.filter((el) => el.tagName === 'HR' || (el.textContent || '').trim() || el.querySelector('img'));
+  let blocks = rawBlocks.filter(
+    (el) => el.tagName === 'HR' || (el.textContent || '').trim() || el.querySelector('img')
+  );
   if (!blocks.length && body.textContent?.trim()) {
     const p = doc.createElement('p');
     p.textContent = body.textContent.trim();
@@ -552,7 +557,9 @@ export function buildRichChapter(doc, { chapterLabel = '', respectBookSpacing = 
     const breakBefore = /(page|column|always)/i.test(
       `${styleMap['break-before'] || ''} ${styleMap['page-break-before'] || ''}`
     );
-    const breakAfter = /(page|column|always)/i.test(`${styleMap['break-after'] || ''} ${styleMap['page-break-after'] || ''}`);
+    const breakAfter = /(page|column|always)/i.test(
+      `${styleMap['break-after'] || ''} ${styleMap['page-break-after'] || ''}`
+    );
 
     if (!allowsIndent) outNode.style.setProperty('text-indent', '0');
     outNode.classList.toggle('r-no-indent', !allowsIndent);
@@ -561,7 +568,18 @@ export function buildRichChapter(doc, { chapterLabel = '', respectBookSpacing = 
 
     // 尊重原书段距：保留作者 margin/padding；否则交给 AA 的全局段距。
     if (!respectBookSpacing) {
-      for (const prop of ['margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left']) {
+      for (const prop of [
+        'margin',
+        'margin-top',
+        'margin-right',
+        'margin-bottom',
+        'margin-left',
+        'padding',
+        'padding-top',
+        'padding-right',
+        'padding-bottom',
+        'padding-left',
+      ]) {
         outNode.style.removeProperty(prop);
       }
     }
@@ -619,7 +637,11 @@ export function buildRichChapter(doc, { chapterLabel = '', respectBookSpacing = 
       paddingTop: px(styleMap['padding-top']),
       paddingBottom: px(styleMap['padding-bottom']),
     });
-    outNode.querySelectorAll?.('script, style, link, iframe, object, embed, frame, frameset, base, meta, form, input, button, textarea, select, noscript, template').forEach((n) => n.remove());
+    outNode
+      .querySelectorAll?.(
+        'script, style, link, iframe, object, embed, frame, frameset, base, meta, form, input, button, textarea, select, noscript, template'
+      )
+      .forEach((n) => n.remove());
     for (const node of [outNode, ...(outNode.querySelectorAll?.('*') || [])]) {
       for (const attr of [...(node.attributes || [])]) {
         const name = attr.name.toLowerCase();
@@ -627,8 +649,17 @@ export function buildRichChapter(doc, { chapterLabel = '', respectBookSpacing = 
           node.removeAttribute(attr.name);
           continue;
         }
-        if (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action' || name === 'poster' || name === 'data') {
-          const val = String(attr.value || '').replace(/[\u0000-\u001F\u007F\s]+/g, '').toLowerCase();
+        if (
+          name === 'href' ||
+          name === 'src' ||
+          name === 'xlink:href' ||
+          name === 'action' ||
+          name === 'poster' ||
+          name === 'data'
+        ) {
+          const val = String(attr.value || '')
+            .replace(/[\u0000-\u001F\u007F\s]+/g, '')
+            .toLowerCase();
           if (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html')) {
             node.removeAttribute(attr.name);
           }

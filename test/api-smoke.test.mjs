@@ -94,53 +94,59 @@ test('HTTP API critical-path smoke & contract regression suite', async (t) => {
   let adminCookie = '';
   let createdBookId = '';
 
-  await t.test(`1. /api/health returns version ${PKG_VERSION} and security headers; /api/library starts empty`, async () => {
-    const healthRes = await fetch(`${baseUrl}/api/health`);
-    assert.equal(healthRes.status, 200);
-    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
-    assert.equal(healthRes.headers.get('x-frame-options'), 'SAMEORIGIN');
-    const health = await healthRes.json();
-    assert.equal(health.ok, true);
-    assert.equal(health.version, PKG_VERSION);
-    assert.ok(health.buildId);
+  await t.test(
+    `1. /api/health returns version ${PKG_VERSION} and security headers; /api/library starts empty`,
+    async () => {
+      const healthRes = await fetch(`${baseUrl}/api/health`);
+      assert.equal(healthRes.status, 200);
+      assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(healthRes.headers.get('x-frame-options'), 'SAMEORIGIN');
+      const health = await healthRes.json();
+      assert.equal(health.ok, true);
+      assert.equal(health.version, PKG_VERSION);
+      assert.ok(health.buildId);
 
-    const libRes = await fetch(`${baseUrl}/api/library`);
-    assert.equal(libRes.status, 200);
-    const lib = await libRes.json();
-    assert.ok(Array.isArray(lib.books));
-    assert.equal(lib.books.length, 0);
-    assert.ok(lib.reader);
-  });
+      const libRes = await fetch(`${baseUrl}/api/library`);
+      assert.equal(libRes.status, 200);
+      const lib = await libRes.json();
+      assert.ok(Array.isArray(lib.books));
+      assert.equal(lib.books.length, 0);
+      assert.ok(lib.reader);
+    }
+  );
 
-  await t.test('2. Admin auth blocks unauthenticated requests, rejects bad password, and sets HttpOnly cookie', async () => {
-    const unauth = await fetch(`${baseUrl}/api/admin/status`);
-    assert.equal(unauth.status, 403);
+  await t.test(
+    '2. Admin auth blocks unauthenticated requests, rejects bad password, and sets HttpOnly cookie',
+    async () => {
+      const unauth = await fetch(`${baseUrl}/api/admin/status`);
+      assert.equal(unauth.status, 403);
 
-    const badLogin = await fetch(`${baseUrl}/api/admin/login`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password: 'wrong-password' }),
-    });
-    assert.equal(badLogin.status, 401);
+      const badLogin = await fetch(`${baseUrl}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: 'wrong-password' }),
+      });
+      assert.equal(badLogin.status, 401);
 
-    const okLogin = await fetch(`${baseUrl}/api/admin/login`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ password: ADMIN_TOKEN }),
-    });
-    assert.equal(okLogin.status, 200);
-    const setCookieHeader = okLogin.headers.get('set-cookie') || '';
-    assert.match(setCookieHeader, /HttpOnly/i);
-    adminCookie = extractCookie(okLogin, 'wk_admin');
-    assert.ok(adminCookie.startsWith('wk_admin='));
+      const okLogin = await fetch(`${baseUrl}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ password: ADMIN_TOKEN }),
+      });
+      assert.equal(okLogin.status, 200);
+      const setCookieHeader = okLogin.headers.get('set-cookie') || '';
+      assert.match(setCookieHeader, /HttpOnly/i);
+      adminCookie = extractCookie(okLogin, 'wk_admin');
+      assert.ok(adminCookie.startsWith('wk_admin='));
 
-    const sessRes = await fetch(`${baseUrl}/api/admin/session`, {
-      headers: { cookie: adminCookie },
-    });
-    assert.equal(sessRes.status, 200);
-    const sess = await sessRes.json();
-    assert.equal(sess.admin, true);
-  });
+      const sessRes = await fetch(`${baseUrl}/api/admin/session`, {
+        headers: { cookie: adminCookie },
+      });
+      assert.equal(sessRes.status, 200);
+      const sess = await sessRes.json();
+      assert.equal(sess.admin, true);
+    }
+  );
 
   await t.test('3. Invite gate blocks anonymous /api/library until verified with valid invite code', async () => {
     const enableRes = await fetch(`${baseUrl}/api/admin/config`, {

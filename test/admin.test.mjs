@@ -69,8 +69,12 @@ test('server/admin: auth boundaries (no token, wrong token, bearer, cookie) and 
     progressDir,
     inboxDir,
     getLibrary: () => library,
-    setLibrary: (next) => { library = next; },
-    saveLibrary: async () => { saveCalls += 1; },
+    setLibrary: (next) => {
+      library = next;
+    },
+    saveLibrary: async () => {
+      saveCalls += 1;
+    },
     storeBook: async () => ({ ok: true }),
     deleteBookById: async () => false,
     writeCover: async () => null,

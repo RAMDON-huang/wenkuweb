@@ -73,8 +73,14 @@ if (!fs.existsSync(envExamplePath)) {
 const pkgPath = path.join(ROOT, 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 check(pkg.private !== true, 'package.json must not have "private": true for open-source release');
-check(pkg.license === 'GPL-3.0-or-later', `package.json license expected "GPL-3.0-or-later", got ${JSON.stringify(pkg.license)}`);
-check(pkg.engines?.node === '>=22.0.0', `package.json engines.node expected ">=22.0.0", got ${JSON.stringify(pkg.engines?.node)}`);
+check(
+  pkg.license === 'GPL-3.0-or-later',
+  `package.json license expected "GPL-3.0-or-later", got ${JSON.stringify(pkg.license)}`
+);
+check(
+  pkg.engines?.node === '>=22.0.0',
+  `package.json engines.node expected ">=22.0.0", got ${JSON.stringify(pkg.engines?.node)}`
+);
 
 // 4b. CI & OSS governance files (M6)
 for (const rel of [
@@ -97,10 +103,7 @@ for (const staleRef of ['re/REA-DELTA.md', 'step1-install-cloudflared.sh', 'step
   check(!readmeText.includes(staleRef), `README.md references nonexistent file: ${staleRef}`);
 }
 const changelogText = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
-check(
-  changelogText.includes(`## v${pkg.version}`),
-  `CHANGELOG.md missing release heading "## v${pkg.version}"`
-);
+check(changelogText.includes(`## v${pkg.version}`), `CHANGELOG.md missing release heading "## v${pkg.version}"`);
 
 // 5. Personal patch notes removed
 const rootEntries = fs.readdirSync(ROOT);
@@ -120,7 +123,21 @@ const SENSITIVE_PATTERNS = [
   { label: 'hardcoded netdisk domain (lanzov.com)', re: /lanzov\.com/i },
 ];
 
-const TEXT_EXTS = new Set(['.js', '.mjs', '.cjs', '.py', '.json', '.md', '.yml', '.yaml', '.sh', '.html', '.css', '.txt', '.example']);
+const TEXT_EXTS = new Set([
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.py',
+  '.json',
+  '.md',
+  '.yml',
+  '.yaml',
+  '.sh',
+  '.html',
+  '.css',
+  '.txt',
+  '.example',
+]);
 const SCAN_DIRS = ['docs', 'server', 'public', 'tools'];
 const SKIP_DIRS = new Set(['vendor', 'fonts', 'branding', 'assets', 'node_modules', '.git']);
 
@@ -151,7 +168,13 @@ function walkDir(dir) {
 for (const name of rootEntries) {
   const full = path.join(ROOT, name);
   const st = fs.statSync(full);
-  if (st.isFile() && (TEXT_EXTS.has(path.extname(name).toLowerCase()) || name === 'Dockerfile' || name === '.gitignore' || name === '.dockerignore')) {
+  if (
+    st.isFile() &&
+    (TEXT_EXTS.has(path.extname(name).toLowerCase()) ||
+      name === 'Dockerfile' ||
+      name === '.gitignore' ||
+      name === '.dockerignore')
+  ) {
     scanFile(full);
   }
 }

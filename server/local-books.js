@@ -120,9 +120,7 @@ function charLength(value) {
 }
 
 function stripControls(value, { keepNewlines = false } = {}) {
-  const pattern = keepNewlines
-    ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g
-    : /[\u0000-\u001f\u007f]/g;
+  const pattern = keepNewlines ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g : /[\u0000-\u001f\u007f]/g;
   return String(value ?? '').replace(pattern, '');
 }
 
@@ -244,7 +242,10 @@ export function normalizeBookPatch(body, options = {}) {
 }
 
 function extensionOf(name) {
-  const base = String(name || '').replace(/\\/g, '/').split('/').pop();
+  const base = String(name || '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .pop();
   const index = base.lastIndexOf('.');
   return index > 0 ? base.slice(index + 1).toLowerCase() : '';
 }
@@ -261,7 +262,9 @@ function cleanFileName(value) {
 }
 
 function titleFromName(name) {
-  const base = String(name).replace(/\.[A-Za-z0-9]{1,10}$/, '').trim();
+  const base = String(name)
+    .replace(/\.[A-Za-z0-9]{1,10}$/, '')
+    .trim();
   return cleanBookTitle(base, '未命名书籍', 160);
 }
 
@@ -286,7 +289,8 @@ function formatLimit(extension) {
 function looksLikeFormat(extension, buffer) {
   if (!Buffer.isBuffer(buffer) || !buffer.length) return false;
   const startsWith = (bytes) => buffer.subarray(0, bytes.length).equals(Buffer.from(bytes));
-  const isZip = () => buffer.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && (buffer[2] === 3 || buffer[2] === 5);
+  const isZip = () =>
+    buffer.length >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && (buffer[2] === 3 || buffer[2] === 5);
   const head = buffer.subarray(0, Math.min(buffer.length, 16 * 1024)).toString('latin1');
   switch (extension) {
     case 'epub':
@@ -298,7 +302,12 @@ function looksLikeFormat(extension, buffer) {
     case 'rtf':
       return /^\s*\{\\rtf/i.test(head);
     case 'doc':
-      return startsWith([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) || /^\s*\{\\rtf/i.test(head) || isZip() || /<[a-z!?]/i.test(head);
+      return (
+        startsWith([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]) ||
+        /^\s*\{\\rtf/i.test(head) ||
+        isZip() ||
+        /<[a-z!?]/i.test(head)
+      );
     case 'fb2':
       return /<FictionBook[\s>]/i.test(head);
     case 'html':
@@ -342,7 +351,10 @@ function normalizeRecord(raw, profileId) {
     title,
     author: typeof raw.author === 'string' ? stripControls(raw.author).slice(0, 160) : '',
     tags: Array.isArray(raw.tags) ? raw.tags.filter((tag) => typeof tag === 'string').slice(0, MAX_TAG_COUNT) : [],
-    summary: typeof raw.summary === 'string' ? stripControls(raw.summary, { keepNewlines: true }).slice(0, MAX_SUMMARY_CHARS) : '',
+    summary:
+      typeof raw.summary === 'string'
+        ? stripControls(raw.summary, { keepNewlines: true }).slice(0, MAX_SUMMARY_CHARS)
+        : '',
     category: typeof raw.category === 'string' ? stripControls(raw.category).slice(0, MAX_CATEGORY_CHARS) : '',
     fileName: typeof raw.fileName === 'string' ? stripControls(raw.fileName).slice(-220) : `${id}.${format}`,
     format,
@@ -510,9 +522,7 @@ export async function createLocalBooksService({
 
   function withProfileLock(profileId, task) {
     const slot = slotFor(profileId);
-    const run = slot.chain
-      .catch(() => {})
-      .then(async () => task(await ensureIndex(profileId)));
+    const run = slot.chain.catch(() => {}).then(async () => task(await ensureIndex(profileId)));
     slot.chain = run.then(
       () => {},
       () => {}
@@ -522,11 +532,7 @@ export async function createLocalBooksService({
 
   async function saveIndex(index) {
     index.updatedAt = Date.now();
-    await atomicWrite(
-      path.join(profileDir(index.profileId), 'index.json'),
-      JSON.stringify(index, null, 2),
-      'utf8'
-    );
+    await atomicWrite(path.join(profileDir(index.profileId), 'index.json'), JSON.stringify(index, null, 2), 'utf8');
   }
 
   async function readFileIfExists(file) {
@@ -619,7 +625,9 @@ export async function createLocalBooksService({
       return json(res, 507, { error: '本地书库配额不足，请先删除旧书', quota });
     }
     if (Number.isFinite(declared) && declared > perFileLimit) {
-      return json(res, 413, { error: `单个 ${extension.toUpperCase()} 不能超过 ${Math.floor(perFileLimit / MiB)} MiB` });
+      return json(res, 413, {
+        error: `单个 ${extension.toUpperCase()} 不能超过 ${Math.floor(perFileLimit / MiB)} MiB`,
+      });
     }
     // P0-11: fail before reading an upload that cannot fit the server-wide
     // budget either (the authoritative check happens again under the lock).

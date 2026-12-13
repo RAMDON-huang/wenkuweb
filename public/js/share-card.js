@@ -19,14 +19,105 @@ const BODY_FONT = 25;
 const BODY_LINE = 46.25;
 
 export const QUOTE_THEMES = Object.freeze([
-  { id: 'archive', label: '阅读档案', bg: '#f4f3ef', surface: '#fdfcfa', ink: '#24312e', muted: '#697670', accent: '#2a8178', rule: 'rgba(105,118,112,0.42)', art: 'char_cover.webp', dark: false },
-  { id: 'shelf', label: '雾港书页', bg: '#141e26', surface: '#1b2730', ink: '#e5ece9', muted: '#a5b5ba', accent: '#8db9b0', rule: 'rgba(165,181,186,0.34)', art: 'scene_mist_harbor_portrait.webp', dark: true },
-  { id: 'editorial', label: '四季手帐', bg: '#f2efe8', surface: '#fbf8f0', ink: '#373831', muted: '#817c6d', accent: '#7b8d62', rule: 'rgba(129,124,109,0.38)', art: 'char_season_spring.webp', dark: false, season: true },
-  { id: 'constellation', label: '夜读之城', bg: '#0e1116', surface: '#161b22', ink: '#ece5d4', muted: '#969c9f', accent: '#d9b66f', rule: 'rgba(150,156,159,0.32)', art: 'char_night_desk.webp', dark: true },
-  { id: 'signal', label: '纸上回声', bg: '#272727', surface: '#f4f2e9', ink: '#272727', muted: '#6f7169', accent: '#4f7e6c', rule: 'rgba(39,39,39,0.28)', art: 'char_papercut.webp', dark: true, paper: true },
-  { id: 'score', label: '三幕放映', bg: '#0b0c0e', surface: '#121417', ink: '#eee4ce', muted: '#8d939a', accent: '#b99a6b', rule: 'rgba(141,147,154,0.34)', art: 'char_pv_open.webp', dark: true, film: true },
-  { id: 'ink', label: '远山晨光', bg: '#f5f0e6', surface: '#fbf7ee', ink: '#303b34', muted: '#6e796e', accent: '#9d704d', rule: 'rgba(110,121,110,0.38)', art: 'scene_mountain_dawn_portrait.webp', dark: false },
-  { id: 'festival', label: '晴空来信', bg: '#eff1e9', surface: '#f9fbf6', ink: '#273e47', muted: '#697776', accent: '#b96f44', rule: 'rgba(105,119,118,0.36)', art: 'char_pv_train.webp', dark: false },
+  {
+    id: 'archive',
+    label: '阅读档案',
+    bg: '#f4f3ef',
+    surface: '#fdfcfa',
+    ink: '#24312e',
+    muted: '#697670',
+    accent: '#2a8178',
+    rule: 'rgba(105,118,112,0.42)',
+    art: 'char_cover.webp',
+    dark: false,
+  },
+  {
+    id: 'shelf',
+    label: '雾港书页',
+    bg: '#141e26',
+    surface: '#1b2730',
+    ink: '#e5ece9',
+    muted: '#a5b5ba',
+    accent: '#8db9b0',
+    rule: 'rgba(165,181,186,0.34)',
+    art: 'scene_mist_harbor_portrait.webp',
+    dark: true,
+  },
+  {
+    id: 'editorial',
+    label: '四季手帐',
+    bg: '#f2efe8',
+    surface: '#fbf8f0',
+    ink: '#373831',
+    muted: '#817c6d',
+    accent: '#7b8d62',
+    rule: 'rgba(129,124,109,0.38)',
+    art: 'char_season_spring.webp',
+    dark: false,
+    season: true,
+  },
+  {
+    id: 'constellation',
+    label: '夜读之城',
+    bg: '#0e1116',
+    surface: '#161b22',
+    ink: '#ece5d4',
+    muted: '#969c9f',
+    accent: '#d9b66f',
+    rule: 'rgba(150,156,159,0.32)',
+    art: 'char_night_desk.webp',
+    dark: true,
+  },
+  {
+    id: 'signal',
+    label: '纸上回声',
+    bg: '#272727',
+    surface: '#f4f2e9',
+    ink: '#272727',
+    muted: '#6f7169',
+    accent: '#4f7e6c',
+    rule: 'rgba(39,39,39,0.28)',
+    art: 'char_papercut.webp',
+    dark: true,
+    paper: true,
+  },
+  {
+    id: 'score',
+    label: '三幕放映',
+    bg: '#0b0c0e',
+    surface: '#121417',
+    ink: '#eee4ce',
+    muted: '#8d939a',
+    accent: '#b99a6b',
+    rule: 'rgba(141,147,154,0.34)',
+    art: 'char_pv_open.webp',
+    dark: true,
+    film: true,
+  },
+  {
+    id: 'ink',
+    label: '远山晨光',
+    bg: '#f5f0e6',
+    surface: '#fbf7ee',
+    ink: '#303b34',
+    muted: '#6e796e',
+    accent: '#9d704d',
+    rule: 'rgba(110,121,110,0.38)',
+    art: 'scene_mountain_dawn_portrait.webp',
+    dark: false,
+  },
+  {
+    id: 'festival',
+    label: '晴空来信',
+    bg: '#eff1e9',
+    surface: '#f9fbf6',
+    ink: '#273e47',
+    muted: '#697776',
+    accent: '#b96f44',
+    rule: 'rgba(105,119,118,0.36)',
+    art: 'char_pv_train.webp',
+    dark: false,
+  },
 ]);
 
 const FONT = Object.freeze({
@@ -59,7 +150,13 @@ function loadImage(src) {
 
 function ensureFonts() {
   if (fontsPromise) return fontsPromise;
-  const specs = [`700 25px ${FONT.serif}`, `700 18px ${FONT.serif}`, `700 15px ${FONT.serif}`, `500 11px ${FONT.sans}`, `500 9px ${FONT.mono}`];
+  const specs = [
+    `700 25px ${FONT.serif}`,
+    `700 18px ${FONT.serif}`,
+    `700 15px ${FONT.serif}`,
+    `500 11px ${FONT.sans}`,
+    `500 9px ${FONT.mono}`,
+  ];
   try {
     fontsPromise = Promise.all(specs.map((s) => document.fonts.load(s).catch(() => [])));
   } catch {
@@ -69,7 +166,9 @@ function ensureFonts() {
 }
 
 function normalizeText(value, max = MAX_TEXT_CHARS) {
-  const text = String(value == null ? '' : value).replace(/\r\n?/g, '\n').trim();
+  const text = String(value == null ? '' : value)
+    .replace(/\r\n?/g, '\n')
+    .trim();
   if (text.length <= max) return text;
   return `${text.slice(0, max).trimEnd()}…`;
 }
@@ -100,7 +199,13 @@ export function normalizeQuoteCardSpec(spec = {}) {
 }
 
 function seasonFor(month) {
-  return month >= 3 && month <= 5 ? 'spring' : month >= 6 && month <= 8 ? 'summer' : month >= 9 && month <= 11 ? 'autumn' : 'winter';
+  return month >= 3 && month <= 5
+    ? 'spring'
+    : month >= 6 && month <= 8
+      ? 'summer'
+      : month >= 9 && month <= 11
+        ? 'autumn'
+        : 'winter';
 }
 
 function resolveArt(theme, recordedAt) {
@@ -156,7 +261,13 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function drawLabel(ctx, value, x, y, { size = 9, color, family = FONT.mono, weight = 500, spacing = 0, align = 'left', alpha = 1 } = {}) {
+function drawLabel(
+  ctx,
+  value,
+  x,
+  y,
+  { size = 9, color, family = FONT.mono, weight = 500, spacing = 0, align = 'left', alpha = 1 } = {}
+) {
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.font = cardFont(size, family, weight);
@@ -243,7 +354,13 @@ function themeHeader(ctx, theme, data, height, art) {
   if (theme.id === 'constellation') {
     ctx.save();
     ctx.fillStyle = 'rgba(236,229,212,0.4)';
-    [[50, 78, 1.2], [110, 60, 1], [170, 96, 1.3], [222, 58, 1.1], [252, 220, 1]].forEach(([x, y, r]) => {
+    [
+      [50, 78, 1.2],
+      [110, 60, 1],
+      [170, 96, 1.3],
+      [222, 58, 1.1],
+      [252, 220, 1],
+    ].forEach(([x, y, r]) => {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
@@ -261,7 +378,14 @@ function themeHeader(ctx, theme, data, height, art) {
     ctx.arc(392, 186, 24, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
-    drawLabel(ctx, 'WK', 392, 183, { size: 12, color: theme.accent, family: FONT.mono, weight: 700, align: 'center', spacing: 2 });
+    drawLabel(ctx, 'WK', 392, 183, {
+      size: 12,
+      color: theme.accent,
+      family: FONT.mono,
+      weight: 700,
+      align: 'center',
+      spacing: 2,
+    });
   }
   if (theme.paper) {
     // 剪纸齿边
@@ -286,7 +410,13 @@ function themeHeader(ctx, theme, data, height, art) {
   ctx.fillRect(32, 250, BASE_WIDTH - 64, theme.film ? 3 : 5);
 }
 
-function drawCardBase(ctx, theme, data, art, { height, lines, pageIndex, pageCount, watermark, includeNotes, footerTop }) {
+function drawCardBase(
+  ctx,
+  theme,
+  data,
+  art,
+  { height, lines, pageIndex, pageCount, watermark, includeNotes, footerTop }
+) {
   themeHeader(ctx, theme, data, height, art);
 
   // 引文
@@ -303,7 +433,12 @@ function drawCardBase(ctx, theme, data, art, { height, lines, pageIndex, pageCou
   if (includeNotes && data.note) {
     const noteLines = wrapLinesForNote(ctx, data.note, BASE_WIDTH - 96);
     noteLines.forEach((line, index) => {
-      drawLabel(ctx, line, 48, sourceTop + index * 17, { size: 11.5, color: theme.muted, family: FONT.sans, alpha: 0.95 });
+      drawLabel(ctx, line, 48, sourceTop + index * 17, {
+        size: 11.5,
+        color: theme.muted,
+        family: FONT.sans,
+        alpha: 0.95,
+      });
     });
     sourceTop += noteLines.length * 17 + 8;
   }
@@ -344,7 +479,12 @@ function drawCardBase(ctx, theme, data, art, { height, lines, pageIndex, pageCou
   if (watermark) {
     ctx.save();
     ctx.globalAlpha = 0.55;
-    drawLabel(ctx, '轻小说文库 · WK ARCHIVE', 48, height - 30, { size: 9, color: theme.muted, family: FONT.mono, spacing: 1.05 });
+    drawLabel(ctx, '轻小说文库 · WK ARCHIVE', 48, height - 30, {
+      size: 9,
+      color: theme.muted,
+      family: FONT.mono,
+      spacing: 1.05,
+    });
     ctx.restore();
     drawIconPlaceholder(ctx, theme, height);
   }
@@ -409,7 +549,10 @@ async function preloadResolved(src) {
 /**
  * 生成全部卡片（长摘录自动分页）。返回 { canvases, specs, pages, height, scale }。
  */
-export async function buildQuoteCards(spec = {}, { scale = DEFAULT_SCALE, theme: themeOverride, watermark, includeNotes } = {}) {
+export async function buildQuoteCards(
+  spec = {},
+  { scale = DEFAULT_SCALE, theme: themeOverride, watermark, includeNotes } = {}
+) {
   const prefs = getQuoteCardPrefs();
   const data = normalizeQuoteCardSpec({ ...spec, theme: themeOverride || spec.theme || prefs.theme });
   const theme = QUOTE_THEMES.find((item) => item.id === data.theme) || QUOTE_THEMES[0];
@@ -417,7 +560,10 @@ export async function buildQuoteCards(spec = {}, { scale = DEFAULT_SCALE, theme:
   const withNotes = includeNotes !== undefined ? !!includeNotes : prefs.includeNotes;
   await ensureFonts().catch(() => {});
   const artFile = resolveArt(theme, data.recordedAt);
-  const [art, icon] = await Promise.all([loadImage(artFile.startsWith('/') ? artFile : `/assets/report/${artFile}`), loadImage(ICON_SRC)]);
+  const [art, icon] = await Promise.all([
+    loadImage(artFile.startsWith('/') ? artFile : `/assets/report/${artFile}`),
+    loadImage(ICON_SRC),
+  ]);
   if (icon) imageCacheResolved.set(ICON_SRC, icon);
 
   const probe = document.createElement('canvas').getContext('2d');
@@ -484,7 +630,10 @@ export async function buildQuoteCardCanvas(spec = {}, { scale = DEFAULT_SCALE } 
 
 export function quoteCardFileName(spec = {}, pageIndex = 0, pageCount = 1) {
   const data = normalizeQuoteCardSpec(spec);
-  const safe = (value) => String(value || '').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || '摘录';
+  const safe = (value) =>
+    String(value || '')
+      .replace(/[\\/:*?"<>|\s]+/g, '_')
+      .slice(0, 40) || '摘录';
   const page = pageCount > 1 ? `-${pageIndex + 1}of${pageCount}` : '';
   return `摘录卡-${safe(data.title)}-${data.dateLabel.replace(/\./g, '')}${page}.png`;
 }
@@ -646,7 +795,9 @@ function mountSheet(spec) {
   document.body.appendChild(sheet);
   state.sheet = sheet;
   state.open = true;
-  sheet.querySelectorAll('[data-quote="close"]').forEach((btn) => btn.addEventListener('click', () => closeQuoteCard()));
+  sheet
+    .querySelectorAll('[data-quote="close"]')
+    .forEach((btn) => btn.addEventListener('click', () => closeQuoteCard()));
   sheet.addEventListener('pointerdown', (event) => {
     if (event.target === sheet) closeQuoteCard();
   });
@@ -787,9 +938,12 @@ export async function openQuoteCardPreview(spec = {}, { onError, theme, watermar
   const ui = mountSheet(spec);
   if (theme) {
     state.theme = theme;
-    ui.stage.closest('.wk-quote-sheet')?.querySelectorAll('[data-quote-theme]').forEach((btn) => {
-      btn.classList.toggle('is-on', btn.dataset.quoteTheme === theme);
-    });
+    ui.stage
+      .closest('.wk-quote-sheet')
+      ?.querySelectorAll('[data-quote-theme]')
+      .forEach((btn) => {
+        btn.classList.toggle('is-on', btn.dataset.quoteTheme === theme);
+      });
   }
   if (watermark !== undefined) {
     state.watermark = !!watermark;

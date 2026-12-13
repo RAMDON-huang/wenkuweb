@@ -17,20 +17,10 @@ import { localDB, readImportOptions } from './local-db.js';
 
 const CLOUD_ROUTE = 'settings/cloud';
 const PREV_HASH_FALLBACK = '#settings';
-const ALLOWED_IMPORT_EXT = new Set([
-  'epub',
-  'txt',
-  'md',
-  'markdown',
-  'html',
-  'htm',
-  'zip',
-  'pdf',
-  'docx',
-]);
+const ALLOWED_IMPORT_EXT = new Set(['epub', 'txt', 'md', 'markdown', 'html', 'htm', 'zip', 'pdf', 'docx']);
 
 const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /* ------------------------------------------------------------------ */
 /* 样式（只由本文件注入，覆盖 cloud 子页；不改 app.css）               */
@@ -150,7 +140,11 @@ function shortDate(value) {
 }
 
 function extensionOf(name) {
-  const base = String(name || '').replace(/\\/g, '/').split('/').pop() || '';
+  const base =
+    String(name || '')
+      .replace(/\\/g, '/')
+      .split('/')
+      .pop() || '';
   const index = base.lastIndexOf('.');
   return index > 0 ? base.slice(index + 1).toLowerCase() : '';
 }
@@ -459,8 +453,7 @@ function paintAdmin() {
   const logged = !!adminState.admin;
   const stateEl = pageEl.querySelector('[data-cloud-admin-state]');
   if (stateEl) {
-    const via =
-      adminState.via === 'loopback' ? '本机 loopback 直通' : adminState.via === 'session' ? '管理员会话' : '';
+    const via = adminState.via === 'loopback' ? '本机 loopback 直通' : adminState.via === 'session' ? '管理员会话' : '';
     stateEl.textContent = logged ? `状态：已登录${via ? `（${via}）` : ''}` : '状态：未登录';
     stateEl.classList.toggle('is-ok', logged);
     stateEl.classList.toggle('is-error', !logged && adminLoaded);
@@ -616,7 +609,9 @@ function renderDavList() {
     .map((entry, index) => {
       const isDir = !!entry.isDir;
       const importable = !isDir && ALLOWED_IMPORT_EXT.has(extensionOf(entry.name));
-      const meta = isDir ? '目录' : `${formatSize(entry.size)}${entry.modified ? ` · ${esc(shortDate(entry.modified))}` : ''}`;
+      const meta = isDir
+        ? '目录'
+        : `${formatSize(entry.size)}${entry.modified ? ` · ${esc(shortDate(entry.modified))}` : ''}`;
       if (isDir) {
         return `
           <div class="wk-cloud-entry wk-cloud-entry--dir" data-dav-dir="${index}" role="button" tabindex="0" aria-label="进入目录 ${esc(entry.name)}">
@@ -688,10 +683,7 @@ async function handleDavList() {
     const entries = await client.webdavList(config);
     davEntries = Array.isArray(entries) ? entries : [];
     renderDavList();
-    davStatus(
-      davEntries.length ? `已列出 ${davEntries.length} 个条目` : '目录为空',
-      'ok'
-    );
+    davStatus(davEntries.length ? `已列出 ${davEntries.length} 个条目` : '目录为空', 'ok');
   } catch (error) {
     davEntries = [];
     renderDavList();
@@ -1031,7 +1023,8 @@ function renderS3List() {
     .join('');
   if (tools) tools.hidden = false;
   const count = pageEl.querySelector('[data-cloud-s3-count]');
-  if (count) count.textContent = `共 ${s3Objects.length} 个对象 · 来源：${s3ObjectsSource === 'server' ? '服务端代理' : '浏览器直连'}${s3ListNextToken ? ' · 可继续加载' : ''}`;
+  if (count)
+    count.textContent = `共 ${s3Objects.length} 个对象 · 来源：${s3ObjectsSource === 'server' ? '服务端代理' : '浏览器直连'}${s3ListNextToken ? ' · 可继续加载' : ''}`;
   const more = pageEl.querySelector('[data-cloud-action="s3-more"]');
   if (more) more.hidden = !s3ListNextToken;
   const selectAll = pageEl.querySelector('[data-cloud-s3-selectall]');
@@ -1453,14 +1446,14 @@ async function handleS3ImportSelected() {
         failures.push(`${key}：${error?.message || error}`);
       }
     }
-    s3BrowseStatus(`导入完成：成功 ${imported} 个${failures.length ? `，失败 ${failures.length} 个` : ''}`, failures.length ? 'error' : 'ok');
+    s3BrowseStatus(
+      `导入完成：成功 ${imported} 个${failures.length ? `，失败 ${failures.length} 个` : ''}`,
+      failures.length ? 'error' : 'ok'
+    );
     if (failures.length) s3BrowseError(failures.join('\n'));
     if (imported) {
       if (targetPublic) window.wkRefreshLibrary?.();
-      window.wkToast?.(
-        targetPublic ? `已导入 ${imported} 本到公共书库` : `已导入 ${imported} 本到本机私有书库`,
-        3000
-      );
+      window.wkToast?.(targetPublic ? `已导入 ${imported} 本到公共书库` : `已导入 ${imported} 本到本机私有书库`, 3000);
     }
   } finally {
     if (button) button.disabled = false;
@@ -1490,8 +1483,7 @@ function bindEvents(section) {
     else if (name === 's3-apply-cancel') {
       const confirm = section.querySelector('[data-cloud-confirm]');
       if (confirm) confirm.hidden = true;
-    }
-    else if (name === 's3-list') handleS3List();
+    } else if (name === 's3-list') handleS3List();
     else if (name === 's3-more') handleS3LoadMore();
     else if (name === 's3-import-selected') handleS3ImportSelected();
   });

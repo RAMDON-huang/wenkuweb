@@ -34,7 +34,12 @@ const delin = (c) => {
   return Math.max(0, Math.min(255, Math.round(d * 255)));
 };
 const yFromLstar = (l) => (l > 8 ? 100 * ((l + 16) / 116) ** 3 : (100 * l) / (24389 / 27));
-const toHex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+const toHex = ([r, g, b]) =>
+  '#' +
+  [r, g, b]
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
 const lerpRgb = (a, b, t) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t));
 
 const VC = (() => {
@@ -67,7 +72,7 @@ export function hexToHue(hex) {
   });
   const a = (11 * aA[0] - 12 * aA[1] + aA[2]) / 11;
   const b = (aA[0] + aA[1] - 2 * aA[2]) / 9;
-  return (((Math.atan2(b, a) * 180) / Math.PI) % 360 + 360) % 360;
+  return ((((Math.atan2(b, a) * 180) / Math.PI) % 360) + 360) % 360;
 }
 
 export function solveHct(hueDeg, chroma, tone) {
@@ -99,7 +104,7 @@ export function solveHct(hueDeg, chroma, tone) {
       const bA = (460 * p2 - 220 * a - 6300 * b) / 1403;
       if (Math.abs(rA) >= 400 || Math.abs(gA) >= 400 || Math.abs(bA) >= 400) return null;
       const inv = (v) =>
-        Math.sign(v) * (100 / VC.fl) * (Math.max(0, (27.13 * Math.abs(v)) / (400 - Math.abs(v))) ** (1 / 0.42));
+        Math.sign(v) * (100 / VC.fl) * Math.max(0, (27.13 * Math.abs(v)) / (400 - Math.abs(v))) ** (1 / 0.42);
       const f = [inv(rA) / VC.rgbD[0], inv(gA) / VC.rgbD[1], inv(bA) / VC.rgbD[2]];
       const xyz = INV_CAM16.map((r) => r[0] * f[0] + r[1] * f[1] + r[2] * f[2]);
       linRgb = XYZ_TO_SRGB.map((r) => r[0] * xyz[0] + r[1] * xyz[1] + r[2] * xyz[2]);
@@ -207,13 +212,24 @@ export const PRESET_SEEDS = [
    ========================================================================== */
 
 export function rgbToHex(r, g, b) {
-  const to = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  const to = (v) =>
+    Math.max(0, Math.min(255, Math.round(v)))
+      .toString(16)
+      .padStart(2, '0');
   return `#${to(r)}${to(g)}${to(b)}`.toUpperCase();
 }
 
 export function hexToRgb(hex) {
-  const raw = String(hex || '').replace('#', '').trim();
-  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw.padEnd(6, '0').slice(0, 6);
+  const raw = String(hex || '')
+    .replace('#', '')
+    .trim();
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : raw.padEnd(6, '0').slice(0, 6);
   const num = parseInt(full, 16);
   if (!Number.isFinite(num)) return { r: 0, g: 0, b: 0 };
   return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
@@ -439,7 +455,7 @@ function imageToCanvas(source, maxSide = 256) {
 
 /**
  * 从图片提取 6 个候选色。
- * @returns {{ colors: string[], width: number, height: number, imageData: ImageData }} 
+ * @returns {{ colors: string[], width: number, height: number, imageData: ImageData }}
  */
 export function extractPaletteFromImage(source, { maxSide = 256, maxColors = 64, desired = 6 } = {}) {
   const drawn = imageToCanvas(source, maxSide);

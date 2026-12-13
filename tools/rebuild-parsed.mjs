@@ -57,9 +57,7 @@ for (const book of targets) {
       console.log(`[skip] ${book.id} (${book.title}) sha256 unchanged`);
     } else {
       okCount++;
-      console.log(
-        `[ok] ${book.id} (${book.title}): ${res.meta.chapters.length} ch, ${Date.now() - t0}ms`
-      );
+      console.log(`[ok] ${book.id} (${book.title}): ${res.meta.chapters.length} ch, ${Date.now() - t0}ms`);
     }
   } catch (err) {
     failCount++;

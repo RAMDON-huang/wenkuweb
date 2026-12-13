@@ -14,16 +14,28 @@ function mockRes() {
   let statusCode = 200;
   let body = '';
   return {
-    setHeader(k, v) { headers[k.toLowerCase()] = v; },
-    getHeader(k) { return headers[k.toLowerCase()]; },
+    setHeader(k, v) {
+      headers[k.toLowerCase()] = v;
+    },
+    getHeader(k) {
+      return headers[k.toLowerCase()];
+    },
     writeHead(code, h = {}) {
       statusCode = code;
       for (const [k, v] of Object.entries(h)) headers[k.toLowerCase()] = v;
     },
-    end(chunk = '') { body += String(chunk || ''); },
-    get statusCode() { return statusCode; },
-    get headers() { return headers; },
-    json() { return JSON.parse(body); },
+    end(chunk = '') {
+      body += String(chunk || '');
+    },
+    get statusCode() {
+      return statusCode;
+    },
+    get headers() {
+      return headers;
+    },
+    json() {
+      return JSON.parse(body);
+    },
   };
 }
 

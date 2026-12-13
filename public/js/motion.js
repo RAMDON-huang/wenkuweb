@@ -243,11 +243,7 @@ export function runArchivePlaneTransition({
 
   incoming.hidden = false;
   const outTop = outgoing && outgoing !== incoming ? Math.round(outgoingOffsetY) : 0;
-  const W =
-    incoming.getBoundingClientRect().width ||
-    keyEl?.getBoundingClientRect().width ||
-    window.innerWidth ||
-    390;
+  const W = incoming.getBoundingClientRect().width || keyEl?.getBoundingClientRect().width || window.innerWidth || 390;
   const stageTop = keyEl ? keyEl.getBoundingClientRect().top : 0;
   const viewTop = Math.max(0, -stageTop);
   const viewH = Math.max(window.innerHeight || 844, 480);
@@ -327,7 +323,9 @@ export function runArchiveParts(root, { durationMs = NovelMotion.ENTER } = {}) {
   if (!root || prefersReducedMotion()) return;
   const targets = [];
   root.querySelectorAll('.archive-section__rule').forEach((el) => targets.push({ el, start: 0, end: 0.46 }));
-  root.querySelectorAll('.archive-section__top .archive-code').forEach((el) => targets.push({ el, start: 0.1, end: 0.68 }));
+  root
+    .querySelectorAll('.archive-section__top .archive-code')
+    .forEach((el) => targets.push({ el, start: 0.1, end: 0.68 }));
   root.querySelectorAll('.archive-section__title').forEach((el) => targets.push({ el, start: 0.16, end: 0.82 }));
   if (!targets.length) return;
 
@@ -837,14 +835,18 @@ export function installRouteGestures() {
     finish(vel > ROUTE_COMPLETE_VEL || g.p > ROUTE_COMPLETE_PX);
   };
   document.addEventListener('pointerup', up, true);
-  document.addEventListener('pointercancel', (e) => {
-    if (!g) return;
-    if (g.active) finish(false);
-    else {
-      g = null;
-      routeMotion.gesture = null;
-    }
-  }, true);
+  document.addEventListener(
+    'pointercancel',
+    (e) => {
+      if (!g) return;
+      if (g.active) finish(false);
+      else {
+        g = null;
+        routeMotion.gesture = null;
+      }
+    },
+    true
+  );
   // 触摸端：手势激活时阻止页面滚动抢走方向
   document.addEventListener(
     'touchmove',
@@ -862,8 +864,6 @@ if (typeof document !== 'undefined') {
     installRouteGestures();
   }
 }
-
-
 
 /* ---------------- 统计页：数字计数 + 进度条生长 ---------------- */
 
@@ -918,10 +918,13 @@ export function runChangingValues(root = document, { inMs = 280, outMs = 160 } =
     const w = bar.style.width;
     if (!w) return;
     bar.style.width = '0%';
-    setTimeout(() => {
-      bar.style.transition = 'width 520ms cubic-bezier(.18,.72,.18,1)';
-      bar.style.width = w;
-    }, 40 + i * 40);
+    setTimeout(
+      () => {
+        bar.style.transition = 'width 520ms cubic-bezier(.18,.72,.18,1)';
+        bar.style.width = w;
+      },
+      40 + i * 40
+    );
   });
 }
 
@@ -934,7 +937,10 @@ export function runCountUp(root, opts = {}) {
 
 const revealedStatsSections = new WeakSet();
 
-export function runStatsSectionReveal(root = document, { durationMs = 650, selector = '[data-stats-section], .stats-section' } = {}) {
+export function runStatsSectionReveal(
+  root = document,
+  { durationMs = 650, selector = '[data-stats-section], .stats-section' } = {}
+) {
   if (!root || prefersReducedMotion()) return;
   const sections = [...root.querySelectorAll(selector)];
   if (!sections.length) return;
@@ -1006,9 +1012,7 @@ const arrivedCovers = new WeakSet();
 
 export function observeCoverArrival(root = document) {
   if (!root || prefersReducedMotion()) return;
-  const imgs = root.querySelectorAll(
-    'img.novel-row__cover, img.grid-tile__img'
-  );
+  const imgs = root.querySelectorAll('img.novel-row__cover, img.grid-tile__img');
   imgs.forEach((img) => {
     if (arrivedCovers.has(img)) return;
     const src = img.getAttribute('src') || img.style?.backgroundImage || '';
@@ -1019,16 +1023,8 @@ export function observeCoverArrival(root = document) {
       if (arrivedCovers.has(img)) return;
       arrivedCovers.add(img);
       if (!img.isConnected || !img.animate) return;
-      const anim = img.animate(
-        [
-          { opacity: 0 },
-          { opacity: 1 },
-        ],
-        { duration: 150, easing: 'ease-out', fill: 'both' }
-      );
-      anim.finished
-        .then(() => anim.cancel())
-        .catch(() => {});
+      const anim = img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out', fill: 'both' });
+      anim.finished.then(() => anim.cancel()).catch(() => {});
     };
     // 路由动画完成门控：封面飞行 / 二级页转场期间不播，避免双重动效
     const gated = () => {
@@ -1516,18 +1512,8 @@ function parseCssUrl(value) {
 }
 
 function bboxOfPlane(plane) {
-  const xs = [
-    plane.ox,
-    plane.ox + plane.hx,
-    plane.ox + plane.vx,
-    plane.ox + plane.hx + plane.vx,
-  ];
-  const ys = [
-    plane.oy,
-    plane.oy + plane.hy,
-    plane.oy + plane.vy,
-    plane.oy + plane.hy + plane.vy,
-  ];
+  const xs = [plane.ox, plane.ox + plane.hx, plane.ox + plane.vx, plane.ox + plane.hx + plane.vx];
+  const ys = [plane.oy, plane.oy + plane.hy, plane.oy + plane.vy, plane.oy + plane.hy + plane.vy];
   const left = Math.min(...xs);
   const top = Math.min(...ys);
   return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
@@ -1671,10 +1657,7 @@ function buildFlightMesh(faceW, faceH, cornerPx = 12) {
   for (let r = 0; r < rows.length; r += 1) {
     const v = rows[r];
     const corner = Math.min(v, 1 - v) / radiusY;
-    const inset =
-      corner >= 1
-        ? 0
-        : radiusX * (1 - Math.sqrt(Math.max(0, 1 - (1 - corner) * (1 - corner))));
+    const inset = corner >= 1 ? 0 : radiusX * (1 - Math.sqrt(Math.max(0, 1 - (1 - corner) * (1 - corner))));
     for (let c = 0; c < cols; c += 1) {
       const u = inset + (1 - 2 * inset) * (c / (cols - 1));
       const idx = (r * cols + c) * 2;
@@ -2192,8 +2175,7 @@ const flightSurface = { canvas: null, renderer: null, requestedKind: '', deviceW
 
 /** 单例飞行画布：shader 只编译一次，之后每次飞行只换纹理；避免首帧 50ms 编译长帧。 */
 function ensureFlightSurface(deviceW = 2, deviceH = 2) {
-  const requested =
-    typeof window !== 'undefined' ? window.__wkFlightForceRenderer || '' : '';
+  const requested = typeof window !== 'undefined' ? window.__wkFlightForceRenderer || '' : '';
   if (flightSurface.canvas && flightSurface.requestedKind !== requested) {
     try {
       flightSurface.renderer?.dispose();
@@ -2211,8 +2193,7 @@ function ensureFlightSurface(deviceW = 2, deviceH = 2) {
     flightRegistry.canvases += 1;
     flightSurface.requestedKind = requested;
     flightSurface.canvas = canvas;
-    flightSurface.renderer =
-      requested === 'canvas2d' ? null : createWebGLFlightRenderer(canvas);
+    flightSurface.renderer = requested === 'canvas2d' ? null : createWebGLFlightRenderer(canvas);
     if (!flightSurface.renderer) flightSurface.renderer = createCanvas2DFlightRenderer(canvas);
     if (!flightSurface.renderer) {
       canvas.remove();
@@ -2316,9 +2297,7 @@ export function runPaperCoverFlight({
     : fromSlanted || fromEl?.closest?.('.bk')
       ? planeFromRect(srcRect, fromEl, fromLocal)
       : planeFromRect(srcRect, null);
-  let endPlane = reverse
-    ? planeFromRect(dstRect, toEl, toLocal)
-    : planeFromRect(dstRect, null, toLocal);
+  let endPlane = reverse ? planeFromRect(dstRect, toEl, toLocal) : planeFromRect(dstRect, null, toLocal);
 
   function resolveLiveDstRect() {
     if (reverse || !toEl || !toEl.isConnected) return null;
@@ -2342,7 +2321,11 @@ export function runPaperCoverFlight({
 
   const targetW = reverse ? srcRect.width : dstRect.width;
   const targetH = reverse ? srcRect.height : dstRect.height;
-  const mesh = buildFlightMesh(targetW || beginPlane.local?.[0] || srcRect.width, targetH || beginPlane.local?.[1] || srcRect.height, 12);
+  const mesh = buildFlightMesh(
+    targetW || beginPlane.local?.[0] || srcRect.width,
+    targetH || beginPlane.local?.[1] || srcRect.height,
+    12
+  );
   // 返程时书缝遮挡来自目标书架（toEl），推入时来自被点击的书（fromEl）
   const occlusionSourceEl = reverse ? toEl : fromEl;
   const occlusionPlane = reverse ? endPlane : beginPlane;
@@ -2568,18 +2551,15 @@ export function runPaperCoverFlight({
     }
     const progress = clampRaw(raw);
     const pose = flightPose(progress);
-    const travelT = reverse
-      ? 1 - flightTravel(1 - progress)
-      : flightTravel(progress);
+    const travelT = reverse ? 1 - flightTravel(1 - progress) : flightTravel(progress);
     const { plane, rect, depart, contact } = screenPlane(progress, travelT);
     const erase = eraseAlpha(progress);
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const cos = Math.cos(pose.roll);
     const sin = Math.sin(pose.roll);
-    const offsetX = interactive && typeof interactiveOffset === 'function'
-      ? Number(interactiveOffset(progress)) || 0
-      : 0;
+    const offsetX =
+      interactive && typeof interactiveOffset === 'function' ? Number(interactiveOffset(progress)) || 0 : 0;
     const clipPositions = new Float32Array(mesh.vertexCount * 2);
     const triangleDraws = renderer.kind === 'canvas2d' ? [] : null;
     const uv = mesh.uvs;
@@ -2674,7 +2654,9 @@ export function runPaperCoverFlight({
 
   // 纹理来源：优先预览传参（详情页 Hero 背景/图片），其次 shel / DOM 缓存
   const directImg =
-    (previewData?.imgEl && previewData.imgEl.complete && previewData.imgEl.naturalWidth > 0 ? previewData.imgEl : null) ||
+    (previewData?.imgEl && previewData.imgEl.complete && previewData.imgEl.naturalWidth > 0
+      ? previewData.imgEl
+      : null) ||
     (fromEl?.tagName === 'IMG' && fromEl.complete && fromEl.naturalWidth > 0 ? fromEl : null) ||
     (() => {
       const inner = fromEl?.querySelector?.('img');
@@ -2715,7 +2697,8 @@ export function runPaperCoverFlight({
         fromEl?.querySelector?.('.bk-title')?.textContent ||
         fromEl?.querySelector?.('.wk-accent-card__title')?.textContent ||
         fromEl?.querySelector?.('.bk-art-fallback strong')?.textContent ||
-        fromEl?.closest?.('.grid-tile, .novel-row')?.querySelector?.('.grid-tile__title, .novel-row__title')?.textContent ||
+        fromEl?.closest?.('.grid-tile, .novel-row')?.querySelector?.('.grid-tile__title, .novel-row__title')
+          ?.textContent ||
         '无题';
       const author =
         fromEl?.querySelector?.('.wk-accent-card__author')?.textContent ||
@@ -2727,9 +2710,7 @@ export function runPaperCoverFlight({
     try {
       renderer.uploadTexture(source);
       const targetAspect =
-        (!reverse && endPlane.aspect) ||
-        beginPlane.aspect ||
-        srcRect.width / Math.max(1, srcRect.height);
+        (!reverse && endPlane.aspect) || beginPlane.aspect || srcRect.width / Math.max(1, srcRect.height);
       const crop = coverCrop(source.width || 1, source.height || 1, targetAspect);
       renderer.setUV(mesh.uvs, crop.offset, crop.scale);
       texture = source;
@@ -2794,11 +2775,18 @@ export function runReadingMomentReveal(container, options = {}) {
     return null;
   }
   ctx.scale(dpr, dpr);
-  const accent = options.accent || getComputedStyle(document.documentElement).getPropertyValue('--wk-primary').trim() || '#2a8178';
+  const accent =
+    options.accent || getComputedStyle(document.documentElement).getPropertyValue('--wk-primary').trim() || '#2a8178';
   const cream = '#FFF5DF';
   const accentRgb = (() => {
     const h = accent.replace('#', '');
-    const n = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    const n =
+      h.length === 3
+        ? h
+            .split('')
+            .map((c) => c + c)
+            .join('')
+        : h;
     return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)];
   })();
   const creamRgb = [255, 245, 223];
@@ -3051,8 +3039,3 @@ if (typeof window !== 'undefined') {
   if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, { timeout: 1500 });
   else setTimeout(warm, 900);
 }
-
-
-
-
-

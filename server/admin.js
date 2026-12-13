@@ -36,8 +36,12 @@ async function dirSizeBytes(dir) {
 }
 
 function normalizeTitleKey(book) {
-  const t = String(book.title || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
-  const a = String(book.author || '').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
+  const t = String(book.title || '')
+    .toLowerCase()
+    .replace(/[\s\p{P}\p{S}]+/gu, '');
+  const a = String(book.author || '')
+    .toLowerCase()
+    .replace(/[\s\p{P}\p{S}]+/gu, '');
   return `${t}::${a}`;
 }
 
@@ -125,9 +129,8 @@ export function createAdminService({
         return json(res, error.status || 400, { error: error?.message || '请求体不合法' });
       }
 
-      const token = typeof body?.password === 'string'
-        ? body.password
-        : (typeof body?.token === 'string' ? body.token : '');
+      const token =
+        typeof body?.password === 'string' ? body.password : typeof body?.token === 'string' ? body.token : '';
       if (!token || !auth.checkToken(token)) {
         return json(res, 401, { error: '管理员密码不正确' });
       }
@@ -221,7 +224,9 @@ export function createAdminService({
         activityLog?.append?.({
           type: 'ops',
           title: '管理员密码设置',
-          detail: auth.envTokenConfigured ? '已清除自定义密码，恢复使用环境变量 ADMIN_TOKEN' : '已清除自定义密码（恢复为仅本机可写）',
+          detail: auth.envTokenConfigured
+            ? '已清除自定义密码，恢复使用环境变量 ADMIN_TOKEN'
+            : '已清除自定义密码（恢复为仅本机可写）',
         });
         return json(res, 200, {
           ok: true,
@@ -349,7 +354,8 @@ export function createAdminService({
       }
       if (q) {
         books = books.filter((b) => {
-          const hay = `${b.title || ''} ${b.author || ''} ${b.series || ''} ${(b.tags || []).join(' ')} ${b.id || ''}`.toLowerCase();
+          const hay =
+            `${b.title || ''} ${b.author || ''} ${b.series || ''} ${(b.tags || []).join(' ')} ${b.id || ''}`.toLowerCase();
           return hay.includes(q);
         });
       }
@@ -406,7 +412,11 @@ export function createAdminService({
           }
           if (Array.isArray(patch.tags)) {
             b.tags = patch.tags
-              .map((t) => String(t || '').trim().slice(0, 40))
+              .map((t) =>
+                String(t || '')
+                  .trim()
+                  .slice(0, 40)
+              )
               .filter(Boolean)
               .slice(0, 30);
           }
@@ -522,7 +532,13 @@ export function createAdminService({
           if (removeAfterImport) {
             await fsp.rm(fullPath, { force: true }).catch(() => {});
           }
-          imported.push({ name: item.name, id: book.id, title: book.title, author: book.author, series: book.series || '' });
+          imported.push({
+            name: item.name,
+            id: book.id,
+            title: book.title,
+            author: book.author,
+            series: book.series || '',
+          });
         } catch (err) {
           failed.push({ name: item.name, error: String(err?.message || err) });
         }
@@ -556,9 +572,7 @@ export function createAdminService({
         const limit = Number(url.searchParams.get('limit') || 100);
         const offset = Number(url.searchParams.get('offset') || 0);
         const type = String(url.searchParams.get('type') || '').trim();
-        const result = activityLog
-          ? await activityLog.list({ limit, offset, type })
-          : { total: 0, items: [] };
+        const result = activityLog ? await activityLog.list({ limit, offset, type }) : { total: 0, items: [] };
         return json(res, 200, result);
       }
       if (req.method === 'POST') {
@@ -570,8 +584,12 @@ export function createAdminService({
           return json(res, err?.status || 400, { error: err?.message || '请求体不合法' });
         }
         const type = (String(body?.type || 'note').trim() || 'note').slice(0, 24);
-        const title = String(body?.title || '').trim().slice(0, 200);
-        const detail = String(body?.detail || '').trim().slice(0, 4000);
+        const title = String(body?.title || '')
+          .trim()
+          .slice(0, 200);
+        const detail = String(body?.detail || '')
+          .trim()
+          .slice(0, 4000);
         const meta = body?.meta && typeof body.meta === 'object' ? body.meta : undefined;
         await activityLog?.append({ type, title, detail, meta });
         return json(res, 200, { ok: true });
@@ -754,9 +772,7 @@ export function createAdminService({
       return json(res, 200, result);
     }
 
-    const rotateMatch = pathname.match(
-      new RegExp(`^/api/admin/profiles/(${PROFILE_ID_PATTERN})/rotate-code$`)
-    );
+    const rotateMatch = pathname.match(new RegExp(`^/api/admin/profiles/(${PROFILE_ID_PATTERN})/rotate-code$`));
     if (rotateMatch) {
       if (req.method !== 'POST') {
         res.setHeader('allow', 'POST');

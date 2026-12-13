@@ -32,7 +32,10 @@ const TEXT_EXTENSIONS = new Set(['txt', 'text', 'md', 'markdown', 'html', 'htm',
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp']);
 
 function extensionOf(name) {
-  const base = String(name || '').replace(/\\/g, '/').split('/').pop();
+  const base = String(name || '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .pop();
   const index = base.lastIndexOf('.');
   return index > 0 ? base.slice(index + 1).toLowerCase() : '';
 }
@@ -124,21 +127,15 @@ function inlineMarkdown(text, resolveImage) {
     return `\u0000CODE${codes.length - 1}\u0000`;
   });
   value = escapeXml(value);
-  value = value.replace(
-    /!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\s*\)/g,
-    (_whole, alt, src) => {
-      const href = resolveImage ? resolveImage(decodeEntities(alt), decodeEntities(src)) : null;
-      if (!href) return escapeXml(decodeEntities(alt));
-      return `<img src="${escapeXml(href)}" alt="${escapeXml(decodeEntities(alt))}"/>`;
-    }
-  );
-  value = value.replace(
-    /\[([^\]]+)\]\(\s*([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\s*\)/g,
-    (_whole, label, href) => {
-      if (/^https?:\/\//i.test(href)) return `<a href="${href}">${label}</a>`;
-      return label;
-    }
-  );
+  value = value.replace(/!\[([^\]]*)\]\(\s*([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\s*\)/g, (_whole, alt, src) => {
+    const href = resolveImage ? resolveImage(decodeEntities(alt), decodeEntities(src)) : null;
+    if (!href) return escapeXml(decodeEntities(alt));
+    return `<img src="${escapeXml(href)}" alt="${escapeXml(decodeEntities(alt))}"/>`;
+  });
+  value = value.replace(/\[([^\]]+)\]\(\s*([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\s*\)/g, (_whole, label, href) => {
+    if (/^https?:\/\//i.test(href)) return `<a href="${href}">${label}</a>`;
+    return label;
+  });
   value = value.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   value = value.replace(/__([^_]+)__/g, '<strong>$1</strong>');
   value = value.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
@@ -363,7 +360,10 @@ export function convertHtml(html, { fallbackTitle = '正文', resolveImage } = {
   body = body.replace(/<h([1-6])\b[^>]*>/gi, (_whole, level) => `\n\u0000H${level}\u0000`);
   body = body.replace(/<\/(h[1-6])>/gi, '\n');
   body = body.replace(/<li\b[^>]*>/gi, '\n\u2022 ');
-  body = body.replace(/<\/(p|div|section|article|header|footer|main|aside|li|tr|blockquote|figure|figcaption|table|ul|ol|dl|dt|dd|pre)>/gi, '\n');
+  body = body.replace(
+    /<\/(p|div|section|article|header|footer|main|aside|li|tr|blockquote|figure|figcaption|table|ul|ol|dl|dt|dd|pre)>/gi,
+    '\n'
+  );
   body = body.replace(/<br\s*\/?>/gi, '\n');
   body = body.replace(/<\/(td|th)>/gi, '\t');
   body = body.replace(/<(td|th)\b[^>]*>/gi, '\t');
@@ -703,7 +703,7 @@ function decodeXmlBuffer(buffer) {
     'koi8-r': 'koi8-r',
     'windows-1252': 'windows-1252',
     cp1252: 'windows-1252',
-    'gb2312': 'gb18030',
+    gb2312: 'gb18030',
     gbk: 'gb18030',
     gb18030: 'gb18030',
     big5: 'big5',
@@ -761,7 +761,9 @@ export function convertFb2(buffer, { fallbackTitle = '正文' } = {}) {
 
   const collector = new ImageCollector();
   const resolveImage = (alt, src) => {
-    const id = String(src || '').replace(/^fb2img:/i, '').replace(/^#/, '');
+    const id = String(src || '')
+      .replace(/^fb2img:/i, '')
+      .replace(/^#/, '');
     const data = binaries.get(id);
     if (!data) return null;
     return collector.addFromBuffer(`fb2:${id}`, data, alt);
@@ -772,7 +774,9 @@ export function convertFb2(buffer, { fallbackTitle = '正文' } = {}) {
   const bookTitle = fbText(/<book-title\b[^>]*>([\s\S]*?)<\/book-title\s*>/i.exec(titleInfo)?.[1] || '');
   const authorBlock = /<author\b[^>]*>([\s\S]*?)<\/author\s*>/i.exec(titleInfo)?.[1] || '';
   const authorName = ['first-name', 'middle-name', 'last-name', 'nickname']
-    .map((field) => fbText(new RegExp(`<${field}\\b[^>]*>([\\s\\S]*?)</${field}\\s*>`, 'i').exec(authorBlock)?.[1] || ''))
+    .map((field) =>
+      fbText(new RegExp(`<${field}\\b[^>]*>([\\s\\S]*?)</${field}\\s*>`, 'i').exec(authorBlock)?.[1] || '')
+    )
     .filter(Boolean)
     .join(' ');
   let coverId = '';
@@ -797,7 +801,10 @@ export function convertFb2(buffer, { fallbackTitle = '正文' } = {}) {
       if (!href) return '';
       return `<img src="fb2img:${escapeXml(href.replace(/^#/, ''))}" alt="插图"/>`;
     })
-    .replace(/<\/?(?:section|body|epigraph|cite|poem|stanza|annotation|text-author|date|publisher|empty-line|emphasis|strong|style|a|sup|sub|code)\b[^>]*>/gi, '\n')
+    .replace(
+      /<\/?(?:section|body|epigraph|cite|poem|stanza|annotation|text-author|date|publisher|empty-line|emphasis|strong|style|a|sup|sub|code)\b[^>]*>/gi,
+      '\n'
+    )
     // Keep the HTML tags we just generated; drop every other FB2 element so no
     // raw XML reaches the EPUB. convertHtml escapes all text afterwards.
     .replace(/<\/?(?!(?:p|h2|h3|img|figure|blockquote)\b)[a-zA-Z][^>]*>/gi, ' ');
@@ -1032,7 +1039,11 @@ export function convertRtf(buffer, { fallbackTitle = '正文' } = {}) {
   }
   flushBytes();
 
-  const text = output.replace(/\u0000/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const text = output
+    .replace(/\u0000/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   if (!text) throw new ConvertError('RTF 中没有可提取的正文');
   const chapters = splitPlainText(text, fallbackTitle);
   if (!chapters.length) throw new ConvertError('RTF 中没有可读取的章节');
@@ -1082,7 +1093,9 @@ function readCfbStreams(buffer) {
 
   const sectorData = (sector) => {
     const start = (sector + 1) * sectorSize;
-    return start < buffer.length ? buffer.subarray(start, Math.min(buffer.length, start + sectorSize)) : Buffer.alloc(0);
+    return start < buffer.length
+      ? buffer.subarray(start, Math.min(buffer.length, start + sectorSize))
+      : Buffer.alloc(0);
   };
 
   const difat = [];
@@ -1251,7 +1264,10 @@ function cleanWordText(raw) {
     if (code < 0x20 && code !== 0x09 && code !== 0x0a) continue;
     output += code === 0xa0 ? ' ' : ch;
   }
-  return output.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return output
+    .replace(/\r\n?/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 function decodeDocFallback(slice, languageId, flags) {
@@ -1330,7 +1346,10 @@ export function convertDoc(buffer, { fallbackTitle = '正文' } = {}) {
 
 function parsePalmDb(buffer) {
   if (buffer.length < 78) throw new ConvertError('不是有效的 PalmDB/MOBI 容器（文件过短）');
-  const name = buffer.subarray(0, 32).toString('latin1').replace(/\u0000.*$/, '');
+  const name = buffer
+    .subarray(0, 32)
+    .toString('latin1')
+    .replace(/\u0000.*$/, '');
   const type = buffer.subarray(60, 64).toString('latin1');
   const creator = buffer.subarray(64, 68).toString('latin1');
   const recordCount = readBigU16(buffer, 76);
@@ -1518,7 +1537,10 @@ export function convertMobi(buffer, { fallbackTitle = '正文' } = {}) {
     const fullNameOffset = readBigU32(record0, 16 + 0x44);
     const fullNameLength = readBigU32(record0, 16 + 0x48);
     if (fullNameLength > 0 && fullNameOffset + fullNameLength <= record0.length) {
-      title = cleanBookTitle(decodeMobiText(record0.subarray(fullNameOffset, fullNameOffset + fullNameLength), encoding), '');
+      title = cleanBookTitle(
+        decodeMobiText(record0.subarray(fullNameOffset, fullNameOffset + fullNameLength), encoding),
+        ''
+      );
     }
   }
   const resolvedTitle = cleanBookTitle(title || fallbackTitle);
@@ -1560,12 +1582,13 @@ const SUPPORTED = new Set([
   'prc',
 ]);
 
-const SUPPORTED_LABEL =
-  'txt/md/markdown/html/htm/xhtml/zip/pdf/docx/fb2/rtf/doc/mobi/azw/azw3/prc';
+const SUPPORTED_LABEL = 'txt/md/markdown/html/htm/xhtml/zip/pdf/docx/fb2/rtf/doc/mobi/azw/azw3/prc';
 
 /** filenameBase() only strips the legacy extension list; extend it locally. */
 function fallbackTitleFromName(name) {
-  const base = filenameBase(name).replace(/\.(?:text|fb2|rtf|doc|mobi|azw3?|prc|xhtml)$/i, '').trim();
+  const base = filenameBase(name)
+    .replace(/\.(?:text|fb2|rtf|doc|mobi|azw3?|prc|xhtml)$/i, '')
+    .trim();
   return base || '未命名书籍';
 }
 

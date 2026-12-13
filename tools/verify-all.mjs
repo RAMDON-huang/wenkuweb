@@ -144,7 +144,6 @@ function buildTestEpubBuffer() {
   ]);
 }
 
-
 function openCdpWebSocket(wsUrl) {
   if (typeof globalThis.WebSocket === 'function') {
     return new globalThis.WebSocket(wsUrl);
@@ -191,7 +190,9 @@ function openCdpWebSocket(wsUrl) {
       socket.write(Buffer.concat([header, mask, masked]));
     };
     client.close = () => {
-      try { socket.end(); } catch {}
+      try {
+        socket.end();
+      } catch {}
     };
     const pump = () => {
       while (buf.length >= 2) {
@@ -262,7 +263,9 @@ function openCdpWebSocket(wsUrl) {
 
 async function createCdp() {
   const tabs = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)).json();
-  const page = tabs.find((t) => t.type === 'page' && !String(t.url || '').startsWith('chrome://')) || tabs.find((t) => t.type === 'page');
+  const page =
+    tabs.find((t) => t.type === 'page' && !String(t.url || '').startsWith('chrome://')) ||
+    tabs.find((t) => t.type === 'page');
   if (!page) throw new Error(`No CDP page on port ${CDP_PORT}`);
 
   const ws = openCdpWebSocket(page.webSocketDebuggerUrl);
@@ -403,7 +406,9 @@ async function createCdp() {
     };
   })()`);
 
-  const firstBookId = await cdp.evalJs(`document.querySelector('.bk.is-focus')?.dataset.id || document.querySelector('.bk')?.dataset.id`);
+  const firstBookId = await cdp.evalJs(
+    `document.querySelector('.bk.is-focus')?.dataset.id || document.querySelector('.bk')?.dataset.id`
+  );
 
   // 2. 书架页（原版上下双区 BookCollectionRegionToolbar + 3D 书架 + 列表 + [⋯] 菜单）
   await cdp.tap(160, 802);
@@ -607,11 +612,14 @@ async function createCdp() {
 
   // 7. 临时导入自造多图多页测试 EPUB，跑通插图 + 双层翻页 + 拖拽阈值 + 音量节流 + 自动滚动物理实测
   const testBuf = buildTestEpubBuffer();
-  const upRes = await fetch(`${BASE}/api/books?title=${encodeURIComponent('排版物理验收标尺书')}&author=${encodeURIComponent('测试仪')}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/epub+zip' },
-    body: testBuf,
-  });
+  const upRes = await fetch(
+    `${BASE}/api/books?title=${encodeURIComponent('排版物理验收标尺书')}&author=${encodeURIComponent('测试仪')}`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/epub+zip' },
+      body: testBuf,
+    }
+  );
   const createdTestBook = await upRes.json();
 
   try {
@@ -657,7 +665,13 @@ async function createCdp() {
     await sleep(60);
     const midLiveTransform = await cdp.evalJs(`getComputedStyle(document.querySelector('.r-scroller')).transform`);
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 294, y: 420, button: 'left' }); // 缩回到 6px 内不触发翻页
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 294, y: 420, button: 'left', clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 294,
+      y: 420,
+      button: 'left',
+      clickCount: 1,
+    });
     await sleep(320);
     const endLiveTransform = await cdp.evalJs(`getComputedStyle(document.querySelector('.r-scroller')).transform`);
     results.liveDragCheck = { midLiveTransform, endLiveTransform };
@@ -667,11 +681,21 @@ async function createCdp() {
     await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 300, y: 420, button: 'left', clickCount: 1 });
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 240, y: 420, button: 'left' });
     await sleep(60);
-    const dualMid = await cdp.evalJs(`({ hasPreviewLayer: !!document.querySelector('.turn-preview-layer'), debug: window.__wk.liveDragDebug })`);
+    const dualMid = await cdp.evalJs(
+      `({ hasPreviewLayer: !!document.querySelector('.turn-preview-layer'), debug: window.__wk.liveDragDebug })`
+    );
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 294, y: 420, button: 'left' });
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 294, y: 420, button: 'left', clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 294,
+      y: 420,
+      button: 'left',
+      clickCount: 1,
+    });
     await sleep(320);
-    const dualClean = await cdp.evalJs(`!document.querySelector('.turn-preview-layer') && !document.querySelector('.turn-paper-fold')`);
+    const dualClean = await cdp.evalJs(
+      `!document.querySelector('.turn-preview-layer') && !document.querySelector('.turn-paper-fold')`
+    );
     results.dualLayerDragCheck = { ...dualMid, cleanedUp: dualClean };
     await cdp.evalJs(`window.__wk.updateSettings({ effect: 'staggered' });`);
 
@@ -691,14 +715,18 @@ async function createCdp() {
     await cdp.send('Runtime.evaluate', { expression: 'void window.__wk.turnPage(1);', awaitPromise: false });
     await sleep(160);
     await cdp.shot('reader-turn-stagger.png');
-    results.turnStaggerMid = await cdp.evalJs(`({ hasOut: !!document.querySelector('.turn-layer--out'), debug: window.__wk.turnDebug })`);
+    results.turnStaggerMid = await cdp.evalJs(
+      `({ hasOut: !!document.querySelector('.turn-layer--out'), debug: window.__wk.turnDebug })`
+    );
     await sleep(650);
 
     await cdp.evalJs(`window.__wk.updateSettings({ effect: 'paper' });`);
     await cdp.send('Runtime.evaluate', { expression: 'void window.__wk.turnPage(1);', awaitPromise: false });
     await sleep(160);
     await cdp.shot('reader-turn-paper.png');
-    results.turnPaperMid = await cdp.evalJs(`({ hasOut: !!document.querySelector('.turn-layer--out'), hasFold: !!document.querySelector('.turn-paper-fold'), debug: window.__wk.turnDebug })`);
+    results.turnPaperMid = await cdp.evalJs(
+      `({ hasOut: !!document.querySelector('.turn-layer--out'), hasFold: !!document.querySelector('.turn-paper-fold'), debug: window.__wk.turnDebug })`
+    );
     await sleep(500);
     await cdp.evalJs(`window.__wk.updateSettings({ effect: 'staggered' });`);
 
@@ -725,7 +753,9 @@ async function createCdp() {
     const s0 = await cdp.evalJs(`document.querySelector('.r-scroller').scrollTop`);
     await cdp.evalJs(`document.querySelector('.r-dock6__item[data-act="actions"]').click();`);
     await sleep(200);
-    await cdp.evalJs(`(document.getElementById('toggleAutoBtn') || document.querySelector('[data-k="autoToggle"]')).click();`);
+    await cdp.evalJs(
+      `(document.getElementById('toggleAutoBtn') || document.querySelector('[data-k="autoToggle"]')).click();`
+    );
     await sleep(1000);
     const s1 = await cdp.evalJs(`document.querySelector('.r-scroller').scrollTop`);
     results.autoScrollMeasured = { speedSetting: 24, deltaPxIn1000ms: +(s1 - s0).toFixed(2) };
@@ -968,16 +998,35 @@ async function createCdp() {
   // 8.5.7 液态开关水平拖拽切换实测
   await cdp.nav(`${BASE}/#palette`, 900);
   const swBefore = await cdp.evalJs(`document.querySelector('.wk-switch').getAttribute('aria-checked')`);
-  const swRect = await cdp.evalJs(`(() => { const r = document.querySelector('.wk-switch').getBoundingClientRect(); return { left: r.left, right: r.right, cy: r.top + r.height / 2 }; })()`);
+  const swRect = await cdp.evalJs(
+    `(() => { const r = document.querySelector('.wk-switch').getBoundingClientRect(); return { left: r.left, right: r.right, cy: r.top + r.height / 2 }; })()`
+  );
   const swX0 = swBefore === 'true' ? swRect.right - 10 : swRect.left + 10;
   const swX1 = swBefore === 'true' ? swRect.left + 8 : swRect.right - 8;
-  await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: swX0, y: swRect.cy, button: 'left', clickCount: 1 });
-  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: (swX0 + swX1) / 2, y: swRect.cy, button: 'left' });
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mousePressed',
+    x: swX0,
+    y: swRect.cy,
+    button: 'left',
+    clickCount: 1,
+  });
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseMoved',
+    x: (swX0 + swX1) / 2,
+    y: swRect.cy,
+    button: 'left',
+  });
   await sleep(30);
   const draggingMid = await cdp.evalJs(`document.querySelector('.wk-switch').classList.contains('is-dragging')`);
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: swX1, y: swRect.cy, button: 'left' });
   await sleep(30);
-  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: swX1, y: swRect.cy, button: 'left', clickCount: 1 });
+  await cdp.send('Input.dispatchMouseEvent', {
+    type: 'mouseReleased',
+    x: swX1,
+    y: swRect.cy,
+    button: 'left',
+    clickCount: 1,
+  });
   await sleep(160);
   const swAfter = await cdp.evalJs(`document.querySelector('.wk-switch').getAttribute('aria-checked')`);
   await cdp.evalJs(`document.querySelector('.wk-switch').click();`);
@@ -996,11 +1045,23 @@ async function createCdp() {
   const pressDriftSamples = [];
   for (const slot of dockSlots) {
     const baseLeft = await cdp.evalJs(`document.getElementById('dock').getBoundingClientRect().left`);
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: slot.x, y: 805, button: 'left', clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x: slot.x,
+      y: 805,
+      button: 'left',
+      clickCount: 1,
+    });
     await sleep(60);
     const midLeft = await cdp.evalJs(`document.getElementById('dock').getBoundingClientRect().left`);
     await sleep(60);
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: slot.x, y: 805, button: 'left', clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: slot.x,
+      y: 805,
+      button: 'left',
+      clickCount: 1,
+    });
     await sleep(460);
     const activeAfter = await cdp.evalJs(`window.wkDock?.getState()?.tab`);
     pressDriftSamples.push({

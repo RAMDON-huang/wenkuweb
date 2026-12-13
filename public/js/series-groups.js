@@ -118,12 +118,8 @@ const CN_DIGITS = new Map(
     玖: 9,
   })
 );
-const CN_SMALL_UNITS = new Map(
-  Object.entries({ 十: 10, 拾: 10, 百: 100, 佰: 100, 千: 1000, 仟: 1000 })
-);
-const CN_SPECIAL_NUMBERS = new Map(
-  Object.entries({ 廿: 20, 卅: 30 })
-);
+const CN_SMALL_UNITS = new Map(Object.entries({ 十: 10, 拾: 10, 百: 100, 佰: 100, 千: 1000, 仟: 1000 }));
+const CN_SPECIAL_NUMBERS = new Map(Object.entries({ 廿: 20, 卅: 30 }));
 const CN_UNIT_CHARS_RE = /[十拾百佰千仟万萬廿卅]/;
 
 /** 中文 / 阿拉伯数字 → 整数；无法解析返回 null。 */
@@ -173,8 +169,7 @@ function cnNumber(raw) {
   return total + section + digit;
 }
 
-const ROMAN_STRICT_RE =
-  /^(?:XX|XIX|XVIII|XVII|XVI|XV|XIV|XIII|XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)$/;
+const ROMAN_STRICT_RE = /^(?:XX|XIX|XVIII|XVII|XVI|XV|XIV|XIII|XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)$/;
 const ROMAN_VALUES = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 
 function romanToNumber(raw) {
@@ -199,8 +194,7 @@ function unicodeRomanToNumber(ch) {
 /* 四、卷标识别                                                        */
 /* ------------------------------------------------------------------ */
 
-const NUM_TOKEN =
-  '(?:[0-9]{1,3}|[零〇一二三四五六七八九十百千万萬两兩廿卅壹贰貳叁參肆伍陆陸柒捌玖拾佰仟]{1,8})';
+const NUM_TOKEN = '(?:[0-9]{1,3}|[零〇一二三四五六七八九十百千万萬两兩廿卅壹贰貳叁參肆伍陆陸柒捌玖拾佰仟]{1,8})';
 const CN_VOLUME_PATTERNS = [
   {
     // 第X卷 / 第X册 / 第X部 / 第X集 / 第X篇（可带 "（上/中/下）" 分部）
@@ -231,22 +225,18 @@ const CN_VOLUME_PATTERNS = [
 const PART_OFFSETS = { 上: 0, 中: 0.1, 下: 0.2 };
 const PART_BASE_ORDER = { 上: 1, 中: 2, 下: 3, 前: 1, 后: 2 };
 
-const EN_VOLUME_RE =
-  /^(.*?)((?:vol(?:ume)?|book|part|v)\s*\.?\s*0*([0-9]{1,3}))\s*[)）】\]]?$/i;
+const EN_VOLUME_RE = /^(.*?)((?:vol(?:ume)?|book|part|v)\s*\.?\s*0*([0-9]{1,3}))\s*[)）】\]]?$/i;
 const ASCII_ROMAN_RE = /^(.*?)([IVXLCDM]+)\s*[)）】\]]?$/u;
 const UNICODE_ROMAN_RE = /^(.*?)([\u2160-\u216b])\s*[)）】\]]?$/u;
-const PART_UNIT_RE =
-  /^(.*?)([\s._\-·—、,:：;；（(【[《「『]*)([上中下])(册|冊|卷|巻|部|篇)?\s*[)）】\]]?$/u;
-const PART_BARE_RE =
-  /^(.*?)([\s._\-·—、,:：;；（(【[《「『]+)([上中下])\s*[)）】\]]?$/u;
+const PART_UNIT_RE = /^(.*?)([\s._\-·—、,:：;；（(【[《「『]*)([上中下])(册|冊|卷|巻|部|篇)?\s*[)）】\]]?$/u;
+const PART_BARE_RE = /^(.*?)([\s._\-·—、,:：;；（(【[《「『]+)([上中下])\s*[)）】\]]?$/u;
 const PART_EDGE_RE = /^(.*?)([前后])篇\s*[)）】\]]?$/u;
 const BRACKET_NUM_RE = new RegExp(
   `^(.*?)(?:[\\s._\\-·—、,:：;；]*)(?:[（(【\\[])\\s*([0-9]{1,3}|[零〇一二三四五六七八九十百千万萬两兩廿卅壹贰貳叁參肆伍陆陸柒捌玖拾佰仟]{1,8})\\s*[)）】\\]]$`,
   'u'
 );
 const RANGE_RE = /([0-9]{1,3})\s*[-~至到]\s*([0-9]{1,3})\s*[)）】\]]?$/u;
-const COMPENDIUM_RE =
-  /[\s._\-·—、,:：;；]*((?:全集|套装(?:版)?|合订本|合订(?:版)?|全集版))$/u;
+const COMPENDIUM_RE = /[\s._\-·—、,:：;；]*((?:全集|套装(?:版)?|合订本|合订(?:版)?|全集版))$/u;
 const TAIL_DIGITS_RE = /([0-9]{1,3})$/u;
 const TAIL_SEPARATOR_RE = /[\s._\-·—、,:：;；~～/\\|'"“”‘’（）()【[\]{}]+$/u;
 
@@ -504,13 +494,9 @@ function bookTitleOf(book) {
 
 function compareVolumeEntries(a, b) {
   const ao =
-    a.parsed && a.parsed.matched && Number.isFinite(a.parsed.order)
-      ? a.parsed.order
-      : Number.POSITIVE_INFINITY;
+    a.parsed && a.parsed.matched && Number.isFinite(a.parsed.order) ? a.parsed.order : Number.POSITIVE_INFINITY;
   const bo =
-    b.parsed && b.parsed.matched && Number.isFinite(b.parsed.order)
-      ? b.parsed.order
-      : Number.POSITIVE_INFINITY;
+    b.parsed && b.parsed.matched && Number.isFinite(b.parsed.order) ? b.parsed.order : Number.POSITIVE_INFINITY;
   if (ao !== bo) return ao - bo;
   const at = addedAtOf(a.book);
   const bt = addedAtOf(b.book);
@@ -640,8 +626,7 @@ export function groupBooks(books, manualSeries = []) {
         ? firstEntry.parsed.prefix
         : bookTitleOf(members[0]);
     const name = normalizeTitle(definition.name) || normalizeTitle(fallbackName) || CN_BOOK_PLACEHOLDER;
-    const idPart =
-      definition.id === undefined || definition.id === null ? `idx-${index}` : String(definition.id);
+    const idPart = definition.id === undefined || definition.id === null ? `idx-${index}` : String(definition.id);
     const keyBase = `manual:${idPart}`;
     let key = keyBase;
     let suffix = 2;
@@ -735,9 +720,7 @@ export function groupBooks(books, manualSeries = []) {
       }
       const authorKey = seriesKey(normalizeTitle(ordered[0].book.author));
       const displayName = pickDisplayName(ordered);
-      autoGroups.push(
-        buildGroup(`auto:${prefixKey}|${authorKey}`, displayName, displayName, ordered, false)
-      );
+      autoGroups.push(buildGroup(`auto:${prefixKey}|${authorKey}`, displayName, displayName, ordered, false));
     }
   }
 
@@ -761,9 +744,7 @@ export function normalizeSeriesDefinition(definition, options = {}) {
   if (!definition || typeof definition !== 'object') return null;
   const now = Number.isFinite(Number(options.now)) ? Number(options.now) : Date.now();
   const idPart =
-    definition.id === undefined || definition.id === null
-      ? `manual-${options.index ?? 0}`
-      : String(definition.id);
+    definition.id === undefined || definition.id === null ? `manual-${options.index ?? 0}` : String(definition.id);
   const id = idPart.slice(0, 128);
   const rawIds = Array.isArray(definition.bookIds) ? definition.bookIds : [];
   const volumeTitles = new Map();
@@ -885,10 +866,7 @@ export function stitchSeriesChapters(series, books = []) {
     for (let localIndex = 0; localIndex < sourceChapters.length; localIndex += 1) {
       const source = sourceChapters[localIndex] || {};
       const chars = chapterCharsOf(source);
-      const title =
-        normalizeTitle(source.title) ||
-        normalizeTitle(source.chapterTitle) ||
-        `第 ${localIndex + 1} 章`;
+      const title = normalizeTitle(source.title) || normalizeTitle(source.chapterTitle) || `第 ${localIndex + 1} 章`;
       const entry = {
         globalIndex,
         volumeIndex,
@@ -1089,7 +1067,7 @@ export function mergeSeriesDefinitions(localList = [], remoteList = []) {
 
 function pickNewerSeriesRecord(left, right) {
   if (left.updatedAt !== right.updatedAt) return left.updatedAt > right.updatedAt ? left : right;
-  if ((left.deletedAt > 0) !== (right.deletedAt > 0)) return left.deletedAt > 0 ? left : right;
+  if (left.deletedAt > 0 !== right.deletedAt > 0) return left.deletedAt > 0 ? left : right;
   const leftText = seriesStableStringify(left);
   const rightText = seriesStableStringify(right);
   if (leftText === rightText) return left;
@@ -1124,8 +1102,8 @@ if (typeof window !== 'undefined' && window && typeof window === 'object') {
   };
 }
 
-
-const SIDE_STORY_SUFFIX_RE = /(?:[\s\-·:：!！?？]*)(短篇集|短篇|番外篇?|外传|特别篇|特典|前传|后日谈|IF线|SP|EX|Extra|Short\s*Stories?)(?:[\s\-·:：0-9一二三四五六七八九十零〇.]+)?$/i;
+const SIDE_STORY_SUFFIX_RE =
+  /(?:[\s\-·:：!！?？]*)(短篇集|短篇|番外篇?|外传|特别篇|特典|前传|后日谈|IF线|SP|EX|Extra|Short\s*Stories?)(?:[\s\-·:：0-9一二三四五六七八九十零〇.]+)?$/i;
 
 function sideStoryRank(tag = '') {
   const t = String(tag || '').toLowerCase();

@@ -55,7 +55,7 @@ import {
 } from './store.js';
 
 const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function notifyVisualPrefs() {
   window.wkApplyVisualPrefs?.();
@@ -165,9 +165,7 @@ async function applyForcePortrait(enabled, { announce = false } = {}) {
   } catch {
     locked = false;
   }
-  window.dispatchEvent(
-    new CustomEvent('wk:force-portrait-change', { detail: { enabled: !!enabled, locked } })
-  );
+  window.dispatchEvent(new CustomEvent('wk:force-portrait-change', { detail: { enabled: !!enabled, locked } }));
   if (announce) {
     window.wkToast?.(
       enabled
@@ -532,7 +530,9 @@ export function renderReadingSettings(body, { pushRoute }) {
           title: '离线词典',
           subtitle: (() => {
             const count = Number(window.wkDictionaryCount || 0);
-            return count > 0 ? `已导入 ${count} 部 StarDict 词典 · 本机 IndexedDB` : 'StarDict 词库管理 · 本机 IndexedDB';
+            return count > 0
+              ? `已导入 ${count} 部 StarDict 词典 · 本机 IndexedDB`
+              : 'StarDict 词库管理 · 本机 IndexedDB';
           })(),
         })}
 
@@ -585,7 +585,9 @@ export function renderReadingSettings(body, { pushRoute }) {
     body.querySelector('#goFontsBtn')?.addEventListener('click', () => pushRoute('settings/fonts'));
     body.querySelector('#goMomentsBtn')?.addEventListener('click', () => openSettingsSubpage('settings/moments'));
     body.querySelector('#goDictionaryBtn')?.addEventListener('click', () => openSettingsSubpage('settings/dictionary'));
-    body.querySelector('#goIllustLayoutBtn')?.addEventListener('click', () => openSettingsSubpage('settings/illust-layout'));
+    body
+      .querySelector('#goIllustLayoutBtn')
+      ?.addEventListener('click', () => openSettingsSubpage('settings/illust-layout'));
     body.querySelector('#goVoiceBtn')?.addEventListener('click', () => openSettingsSubpage('settings/voice'));
 
     const spreadHintEl = body.querySelector('#spreadHint');
@@ -731,11 +733,12 @@ export function renderFontSettings(body) {
   const chipHtml = (options, attr, selected) =>
     options
       .map(
-        (option) => `<button class="wk-choice-chip${selected === option.id ? ' is-on' : ''}${
-          option.kind === 'missing' ? ' is-missing' : ''
-        }" data-${attr}="${esc(option.id)}" title="${esc(option.sub || option.name)}"${
-          busy ? ' disabled' : ''
-        }>${esc(option.name)}</button>`
+        (option) =>
+          `<button class="wk-choice-chip${selected === option.id ? ' is-on' : ''}${
+            option.kind === 'missing' ? ' is-missing' : ''
+          }" data-${attr}="${esc(option.id)}" title="${esc(option.sub || option.name)}"${
+            busy ? ' disabled' : ''
+          }>${esc(option.name)}</button>`
       )
       .join('');
 
@@ -769,11 +772,7 @@ export function renderFontSettings(body) {
             fontLicenseLabel(entry.license)
           )} · ${fontSizeLabel(entry.size)}</div>
           ${failure ? `<div class="font-error">${esc(failure)}</div>` : ''}
-          ${
-            downloading
-              ? '<div class="font-dl-progress" aria-hidden="true"><i></i></div>'
-              : ''
-          }
+          ${downloading ? '<div class="font-dl-progress" aria-hidden="true"><i></i></div>' : ''}
           ${
             available
               ? `<div class="font-catalog-row__preview" style="font-family:${fontCssStack(
@@ -802,7 +801,8 @@ export function renderFontSettings(body) {
         kind: readerChoice === FOLLOW_APP ? 'follow' : 'missing',
       });
     }
-    const appAvailable = isBuiltinChoice(appChoice) || appOptions.some((option) => option.id === appChoice && option.kind !== 'missing');
+    const appAvailable =
+      isBuiltinChoice(appChoice) || appOptions.some((option) => option.id === appChoice && option.kind !== 'missing');
     const catalogEntries = catalog.filter((entry) => !entry.custom);
     const customEntries = catalog.filter((entry) => entry.custom);
     const errorPanel = catalogError
@@ -876,8 +876,8 @@ export function renderFontSettings(body) {
             loading && !catalogEntries.length
               ? '<div class="font-status-line">正在读取字体目录…</div>'
               : catalogEntries.length
-              ? `<div class="font-catalog" id="fontCatalogList">${catalogEntries.map(catalogRowHtml).join('')}</div>`
-              : `<div class="font-status-line">${catalogError ? '字体目录暂不可用，稍后重试。' : '字体目录为空。'}</div>`
+                ? `<div class="font-catalog" id="fontCatalogList">${catalogEntries.map(catalogRowHtml).join('')}</div>`
+                : `<div class="font-status-line">${catalogError ? '字体目录暂不可用，稍后重试。' : '字体目录为空。'}</div>`
           }
         </div>
 
@@ -956,9 +956,7 @@ export function renderFontSettings(body) {
           const state = downloads.get(id);
           if (!state) return;
           state.stage = stage;
-          const el = [...body.querySelectorAll('[data-font-elapsed]')].find(
-            (node) => node.dataset.fontElapsed === id
-          );
+          const el = [...body.querySelectorAll('[data-font-elapsed]')].find((node) => node.dataset.fontElapsed === id);
           if (el) el.textContent = downloadStageText(id, state);
         },
       });
@@ -1091,7 +1089,9 @@ export function renderEffectsSettings(body, { pushRoute }) {
           id: 'goLowPerfBtn',
           icon: 'sliders',
           title: '低性能设备模式',
-          subtitle: eff.lowPerf?.enabled ? '已开启 · 按轻量预设精简玻璃与重绘开销' : '已关闭 · 完整渲染立体书架与光学玻璃',
+          subtitle: eff.lowPerf?.enabled
+            ? '已开启 · 按轻量预设精简玻璃与重绘开销'
+            : '已关闭 · 完整渲染立体书架与光学玻璃',
         })}
 
         ${makeFeatureEntry({
@@ -1204,9 +1204,7 @@ export function renderLowPerfSettings(body) {
         id: 'shelf',
         title: '书架呈现',
         desc: '立体书架是低性能设备上最重的合成层。',
-        items: [
-          { key: 'keep3dShelf', title: '保留立体 3D 书架', desc: '关闭后自动切换为轻量平面书籍封面横滑轮播' },
-        ],
+        items: [{ key: 'keep3dShelf', title: '保留立体 3D 书架', desc: '关闭后自动切换为轻量平面书籍封面横滑轮播' }],
       },
     ];
 
@@ -1421,7 +1419,9 @@ export function renderStorageSettings(body, { pushRoute }) {
   body.querySelector('#goHistoryBtn')?.addEventListener('click', () => pushRoute('history'));
   body.querySelector('#goBackupBtn')?.addEventListener('click', () => pushRoute('settings/backup'));
   body.querySelector('#goOfflineCacheBtn')?.addEventListener('click', () => openSettingsSubpage('settings/cache'));
-  body.querySelector('#goIllustCacheBtn')?.addEventListener('click', () => openSettingsSubpage('settings/illust-cache'));
+  body
+    .querySelector('#goIllustCacheBtn')
+    ?.addEventListener('click', () => openSettingsSubpage('settings/illust-cache'));
   hydrateArchiveIcons(body);
 }
 
@@ -1474,7 +1474,8 @@ function backupMergeStats(current, incoming) {
   merged.totalTurns = Math.max(Number(cur.totalTurns) || 0, Number(inc.totalTurns) || 0);
   merged.dailySeconds = backupMergeSecondsMap(cur.dailySeconds, inc.dailySeconds);
   merged.bookSeconds = backupMergeSecondsMap(cur.bookSeconds, inc.bookSeconds);
-  if (inc.perBook && typeof inc.perBook === 'object') merged.bookSeconds = backupMergeSecondsMap(merged.bookSeconds, inc.perBook);
+  if (inc.perBook && typeof inc.perBook === 'object')
+    merged.bookSeconds = backupMergeSecondsMap(merged.bookSeconds, inc.perBook);
   const hourly = new Array(24).fill(0);
   for (let i = 0; i < 24; i += 1) {
     hourly[i] = Math.max(Number(cur.hourlySeconds?.[i]) || 0, Number(inc.hourlySeconds?.[i]) || 0);
@@ -1498,7 +1499,9 @@ function backupMergeStats(current, incoming) {
   merged.daily = daily;
 
   const hourlyByDay = { ...(cur.hourlyByDay && typeof cur.hourlyByDay === 'object' ? cur.hourlyByDay : {}) };
-  for (const [day, hours] of Object.entries(inc.hourlyByDay && typeof inc.hourlyByDay === 'object' ? inc.hourlyByDay : {})) {
+  for (const [day, hours] of Object.entries(
+    inc.hourlyByDay && typeof inc.hourlyByDay === 'object' ? inc.hourlyByDay : {}
+  )) {
     const dayOut = { ...(hourlyByDay[day] && typeof hourlyByDay[day] === 'object' ? hourlyByDay[day] : {}) };
     for (const [hour, books] of Object.entries(hours && typeof hours === 'object' ? hours : {})) {
       dayOut[hour] = backupMergeSecondsMap(dayOut[hour], books);
@@ -1508,7 +1511,10 @@ function backupMergeStats(current, incoming) {
   merged.hourlyByDay = hourlyByDay;
 
   const sessionMap = new Map();
-  for (const session of [...(Array.isArray(cur.sessions) ? cur.sessions : []), ...(Array.isArray(inc.sessions) ? inc.sessions : [])]) {
+  for (const session of [
+    ...(Array.isArray(cur.sessions) ? cur.sessions : []),
+    ...(Array.isArray(inc.sessions) ? inc.sessions : []),
+  ]) {
     if (!session || typeof session !== 'object') continue;
     const id = String(session.id || '').trim();
     if (!id) continue;
@@ -1519,11 +1525,17 @@ function backupMergeStats(current, incoming) {
     }
     prev.seconds = Math.max(Number(prev.seconds) || 0, Number(session.seconds) || 0);
     prev.turns = Math.max(Number(prev.turns) || 0, Number(session.turns) || 0);
-    if (Number(session.startedAt) > 0 && (!Number(prev.startedAt) || Number(session.startedAt) < Number(prev.startedAt))) prev.startedAt = session.startedAt;
+    if (
+      Number(session.startedAt) > 0 &&
+      (!Number(prev.startedAt) || Number(session.startedAt) < Number(prev.startedAt))
+    )
+      prev.startedAt = session.startedAt;
     if (Number(session.endedAt) > 0) prev.endedAt = Math.max(Number(prev.endedAt) || 0, Number(session.endedAt));
     if (Array.isArray(session.bookIds)) prev.bookIds = [...new Set([...(prev.bookIds || []), ...session.bookIds])];
   }
-  merged.sessions = [...sessionMap.values()].sort((a, b) => (Number(a.startedAt) || 0) - (Number(b.startedAt) || 0)).slice(-800);
+  merged.sessions = [...sessionMap.values()]
+    .sort((a, b) => (Number(a.startedAt) || 0) - (Number(b.startedAt) || 0))
+    .slice(-800);
 
   const meta = { ...(cur.bookMeta && typeof cur.bookMeta === 'object' ? cur.bookMeta : {}) };
   for (const [bookId, item] of Object.entries(inc.bookMeta && typeof inc.bookMeta === 'object' ? inc.bookMeta : {})) {
@@ -1591,9 +1603,15 @@ function applyBackupExtras(payload, { restorePrefs = true } = {}) {
       if (!item || typeof item !== 'object') continue;
       const prev = moments[id];
       if (!prev) moments[id] = item;
-      else if (Number(item.earnedAt) > 0 && (!prev.earnedAt || Number(item.earnedAt) < Number(prev.earnedAt))) prev.earnedAt = item.earnedAt;
+      else if (Number(item.earnedAt) > 0 && (!prev.earnedAt || Number(item.earnedAt) < Number(prev.earnedAt)))
+        prev.earnedAt = item.earnedAt;
     }
-    const presented = [...new Set([...(Array.isArray(cur.presented) ? cur.presented : []), ...(Array.isArray(data.readingMoments.presented) ? data.readingMoments.presented : [])])];
+    const presented = [
+      ...new Set([
+        ...(Array.isArray(cur.presented) ? cur.presented : []),
+        ...(Array.isArray(data.readingMoments.presented) ? data.readingMoments.presented : []),
+      ]),
+    ];
     writeBackupJson(BACKUP_EXTRA_STORAGE.readingMoments, {
       ...cur,
       version: 1,
@@ -1609,9 +1627,11 @@ function applyBackupExtras(payload, { restorePrefs = true } = {}) {
     const cur = readBackupJson(BACKUP_EXTRA_STORAGE.recentSearches, []);
     const map = new Map();
     for (const raw of [...(Array.isArray(cur) ? cur : []), ...data.recentSearches]) {
-      const query = String(typeof raw === 'string' ? raw : raw?.query ?? raw?.text ?? '').trim().slice(0, 120);
+      const query = String(typeof raw === 'string' ? raw : (raw?.query ?? raw?.text ?? ''))
+        .trim()
+        .slice(0, 120);
       if (!query) continue;
-      const at = Number(typeof raw === 'object' ? raw.at ?? raw.updatedAt : 0) || 0;
+      const at = Number(typeof raw === 'object' ? (raw.at ?? raw.updatedAt) : 0) || 0;
       const prev = map.get(query);
       if (!prev || at > (prev.at || 0)) map.set(query, { query, at });
     }
@@ -1634,7 +1654,8 @@ function applyBackupExtras(payload, { restorePrefs = true } = {}) {
       const removed = new Map((prev.removed || []).map((item) => [item.id, item]));
       for (const item of bucket?.removed || []) {
         if (!item?.id) continue;
-        if (!removed.has(item.id) || Number(item.updatedAt) > Number(removed.get(item.id).updatedAt)) removed.set(item.id, item);
+        if (!removed.has(item.id) || Number(item.updatedAt) > Number(removed.get(item.id).updatedAt))
+          removed.set(item.id, item);
       }
       books[bookId] = { placements: [...byId.values()], removed: [...removed.values()] };
     }
@@ -1747,8 +1768,10 @@ export function renderBackupSettings(body, { onRestored }) {
       const data = parsedBackup.data || {};
       const extras = [];
       if (data.readingMoments) extras.push(`阅读纪念 ${Object.keys(data.readingMoments.moments || {}).length} 枚`);
-      if (Array.isArray(data.recentSearches) && data.recentSearches.length) extras.push(`最近搜索 ${data.recentSearches.length} 条`);
-      if (data.illustrationPlacements?.books) extras.push(`插图定位 ${Object.keys(data.illustrationPlacements.books).length} 本`);
+      if (Array.isArray(data.recentSearches) && data.recentSearches.length)
+        extras.push(`最近搜索 ${data.recentSearches.length} 条`);
+      if (data.illustrationPlacements?.books)
+        extras.push(`插图定位 ${Object.keys(data.illustrationPlacements.books).length} 本`);
       previewHost.innerHTML = `
         <div class="backup-summary">
           <strong>校验通过</strong>（导出于 ${esc(String(s.exportedAt).slice(0, 19).replace('T', ' '))}）<br>
@@ -1771,9 +1794,10 @@ export function renderBackupSettings(body, { onRestored }) {
         parsedBackup = null;
         paintPreview();
         haptics.play('error');
-        const msg = err instanceof SyntaxError || /JSON|Unexpected token|Expected/i.test(String(err?.message || ''))
-          ? 'JSON 格式不正确，请检查是否缺少引号、逗号或括号。'
-          : (err?.message || '备份内容校验失败');
+        const msg =
+          err instanceof SyntaxError || /JSON|Unexpected token|Expected/i.test(String(err?.message || ''))
+            ? 'JSON 格式不正确，请检查是否缺少引号、逗号或括号。'
+            : err?.message || '备份内容校验失败';
         previewHost.innerHTML = `<p style="color:#b8322f;font-size:12px;margin:0;">${esc(msg)}</p>`;
       }
     };
@@ -1947,7 +1971,9 @@ async function renderMomentsPage(body) {
     }
     const prefs = state.prefs || {};
     const theme = mod.getMomentTheme(prefs.themeId);
-    const moments = Object.values(state.moments || {}).sort((left, right) => Number(right.earnedAt) - Number(left.earnedAt));
+    const moments = Object.values(state.moments || {}).sort(
+      (left, right) => Number(right.earnedAt) - Number(left.earnedAt)
+    );
     const presented = new Set(state.presented || []);
     const toggle = (key, title, desc, disabled = false) => `
       <div class="wks-how">
@@ -2038,8 +2064,12 @@ async function renderMomentsPage(body) {
         render();
       });
     });
-    const previewMoment =
-      moments[0] || { id: 'preview:first_day', kind: 'firstDay', value: 1, earnedAt: ledger.firstDayMs || Date.now() };
+    const previewMoment = moments[0] || {
+      id: 'preview:first_day',
+      kind: 'firstDay',
+      value: 1,
+      earnedAt: ledger.firstDayMs || Date.now(),
+    };
     body.querySelector('[data-moment-action="preview"]')?.addEventListener('click', async () => {
       haptics.play('action');
       try {
@@ -2200,19 +2230,23 @@ function parseVoiceParams(value) {
   const raw = JSON.parse(text);
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('参数必须是 JSON 对象');
   const out = {};
-  Object.keys(raw).slice(0, 16).forEach((key) => {
-    if (!/^[A-Za-z0-9_.-]{1,40}$/.test(key)) throw new Error(`参数名不合法：${key}`);
-    const item = raw[key];
-    if (typeof item === 'number' && Number.isFinite(item)) out[key] = item;
-    else if (typeof item === 'boolean') out[key] = item;
-    else if (typeof item === 'string' && item.length <= 256) out[key] = item;
-    else throw new Error(`参数 ${key} 的值无效`);
-  });
+  Object.keys(raw)
+    .slice(0, 16)
+    .forEach((key) => {
+      if (!/^[A-Za-z0-9_.-]{1,40}$/.test(key)) throw new Error(`参数名不合法：${key}`);
+      const item = raw[key];
+      if (typeof item === 'number' && Number.isFinite(item)) out[key] = item;
+      else if (typeof item === 'boolean') out[key] = item;
+      else if (typeof item === 'string' && item.length <= 256) out[key] = item;
+      else throw new Error(`参数 ${key} 的值无效`);
+    });
   return out;
 }
 
 function normalizeVoiceAuthorization(value) {
-  let authorization = String(value || '').trim().slice(0, 4096);
+  let authorization = String(value || '')
+    .trim()
+    .slice(0, 4096);
   if (/[\r\n]/.test(authorization)) throw new Error('Authorization 不能包含换行');
   if (authorization && !/^[A-Za-z]+\s/.test(authorization)) authorization = `Bearer ${authorization}`;
   return authorization;
@@ -2265,7 +2299,12 @@ function saveVoiceConfig(patch) {
   }
   const authorization = normalizeVoiceAuthorization(patch.authorization ?? patch.apiKey ?? previous.authorization);
   const params = patch.params !== undefined ? parseVoiceParams(patch.params) : previous.params || {};
-  const textField = patch.textField === 'input' || patch.format === 'json' ? 'input' : patch.textField === 'text' ? 'text' : previous.textField;
+  const textField =
+    patch.textField === 'input' || patch.format === 'json'
+      ? 'input'
+      : patch.textField === 'text'
+        ? 'text'
+        : previous.textField;
   if (patch.enabled === true && !url) throw new Error('启用自定义接口前请先填写接口地址');
   const next = {
     ...previous,
@@ -2273,7 +2312,9 @@ function saveVoiceConfig(patch) {
     version: 1,
     url,
     endpoint: url,
-    voice: String(patch.voice ?? previous.voice ?? '').trim().slice(0, 80),
+    voice: String(patch.voice ?? previous.voice ?? '')
+      .trim()
+      .slice(0, 80),
     textField,
     params,
     authorization,
@@ -2593,7 +2634,10 @@ function installFrameRateGovernor() {
       const step = (now) => {
         stamps.push(now);
         if (now - started >= durationMs) {
-          const deltas = stamps.slice(1).map((value, index) => value - stamps[index]).filter((value) => value > 0);
+          const deltas = stamps
+            .slice(1)
+            .map((value, index) => value - stamps[index])
+            .filter((value) => value > 0);
           const total = deltas.reduce((sum, value) => sum + value, 0);
           const sorted = deltas.slice().sort((a, b) => a - b);
           resolve({
@@ -2696,11 +2740,15 @@ function applyOfflineAdaptation() {
   return current;
 }
 
-window.wkOfflineAdapt = { refresh: applyOfflineAdaptation, get state() { return window.__wkOfflineAdapt || null; } };
+window.wkOfflineAdapt = {
+  refresh: applyOfflineAdaptation,
+  get state() {
+    return window.__wkOfflineAdapt || null;
+  },
+};
 window.addEventListener('online', applyOfflineAdaptation);
 window.addEventListener('offline', applyOfflineAdaptation);
 if (typeof window !== 'undefined') setTimeout(applyOfflineAdaptation, 0);
-
 
 function measureRafFps(durationMs = 1200) {
   return new Promise((resolve) => {
@@ -2853,7 +2901,11 @@ async function renderCachePage(body) {
     body.innerHTML = `<div class="settings-stack"><div class="wk-panel settings-card archive-registration"><div class="wks-progress"><i style="width:40%"></i></div><p class="wks-hint">正在统计缓存与 IndexedDB…</p></div></div>`;
     const [usage, cacheSnapshot, books] = await Promise.all([
       localDB.usage().catch((error) => ({ error: error?.message || String(error) })),
-      cacheStorageSnapshot().catch((error) => ({ supported: false, error: error?.message || String(error), caches: [] })),
+      cacheStorageSnapshot().catch((error) => ({
+        supported: false,
+        error: error?.message || String(error),
+        caches: [],
+      })),
       localDB.listBooks().catch(() => []),
     ]);
     const quotaPercent = usage?.quota > 0 ? Math.min(100, Math.round((usage.usage / usage.quota) * 100)) : 0;
@@ -2877,11 +2929,12 @@ async function renderCachePage(body) {
             books.length
               ? `<div class="wks-list">${books
                   .map(
-                    (book) => `<div class="wks-row"><div class="wks-row__main"><b>${esc(book.title)}</b><small>${esc(
-                      book.format.toUpperCase()
-                    )} · ${formatBytesForSettings(book.fileSize)} · ${book.chapterCount || 0} 章</small></div><button class="wk-glass-text-btn" data-cache-delete="${esc(
-                      book.id
-                    )}">删除</button></div>`
+                    (book) =>
+                      `<div class="wks-row"><div class="wks-row__main"><b>${esc(book.title)}</b><small>${esc(
+                        book.format.toUpperCase()
+                      )} · ${formatBytesForSettings(book.fileSize)} · ${book.chapterCount || 0} 章</small></div><button class="wk-glass-text-btn" data-cache-delete="${esc(
+                        book.id
+                      )}">删除</button></div>`
                   )
                   .join('')}</div>`
               : `<p class="wks-hint">本机还没有私有书籍。</p>`
@@ -2895,11 +2948,12 @@ async function renderCachePage(body) {
               ? cacheSnapshot.caches.length
                 ? `<div class="wks-list">${cacheSnapshot.caches
                     .map(
-                      (cache) => `<div class="wks-row"><div class="wks-row__main"><b>${esc(cache.name)}</b><small>${cache.entries} 个条目 · ${formatBytesForSettings(
-                        cache.bytes
-                      )}${cache.truncated ? `（仅统计前 ${cache.measured} 条）` : ''}</small></div><button class="wk-glass-text-btn" data-cache-drop="${esc(
-                        cache.name
-                      )}">删除缓存</button></div>`
+                      (cache) =>
+                        `<div class="wks-row"><div class="wks-row__main"><b>${esc(cache.name)}</b><small>${cache.entries} 个条目 · ${formatBytesForSettings(
+                          cache.bytes
+                        )}${cache.truncated ? `（仅统计前 ${cache.measured} 条）` : ''}</small></div><button class="wk-glass-text-btn" data-cache-drop="${esc(
+                          cache.name
+                        )}">删除缓存</button></div>`
                     )
                     .join('')}</div>
                 <button class="wk-glass-text-btn" data-cache-action="clear-all" style="margin-top:10px;">清空全部 Cache Storage</button>
@@ -2969,7 +3023,8 @@ async function renderCachePage(body) {
 const IMAGE_URL_RE = /\.(png|jpe?g|webp|gif|avif|svg)(\?|$)/i;
 
 async function scanIllustrationCache(perCacheLimit = 300) {
-  if (typeof caches === 'undefined') return { supported: false, caches: [], totalEntries: 0, totalBytes: 0, samples: [] };
+  if (typeof caches === 'undefined')
+    return { supported: false, caches: [], totalEntries: 0, totalBytes: 0, samples: [] };
   const names = await caches.keys();
   const cachesOut = [];
   const samples = [];
@@ -3042,9 +3097,10 @@ async function renderIllustCachePage(body) {
                 ? `<div class="wks-list">${snapshot.caches
                     .filter((cache) => cache.entries > 0)
                     .map(
-                      (cache) => `<div class="wks-row"><div class="wks-row__main"><b>${esc(cache.name)}</b><small>${cache.entries} 张插图 · ${formatBytesForSettings(
-                        cache.bytes
-                      )}</small></div><button class="wk-glass-text-btn" data-illust-clear="${esc(cache.name)}">清理</button></div>`
+                      (cache) =>
+                        `<div class="wks-row"><div class="wks-row__main"><b>${esc(cache.name)}</b><small>${cache.entries} 张插图 · ${formatBytesForSettings(
+                          cache.bytes
+                        )}</small></div><button class="wk-glass-text-btn" data-illust-clear="${esc(cache.name)}">清理</button></div>`
                     )
                     .join('')}</div>
                    <div style="margin-top:10px;"><button class="wk-glass-text-btn wk-glass-text-btn--primary" data-illust-action="clear-all">清理全部插图缓存</button></div>
@@ -3154,7 +3210,10 @@ function saveIllustrationLayout(patch) {
 function applyIllustrationLayout(layout) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.style.setProperty('--wk-illustration-fit', layout.fit === 'full' ? '100%' : layout.fit === 'half' ? '48%' : 'auto');
+  root.style.setProperty(
+    '--wk-illustration-fit',
+    layout.fit === 'full' ? '100%' : layout.fit === 'half' ? '48%' : 'auto'
+  );
   root.style.setProperty('--wk-illustration-align', layout.align);
   root.style.setProperty('--wk-illustration-max-height', `${layout.maxHeight}px`);
   root.style.setProperty('--wk-illustration-caption', layout.caption ? 'block' : 'none');
@@ -3196,7 +3255,12 @@ async function renderIllustLayoutPage(body) {
   for (const book of localBooks.slice(0, 30)) {
     try {
       const content = await localDB.getContent(book.id);
-      bookStats.push({ id: book.id, title: book.title, count: countIllustrationMarkers(content?.chapters), format: book.format });
+      bookStats.push({
+        id: book.id,
+        title: book.title,
+        count: countIllustrationMarkers(content?.chapters),
+        format: book.format,
+      });
     } catch {
       bookStats.push({ id: book.id, title: book.title, count: 0, format: book.format });
     }
@@ -3538,9 +3602,6 @@ if (typeof window !== 'undefined' && window && typeof document !== 'undefined') 
     forcePortrait: () => readForcePortrait(),
   };
 }
-
-
-
 
 if (typeof document !== 'undefined' && !window.__wkSwitchRowDelegated) {
   window.__wkSwitchRowDelegated = true;

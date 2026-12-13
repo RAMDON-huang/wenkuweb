@@ -30,14 +30,94 @@ const FOOTER_H = 60;
 const ROW_GAP = 8;
 
 export const REPORT_LAYOUTS = Object.freeze([
-  { id: 'archive', label: '阅读档案', description: '人物档案 · 书库索引', bg: '#f4f3ef', fg: '#24312e', muted: '#697670', accent: '#2a8178', art: 'char_cover.webp', dark: false },
-  { id: 'shelf', label: '雾港书页', description: '雾港场景 · 冷灰书页', bg: '#141e26', fg: '#e5ece9', muted: '#a5b5ba', accent: '#8db9b0', art: 'scene_mist_harbor.webp', dark: true },
-  { id: 'editorial', label: '四季手帐', description: '四季风景 · 阅读手帖', bg: '#f2efe8', fg: '#373831', muted: '#817c6d', accent: '#7b8d62', art: 'char_season_spring.webp', dark: false },
-  { id: 'constellation', label: '夜读之城', description: '台灯夜色 · 阅读时钟', bg: '#0e1116', fg: '#ece5d4', muted: '#969c9f', accent: '#d9b66f', art: 'char_night_desk.webp', dark: true },
-  { id: 'signal', label: '纸上回声', description: '黑白剪纸 · 纸鸟回声', bg: '#272727', fg: '#f2efe7', muted: '#b4b3aa', accent: '#dad5c7', art: 'char_papercut.webp', dark: true },
-  { id: 'score', label: '三幕放映', description: '胶片三幕 · 书页放映', bg: '#0b0c0e', fg: '#eee4ce', muted: '#8d939a', accent: '#b99a6b', art: 'char_pv_open.webp', dark: true },
-  { id: 'ink', label: '远山晨光', description: '远山晨光 · 暖纸留白', bg: '#f5f0e6', fg: '#303b34', muted: '#6e796e', accent: '#9d704d', art: 'scene_mountain_dawn.webp', dark: false },
-  { id: 'festival', label: '晴空来信', description: '列车风景 · 旅途明信片', bg: '#eff1e9', fg: '#273e47', muted: '#697776', accent: '#b96f44', art: 'char_pv_train.webp', dark: false },
+  {
+    id: 'archive',
+    label: '阅读档案',
+    description: '人物档案 · 书库索引',
+    bg: '#f4f3ef',
+    fg: '#24312e',
+    muted: '#697670',
+    accent: '#2a8178',
+    art: 'char_cover.webp',
+    dark: false,
+  },
+  {
+    id: 'shelf',
+    label: '雾港书页',
+    description: '雾港场景 · 冷灰书页',
+    bg: '#141e26',
+    fg: '#e5ece9',
+    muted: '#a5b5ba',
+    accent: '#8db9b0',
+    art: 'scene_mist_harbor.webp',
+    dark: true,
+  },
+  {
+    id: 'editorial',
+    label: '四季手帐',
+    description: '四季风景 · 阅读手帖',
+    bg: '#f2efe8',
+    fg: '#373831',
+    muted: '#817c6d',
+    accent: '#7b8d62',
+    art: 'char_season_spring.webp',
+    dark: false,
+  },
+  {
+    id: 'constellation',
+    label: '夜读之城',
+    description: '台灯夜色 · 阅读时钟',
+    bg: '#0e1116',
+    fg: '#ece5d4',
+    muted: '#969c9f',
+    accent: '#d9b66f',
+    art: 'char_night_desk.webp',
+    dark: true,
+  },
+  {
+    id: 'signal',
+    label: '纸上回声',
+    description: '黑白剪纸 · 纸鸟回声',
+    bg: '#272727',
+    fg: '#f2efe7',
+    muted: '#b4b3aa',
+    accent: '#dad5c7',
+    art: 'char_papercut.webp',
+    dark: true,
+  },
+  {
+    id: 'score',
+    label: '三幕放映',
+    description: '胶片三幕 · 书页放映',
+    bg: '#0b0c0e',
+    fg: '#eee4ce',
+    muted: '#8d939a',
+    accent: '#b99a6b',
+    art: 'char_pv_open.webp',
+    dark: true,
+  },
+  {
+    id: 'ink',
+    label: '远山晨光',
+    description: '远山晨光 · 暖纸留白',
+    bg: '#f5f0e6',
+    fg: '#303b34',
+    muted: '#6e796e',
+    accent: '#9d704d',
+    art: 'scene_mountain_dawn.webp',
+    dark: false,
+  },
+  {
+    id: 'festival',
+    label: '晴空来信',
+    description: '列车风景 · 旅途明信片',
+    bg: '#eff1e9',
+    fg: '#273e47',
+    muted: '#697776',
+    accent: '#b96f44',
+    art: 'char_pv_train.webp',
+    dark: false,
+  },
 ]);
 
 /** 4 套强调色（ReadingReportPalette）：浅底用深色、深底用亮色，保证文字对比。 */
@@ -139,7 +219,14 @@ export function buildReportModel(payload = {}, options = null) {
     const seconds = Math.max(0, Math.round(num(bucket?.seconds ?? dailySeconds[key])));
     const turns = Math.max(0, Math.round(num(bucket?.turns)));
     const bookMap = bucket?.books && typeof bucket.books === 'object' ? bucket.books : {};
-    days.push({ key, ms, seconds, turns, books: bookMap, bookCount: Object.keys(bookMap).filter((id) => num(bookMap[id]) > 0).length });
+    days.push({
+      key,
+      ms,
+      seconds,
+      turns,
+      books: bookMap,
+      bookCount: Object.keys(bookMap).filter((id) => num(bookMap[id]) > 0).length,
+    });
   }
   const periodSeconds = days.reduce((sum, day) => sum + day.seconds, 0);
   const hasDailyDetail = days.some((day) => day.seconds > 0);
@@ -232,9 +319,12 @@ export function buildReportModel(payload = {}, options = null) {
     .sort((a, b) => b.at - a.at);
   const marksInRange = marksAll.filter((mark) => mark.at >= range.startMs && mark.at <= range.endMs + 86400000 - 1);
   const marks = opts.includeNotes ? marksAll : marksAll.map((mark) => ({ ...mark, note: '' }));
-  const latestQuote = (marksInRange.find((mark) => mark.quote) || marks.find((mark) => mark.quote)) || null;
+  const latestQuote = marksInRange.find((mark) => mark.quote) || marks.find((mark) => mark.quote) || null;
 
-  const calendarDays = days.map((day) => ({ ...day, level: day.seconds === 0 ? 0 : day.seconds < 300 ? 1 : day.seconds < 1200 ? 2 : day.seconds < 2700 ? 3 : 4 }));
+  const calendarDays = days.map((day) => ({
+    ...day,
+    level: day.seconds === 0 ? 0 : day.seconds < 300 ? 1 : day.seconds < 1200 ? 2 : day.seconds < 2700 ? 3 : 4,
+  }));
   let streak = 0;
   let longest = 0;
   days.forEach((day) => {
@@ -246,7 +336,8 @@ export function buildReportModel(payload = {}, options = null) {
     const max = index === 3 ? 1.0001 : min + 0.25;
     return {
       label: ['0–25%', '25–50%', '50–75%', '75–100%'][index],
-      count: books.filter((book) => clamp01(book.progress?.percent) >= min && clamp01(book.progress?.percent) < max).length,
+      count: books.filter((book) => clamp01(book.progress?.percent) >= min && clamp01(book.progress?.percent) < max)
+        .length,
     };
   });
 
@@ -256,20 +347,35 @@ export function buildReportModel(payload = {}, options = null) {
     const at = num(info?.completedAt);
     if (at >= range.startMs && at <= range.endMs + 86400000 - 1) {
       const book = books.find((item) => String(item.id) === bookId);
-      completions.push({ bookId, title: displayTitle(book, '已移除的书'), author: displayAuthor(book), completedAt: at });
+      completions.push({
+        bookId,
+        title: displayTitle(book, '已移除的书'),
+        author: displayAuthor(book),
+        completedAt: at,
+      });
     }
   });
   books.forEach((book) => {
     if (clamp01(book.progress?.percent) >= 0.995 && !meta[String(book.id)]?.completedAt) {
-      completions.push({ bookId: String(book.id), title: displayTitle(book), author: displayAuthor(book), completedAt: range.endMs });
+      completions.push({
+        bookId: String(book.id),
+        title: displayTitle(book),
+        author: displayAuthor(book),
+        completedAt: range.endMs,
+      });
     }
   });
 
   const topBooks = list.slice(0, opts.bookLimit);
   const isLocalBook = (book) =>
-    book?.local === true || book?.source === 'local' || book?.storage === 'local' || String(book?.origin || '').toLowerCase() === 'local';
+    book?.local === true ||
+    book?.source === 'local' ||
+    book?.storage === 'local' ||
+    String(book?.origin || '').toLowerCase() === 'local';
   const localCount = books.filter(isLocalBook).length;
-  const authors = new Set(books.map((book) => String(book.author || '').trim()).filter((author) => author && author !== '佚名'));
+  const authors = new Set(
+    books.map((book) => String(book.author || '').trim()).filter((author) => author && author !== '佚名')
+  );
   const collection = {
     total: books.length,
     local: localCount,
@@ -320,7 +426,10 @@ export function buildReportModel(payload = {}, options = null) {
     rangeLabel: `${civilDate(range.startMs)} — ${civilDate(range.endMs)}`,
     generatedLabel: civilDate(generatedAt),
     dateLabel: civilDate(generatedAt).replace(/\./g, ''),
-    durationLabel: periodSeconds >= 3600 ? `${Math.round((periodSeconds / 3600) * 10) / 10} 小时` : `${Math.round(periodSeconds / 60)} 分钟`,
+    durationLabel:
+      periodSeconds >= 3600
+        ? `${Math.round((periodSeconds / 3600) * 10) / 10} 小时`
+        : `${Math.round(periodSeconds / 60)} 分钟`,
     options: opts,
   };
 }
@@ -340,7 +449,9 @@ export function normalizeOptions(patch = {}, inheritRange = null) {
       next.until = null;
     }
   }
-  next.modules = REPORT_MODULES.filter((key) => (Array.isArray(next.modules) ? next.modules : base.modules).includes(key));
+  next.modules = REPORT_MODULES.filter((key) =>
+    (Array.isArray(next.modules) ? next.modules : base.modules).includes(key)
+  );
   next.bookLimit = REPORT_BOOK_LIMITS.includes(Number(next.bookLimit)) ? Number(next.bookLimit) : base.bookLimit;
   return next;
 }
@@ -371,7 +482,13 @@ function loadArt(file) {
 
 function ensureFonts() {
   if (fontsPromise) return fontsPromise;
-  const specs = [`700 34px ${FONT.serif}`, `400 18px ${FONT.serif}`, `700 72px ${FONT.sans}`, `500 10px ${FONT.mono}`, `500 12px ${FONT.sans}`];
+  const specs = [
+    `700 34px ${FONT.serif}`,
+    `400 18px ${FONT.serif}`,
+    `700 72px ${FONT.sans}`,
+    `500 10px ${FONT.mono}`,
+    `500 12px ${FONT.sans}`,
+  ];
   try {
     fontsPromise = Promise.all(specs.map((s) => document.fonts.load(s).catch(() => [])));
   } catch {
@@ -385,7 +502,16 @@ function font(ctx, size, family, weight = 500) {
 }
 
 function text(ctx, value, x, y, opts = {}) {
-  const { size = 12, color = '#000', family = FONT.sans, weight = 500, align = 'left', baseline = 'alphabetic', spacing = 0, alpha = 1 } = opts;
+  const {
+    size = 12,
+    color = '#000',
+    family = FONT.sans,
+    weight = 500,
+    align = 'left',
+    baseline = 'alphabetic',
+    spacing = 0,
+    alpha = 1,
+  } = opts;
   ctx.save();
   ctx.globalAlpha *= alpha;
   font(ctx, size, family, weight);
@@ -440,7 +566,13 @@ function rule(ctx, x1, y1, x2, y2, color, width = 1) {
 
 function hexAlpha(hex, alpha) {
   const raw = String(hex || '#000000').replace('#', '');
-  const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw.padEnd(6, '0').slice(0, 6);
+  const full =
+    raw.length === 3
+      ? raw
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : raw.padEnd(6, '0').slice(0, 6);
   const r = parseInt(full.slice(0, 2), 16) || 0;
   const g = parseInt(full.slice(2, 4), 16) || 0;
   const b = parseInt(full.slice(4, 6), 16) || 0;
@@ -498,7 +630,14 @@ function verticalText(ctx, value, x, y, size, color, family = FONT.serif, weight
 
 function seasonArt(now = new Date()) {
   const month = now.getMonth() + 1;
-  const season = month >= 3 && month <= 5 ? 'spring' : month >= 6 && month <= 8 ? 'summer' : month >= 9 && month <= 11 ? 'autumn' : 'winter';
+  const season =
+    month >= 3 && month <= 5
+      ? 'spring'
+      : month >= 6 && month <= 8
+        ? 'summer'
+        : month >= 9 && month <= 11
+          ? 'autumn'
+          : 'winter';
   return `char_season_${season}.webp`;
 }
 
@@ -514,7 +653,14 @@ function specFor(layout, options) {
   };
 }
 
-const MODULE_HEIGHTS = Object.freeze({ rhythm: 88, days: 64, progress: 64, calendar: 108, collection: 74, excerpts: 70 });
+const MODULE_HEIGHTS = Object.freeze({
+  rhythm: 88,
+  days: 64,
+  progress: 64,
+  calendar: 108,
+  collection: 74,
+  excerpts: 70,
+});
 
 /** 动态长图排版：返回 { height, rows:[{height, modules}] }；默认全选 7 模块且 5 本书 = 720。 */
 export function planReport(options) {
@@ -563,7 +709,16 @@ function drawHeader(ctx, spec, model, art, options, plan) {
   } else if (spec.id === 'constellation') {
     ctx.save();
     ctx.fillStyle = 'rgba(236,229,212,0.32)';
-    const stars = [[42, 62, 1.2], [96, 108, 1], [150, 50, 1.3], [206, 88, 1], [262, 44, 1.2], [330, 100, 1], [382, 58, 1.4], [420, 112, 1]];
+    const stars = [
+      [42, 62, 1.2],
+      [96, 108, 1],
+      [150, 50, 1.3],
+      [206, 88, 1],
+      [262, 44, 1.2],
+      [330, 100, 1],
+      [382, 58, 1.4],
+      [420, 112, 1],
+    ];
     stars.forEach(([x, y, r]) => {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -594,7 +749,16 @@ function drawHeader(ctx, spec, model, art, options, plan) {
     if (spec.id === 'signal') ctx.filter = 'grayscale(1) contrast(1.05)';
     else if (dark) ctx.filter = 'saturate(.78) brightness(.9)';
     else ctx.filter = 'saturate(.9)';
-    drawCover(ctx, art, artAt[0], artAt[1], artAt[2], artAt[3], spec.id === 'archive' || spec.id === 'signal' ? 1 : 0.5, spec.id === 'shelf' || spec.id === 'ink' ? 0.3 : 0.45);
+    drawCover(
+      ctx,
+      art,
+      artAt[0],
+      artAt[1],
+      artAt[2],
+      artAt[3],
+      spec.id === 'archive' || spec.id === 'signal' ? 1 : 0.5,
+      spec.id === 'shelf' || spec.id === 'ink' ? 0.3 : 0.45
+    );
     ctx.restore();
     if (spec.id === 'shelf' || spec.id === 'ink') {
       gradient(ctx, 0, 90, 0, artAt[3], [
@@ -626,7 +790,8 @@ function drawHeader(ctx, spec, model, art, options, plan) {
     align: 'right',
   });
 
-  const titleY = spec.id === 'shelf' || spec.id === 'ink' ? 150 : spec.id === 'signal' ? 108 : spec.id === 'festival' ? 112 : 116;
+  const titleY =
+    spec.id === 'shelf' || spec.id === 'ink' ? 150 : spec.id === 'signal' ? 108 : spec.id === 'festival' ? 112 : 116;
   const titleColor = spec.id === 'signal' ? '#272727' : spec.fg;
   const titleSize = spec.id === 'ink' ? 30 : 32;
   if (spec.id === 'ink') {
@@ -659,7 +824,11 @@ function drawHeader(ctx, spec, model, art, options, plan) {
   if (note) {
     const noteLines = wrap(ctx, note, W - 72, FONT.serif, 9.5, 400, 2);
     noteLines.forEach((line, index) => {
-      text(ctx, line, 36, plan.padTop + HEADER_H - 14 + index * 13, { size: 9.5, color: spec.muted, family: FONT.serif });
+      text(ctx, line, 36, plan.padTop + HEADER_H - 14 + index * 13, {
+        size: 9.5,
+        color: spec.muted,
+        family: FONT.serif,
+      });
     });
   }
 }
@@ -679,14 +848,27 @@ function drawRhythmModule(ctx, spec, model, x, y, w, h) {
   values.forEach((value, index) => {
     const barH = Math.max(value > 0 ? 2 : 0, (value / max) * (h - 24));
     if (!barH) return;
-    box(ctx, x + index * barW, y + h - 4 - barH, Math.max(1, barW - 0.7), barH, hexAlpha(spec.accent, value === max ? 0.95 : 0.5));
+    box(
+      ctx,
+      x + index * barW,
+      y + h - 4 - barH,
+      Math.max(1, barW - 0.7),
+      barH,
+      hexAlpha(spec.accent, value === max ? 0.95 : 0.5)
+    );
   });
-  text(ctx, `峰值 ${Math.max(...values) >= 60 ? `${Math.round(Math.max(...values) / 60)} 分钟` : `${Math.max(...values)} 秒`}`, x + w, y + h - 2, {
-    size: 7.5,
-    color: spec.muted,
-    family: FONT.mono,
-    align: 'right',
-  });
+  text(
+    ctx,
+    `峰值 ${Math.max(...values) >= 60 ? `${Math.round(Math.max(...values) / 60)} 分钟` : `${Math.max(...values)} 秒`}`,
+    x + w,
+    y + h - 2,
+    {
+      size: 7.5,
+      color: spec.muted,
+      family: FONT.mono,
+      align: 'right',
+    }
+  );
 }
 
 function drawDaysModule(ctx, spec, model, x, y, w, h) {
@@ -703,7 +885,11 @@ function drawProgressModule(ctx, spec, model, x, y, w, h) {
   model.progressBuckets.forEach((bucket, index) => {
     const barH = Math.max(2, (bucket.count / max) * (h - 34));
     box(ctx, x + index * cell, y + h - 6 - barH, cell - 4, barH, hexAlpha(spec.accent, 0.34 + index * 0.16));
-    text(ctx, String(bucket.count), x + index * cell, y + h - 8 - barH - 2, { size: 7, color: spec.muted, family: FONT.mono });
+    text(ctx, String(bucket.count), x + index * cell, y + h - 8 - barH - 2, {
+      size: 7,
+      color: spec.muted,
+      family: FONT.mono,
+    });
     text(ctx, bucket.label, x + index * cell, y + h - 1, { size: 6.5, color: spec.muted, family: FONT.mono });
   });
 }
@@ -734,7 +920,12 @@ function drawBooksModule(ctx, spec, model, x, y, w, h) {
     const rowY = y + 26 + index * 15;
     const title = ellipsis(ctx, book.title, w - 56, FONT.serif, 700, 9);
     text(ctx, title, x, rowY, { size: 9, color: spec.fg, family: FONT.serif, weight: 700 });
-    text(ctx, `${Math.round(book.percent * 100)}%`, x + w, rowY, { size: 7.5, color: spec.muted, family: FONT.mono, align: 'right' });
+    text(ctx, `${Math.round(book.percent * 100)}%`, x + w, rowY, {
+      size: 7.5,
+      color: spec.muted,
+      family: FONT.mono,
+      align: 'right',
+    });
     box(ctx, x, rowY + 3, w, 1.4, hexAlpha(spec.fg, 0.1));
     box(ctx, x, rowY + 3, Math.max(1, w * book.percent), 1.4, spec.accent);
   });
@@ -746,7 +937,11 @@ function drawCollectionModule(ctx, spec, model, x, y, w, h) {
   const local = model.collection?.local ?? 0;
   const online = model.collection?.online ?? Math.max(0, books - local);
   text(ctx, `${books} 本`, x, y + 34, { size: 20, color: spec.fg, family: FONT.sans, weight: 700 });
-  text(ctx, `在线 ${online} · 本地 ${local} · 作者 ${model.collection?.authors ?? 0} 位`, x, y + h - 4, { size: 7.5, color: spec.muted, family: FONT.mono });
+  text(ctx, `在线 ${online} · 本地 ${local} · 作者 ${model.collection?.authors ?? 0} 位`, x, y + h - 4, {
+    size: 7.5,
+    color: spec.muted,
+    family: FONT.mono,
+  });
 }
 
 function drawExcerptsModule(ctx, spec, model, x, y, w, h) {
@@ -755,7 +950,9 @@ function drawExcerptsModule(ctx, spec, model, x, y, w, h) {
   const quote = model.latestQuote;
   if (quote?.quote) {
     const lines = wrap(ctx, `“${quote.quote}”`, w - 74, FONT.serif, 8.5, 400, 2);
-    lines.forEach((line, index) => text(ctx, line, x + 64, y + 24 + index * 12, { size: 8.5, color: spec.muted, family: FONT.serif }));
+    lines.forEach((line, index) =>
+      text(ctx, line, x + 64, y + 24 + index * 12, { size: 8.5, color: spec.muted, family: FONT.serif })
+    );
   } else {
     text(ctx, '还没有摘录', x + 64, y + 26, { size: 8.5, color: spec.muted, family: FONT.sans });
   }
@@ -790,11 +987,22 @@ function drawFooter(ctx, spec, model, options, plan) {
   const y = plan.height - 22;
   rule(ctx, 36, y - 14, W - 36, y - 14, hexAlpha(spec.fg, 0.12), 1);
   if (options.signature) {
-    text(ctx, '轻小说文库 · WK READING ARCHIVE', 36, y, { size: 7.5, color: spec.muted, family: FONT.mono, spacing: 0.9 });
+    text(ctx, '轻小说文库 · WK READING ARCHIVE', 36, y, {
+      size: 7.5,
+      color: spec.muted,
+      family: FONT.mono,
+      spacing: 0.9,
+    });
   } else {
     text(ctx, 'WK READING REPORT', 36, y, { size: 7.5, color: spec.muted, family: FONT.mono, spacing: 0.9 });
   }
-  text(ctx, `${spec.id.toUpperCase()} / ${model.dateLabel}`, W - 36, y, { size: 7.5, color: spec.muted, family: FONT.mono, spacing: 0.9, align: 'right' });
+  text(ctx, `${spec.id.toUpperCase()} / ${model.dateLabel}`, W - 36, y, {
+    size: 7.5,
+    color: spec.muted,
+    family: FONT.mono,
+    spacing: 0.9,
+    align: 'right',
+  });
 }
 
 function drawEmpty(ctx, spec, model, art, options, plan) {
@@ -812,15 +1020,47 @@ function drawEmpty(ctx, spec, model, art, options, plan) {
       [1, hexAlpha(spec.bg, 1)],
     ]);
   }
-  text(ctx, `REPORT / ${spec.id.toUpperCase()}`, 36, 48, { size: 8.5, color: spec.accent, family: FONT.mono, spacing: 1.5 });
-  text(ctx, (options.title || spec.label).slice(0, 36), 36, 128, { size: 30, color: spec.fg, family: FONT.serif, weight: 700 });
+  text(ctx, `REPORT / ${spec.id.toUpperCase()}`, 36, 48, {
+    size: 8.5,
+    color: spec.accent,
+    family: FONT.mono,
+    spacing: 1.5,
+  });
+  text(ctx, (options.title || spec.label).slice(0, 36), 36, 128, {
+    size: 30,
+    color: spec.fg,
+    family: FONT.serif,
+    weight: 700,
+  });
   text(ctx, spec.description, 36, 148, { size: 9, color: spec.muted, family: FONT.sans, spacing: 0.4 });
   box(ctx, 48, 260, W - 96, 150, hexAlpha(spec.fg, spec.dark ? 0.06 : 0.05), 4);
-  text(ctx, 'READING / EMPTY', W / 2, 300, { size: 9, color: spec.accent, family: FONT.mono, align: 'center', spacing: 1.5 });
-  text(ctx, '还没有阅读记录', W / 2, 342, { size: 20, color: spec.fg, family: spec.dark ? FONT.sans : FONT.serif, weight: 700, align: 'center' });
-  text(ctx, '读几页再回来，这张卡会长成你的阅读档案。', W / 2, 370, { size: 10.5, color: spec.muted, family: FONT.sans, align: 'center' });
+  text(ctx, 'READING / EMPTY', W / 2, 300, {
+    size: 9,
+    color: spec.accent,
+    family: FONT.mono,
+    align: 'center',
+    spacing: 1.5,
+  });
+  text(ctx, '还没有阅读记录', W / 2, 342, {
+    size: 20,
+    color: spec.fg,
+    family: spec.dark ? FONT.sans : FONT.serif,
+    weight: 700,
+    align: 'center',
+  });
+  text(ctx, '读几页再回来，这张卡会长成你的阅读档案。', W / 2, 370, {
+    size: 10.5,
+    color: spec.muted,
+    family: FONT.sans,
+    align: 'center',
+  });
   if (options.note) {
-    text(ctx, options.note.slice(0, 80), W / 2, 410, { size: 9.5, color: spec.muted, family: FONT.serif, align: 'center' });
+    text(ctx, options.note.slice(0, 80), W / 2, 410, {
+      size: 9.5,
+      color: spec.muted,
+      family: FONT.serif,
+      align: 'center',
+    });
   }
   drawFooter(ctx, spec, model, options, plan);
 }
@@ -837,14 +1077,19 @@ export function getReportLayout(id) {
  * @param {object} payload { books, stats, history, bookmarks, now, range }
  * @param {{scale?: number, model?: object, options?: object}} options
  */
-export async function renderReportCanvas(layoutId, payload = {}, { scale = EXPORT_SCALE, model: presetModel, options: presetOptions } = {}) {
+export async function renderReportCanvas(
+  layoutId,
+  payload = {},
+  { scale = EXPORT_SCALE, model: presetModel, options: presetOptions } = {}
+) {
   const options = normalizeOptions(presetOptions || payload.options, presetOptions ? null : payload.range);
   const layout = getReportLayout(layoutId);
   const spec = specFor(layout, options);
   const model = presetModel || buildReportModel(payload, options);
   const plan = planReport(options);
   await ensureFonts().catch(() => {});
-  const bannerFile = spec.id === 'editorial' ? seasonArt(payload.now instanceof Date ? payload.now : new Date()) : spec.art;
+  const bannerFile =
+    spec.id === 'editorial' ? seasonArt(payload.now instanceof Date ? payload.now : new Date()) : spec.art;
   const art = await loadArt(bannerFile);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * scale);
@@ -1005,7 +1250,8 @@ function publishState(extra = {}) {
     ...extra,
   };
   const sizeEl = studio.overlay?.querySelector('[data-report-size]');
-  if (sizeEl && studio.canvas) sizeEl.textContent = `${studio.canvas.width} × ${studio.canvas.height} PNG · ${studio.zoom.toFixed(2)}×`;
+  if (sizeEl && studio.canvas)
+    sizeEl.textContent = `${studio.canvas.width} × ${studio.canvas.height} PNG · ${studio.zoom.toFixed(2)}×`;
   const zoomEl = studio.overlay?.querySelector('[data-report-zoom-value]');
   if (zoomEl) zoomEl.textContent = `${studio.zoom.toFixed(1)}×`;
 }
@@ -1125,9 +1371,15 @@ async function exportCurrent(button) {
     });
     const { downloadBlob } = await import('./share-card.js');
     downloadBlob(blob, reportFileName(layout.id, studio.model));
-    studio.exports.push({ layout: layout.id, width: built.canvas.width, height: built.canvas.height, bytes: blob.size });
+    studio.exports.push({
+      layout: layout.id,
+      width: built.canvas.width,
+      height: built.canvas.height,
+      bytes: blob.size,
+    });
     const note = studio.overlay.querySelector('[data-report-note]');
-    if (note) note.textContent = `已导出 ${layout.label} · ${built.canvas.width}×${built.canvas.height} PNG · ${Math.round(blob.size / 1024)} KB`;
+    if (note)
+      note.textContent = `已导出 ${layout.label} · ${built.canvas.width}×${built.canvas.height} PNG · ${Math.round(blob.size / 1024)} KB`;
     publishState();
   } catch (err) {
     const note = studio.overlay.querySelector('[data-report-note]');
@@ -1145,14 +1397,19 @@ function optionsPanelHtml(options) {
     const palette = REPORT_PALETTE_COLORS[id];
     return `<button type="button" class="wk-report-chip wk-report-palette${options.palette === id ? ' is-on' : ''}" data-report-palette="${id}"><i style="background:${palette.swatch}"></i>${palette.label}</button>`;
   }).join('');
-  const periods = [7, 30, 90, 365].map(
-    (days) => `<button type="button" class="wk-report-chip${!options.from && options.period === days ? ' is-on' : ''}" data-report-period="${days}">${days} 天</button>`
-  ).join('');
+  const periods = [7, 30, 90, 365]
+    .map(
+      (days) =>
+        `<button type="button" class="wk-report-chip${!options.from && options.period === days ? ' is-on' : ''}" data-report-period="${days}">${days} 天</button>`
+    )
+    .join('');
   const limits = REPORT_BOOK_LIMITS.map(
-    (limit) => `<button type="button" class="wk-report-chip${options.bookLimit === limit ? ' is-on' : ''}" data-report-limit="${limit}">${limit} 本</button>`
+    (limit) =>
+      `<button type="button" class="wk-report-chip${options.bookLimit === limit ? ' is-on' : ''}" data-report-limit="${limit}">${limit} 本</button>`
   ).join('');
   const modules = REPORT_MODULES.map(
-    (key) => `<label><input type="checkbox" data-report-module="${key}" ${options.modules.includes(key) ? 'checked' : ''}>${MODULE_LABELS[key]}</label>`
+    (key) =>
+      `<label><input type="checkbox" data-report-module="${key}" ${options.modules.includes(key) ? 'checked' : ''}>${MODULE_LABELS[key]}</label>`
   ).join('');
   const toggles = [
     ['hideBookTitles', '隐藏书名'],
@@ -1205,7 +1462,10 @@ function optionsPanelHtml(options) {
 }
 
 function escapeAttr(value) {
-  return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  return String(value == null ? '' : value).replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]
+  );
 }
 
 /* ---------------- 打开工作室 ---------------- */
@@ -1304,8 +1564,11 @@ export function openReportStudio(payload = {}) {
     const periodBtn = event.target.closest?.('[data-report-period]');
     if (periodBtn) {
       if (periodBtn.dataset.reportPeriod === 'custom') {
-        const from = overlay.querySelector('[data-report-date="from"]')?.value || new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
-        const until = overlay.querySelector('[data-report-date="until"]')?.value || new Date().toISOString().slice(0, 10);
+        const from =
+          overlay.querySelector('[data-report-date="from"]')?.value ||
+          new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+        const until =
+          overlay.querySelector('[data-report-date="until"]')?.value || new Date().toISOString().slice(0, 10);
         updateOption({ from, until });
       } else {
         updateOption({ period: Number(periodBtn.dataset.reportPeriod), from: null, until: null });
@@ -1376,13 +1639,17 @@ export function openReportStudio(payload = {}) {
 
   // 滚轮缩放 + 拖拽平移
   const stage = overlay.querySelector('.wk-report-stage');
-  stage?.addEventListener('wheel', (event) => {
-    event.preventDefault();
-    const step = event.deltaY > 0 ? -0.15 : 0.15;
-    studio.zoom = Math.max(0.5, Math.min(3, Math.round((studio.zoom + step) * 100) / 100));
-    applyTransform();
-    showHint(`缩放 ${studio.zoom.toFixed(1)}×`);
-  }, { passive: false });
+  stage?.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      const step = event.deltaY > 0 ? -0.15 : 0.15;
+      studio.zoom = Math.max(0.5, Math.min(3, Math.round((studio.zoom + step) * 100) / 100));
+      applyTransform();
+      showHint(`缩放 ${studio.zoom.toFixed(1)}×`);
+    },
+    { passive: false }
+  );
   let drag = null;
   const activePointers = new Map();
   let pinch = null;
@@ -1429,7 +1696,10 @@ export function openReportStudio(payload = {}) {
     if (pinch && activePointers.size >= 2) {
       const metrics = pinchMetrics();
       if (!metrics) return;
-      const nextZoom = Math.max(0.5, Math.min(3, Math.round(pinch.startZoom * (metrics.distance / pinch.startDistance) * 100) / 100));
+      const nextZoom = Math.max(
+        0.5,
+        Math.min(3, Math.round(pinch.startZoom * (metrics.distance / pinch.startDistance) * 100) / 100)
+      );
       studio.zoom = nextZoom;
       // 双指中点移动 → 平移，缩放锚点保持在两指之间。
       studio.panX = pinch.startPanX + (metrics.midX - pinch.startMidX);
@@ -1492,4 +1762,3 @@ export const REPORT_STUDIO = Object.freeze({
   palettes: REPORT_PALETTES,
   bookLimits: REPORT_BOOK_LIMITS,
 });
-

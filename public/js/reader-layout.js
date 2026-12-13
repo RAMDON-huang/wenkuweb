@@ -13,9 +13,7 @@
  *      · 竖排引号只做视觉映射（伪元素），底层 UTF-16 原字符不变。
  */
 
-export const KINSOKU_START = new Set(
-  '，。、！？；：）》」』】〕］｝’”…—～·,.!?;:)]}»】》〉・'.split('')
-);
+export const KINSOKU_START = new Set('，。、！？；：）》」』】〕］｝’”…—～·,.!?;:)]}»】》〉・'.split(''));
 export const KINSOKU_END = new Set('（《「『【〔［｛‘“([{〈《'.split(''));
 
 const SKIP_KIN = 'rt, rp, rtc, code, pre, script, style, textarea';
@@ -107,8 +105,15 @@ export function measureLineBoxes(root, { maxBlocks = 400, writingMode = '' } = {
       width: +width.toFixed(2),
       lastLineRatio: width > 0 ? +(lastWidth / width).toFixed(3) : 0,
       firstTop: lines[0] ? +(isVert ? lines[0].left : lines[0].top).toFixed(2) : 0,
-      lastBottom: lines.length ? +(isVert ? lines[lines.length - 1].left : lines[lines.length - 1].bottom).toFixed(2) : 0,
-      lines: lines.map((l) => ({ top: +l.top.toFixed(2), bottom: +l.bottom.toFixed(2), left: +l.left.toFixed(2), right: +l.right.toFixed(2) })),
+      lastBottom: lines.length
+        ? +(isVert ? lines[lines.length - 1].left : lines[lines.length - 1].bottom).toFixed(2)
+        : 0,
+      lines: lines.map((l) => ({
+        top: +l.top.toFixed(2),
+        bottom: +l.bottom.toFixed(2),
+        left: +l.left.toFixed(2),
+        right: +l.right.toFixed(2),
+      })),
     });
   }
   pitches.sort((a, b) => a - b);
@@ -130,7 +135,10 @@ export function measureLineBoxes(root, { maxBlocks = 400, writingMode = '' } = {
  * 只改 flow 高度，不改列宽，因此 D-2 的 columnWidth/pageAdvance 断言不受影响。
  * @returns {{before:number, after:number, clipped:boolean, lines:number, pitch:number}}
  */
-export function enforceLineBoxIntegrity(flow, { vpHeight, padTop = 0, padBottom = 0, fontSize = 19, lineHeight = 1.72 } = {}) {
+export function enforceLineBoxIntegrity(
+  flow,
+  { vpHeight, padTop = 0, padBottom = 0, fontSize = 19, lineHeight = 1.72 } = {}
+) {
   const inner = Math.max(40, vpHeight - padTop - padBottom);
   const metrics = resolveLineMetrics({ fontSize, lineHeight, availableHeight: inner });
   const applied = Math.max(metrics.usable, inner * 0.55);

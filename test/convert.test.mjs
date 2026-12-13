@@ -11,15 +11,11 @@ import {
 } from '../server/convert.js';
 import { writeZip } from '../server/zip.js';
 
-const TINY_PNG_BASE64 =
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2dIAAAAASUVORK5CYII=';
+const TINY_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2dIAAAAASUVORK5CYII=';
 
 test('server/convert: TXT, Markdown (with data-URI image), HTML, ZIP, FB2, and RTF conversions', () => {
   // 1. TXT multi-chapter split
-  const txtBuf = Buffer.from(
-    '第一章 起点\n\n这是第一段正文内容。\n\n第二章 远行\n\n这是第二章的正文内容。',
-    'utf8'
-  );
+  const txtBuf = Buffer.from('第一章 起点\n\n这是第一段正文内容。\n\n第二章 远行\n\n这是第二章的正文内容。', 'utf8');
   const txtRes = convertBuffer({ name: '测试小说.txt', buffer: txtBuf });
   assert.equal(txtRes.title, '测试小说');
   assert.ok(txtRes.chapters.length >= 2);
@@ -91,26 +87,17 @@ test('server/convert: rejects unsupported extensions, empty buffers, malformed b
     () => convertBuffer({ name: 'malware.exe', buffer: Buffer.from('abc') }),
     (err) => err instanceof ConvertError && /不支持的格式/.test(err.message)
   );
-  assert.throws(
-    () => convertBuffer({ name: 'noext', buffer: Buffer.from('abc') }),
-    ConvertError
-  );
+  assert.throws(() => convertBuffer({ name: 'noext', buffer: Buffer.from('abc') }), ConvertError);
 
   // Empty or non-Buffer input
   assert.throws(
     () => convertBuffer({ name: 'empty.txt', buffer: Buffer.alloc(0) }),
     (err) => err instanceof ConvertError && /上传内容为空/.test(err.message)
   );
-  assert.throws(
-    () => convertBuffer({ name: 'empty.txt', buffer: 'not-a-buffer' }),
-    ConvertError
-  );
+  assert.throws(() => convertBuffer({ name: 'empty.txt', buffer: 'not-a-buffer' }), ConvertError);
 
   // Whitespace-only / empty content
-  assert.throws(
-    () => convertBuffer({ name: 'blank.txt', buffer: Buffer.from('   \n\t  ', 'utf8') }),
-    ConvertError
-  );
+  assert.throws(() => convertBuffer({ name: 'blank.txt', buffer: Buffer.from('   \n\t  ', 'utf8') }), ConvertError);
   assert.throws(
     () => convertBuffer({ name: 'blank.html', buffer: Buffer.from('<html><body>   </body></html>', 'utf8') }),
     ConvertError

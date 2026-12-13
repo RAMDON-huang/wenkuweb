@@ -282,7 +282,7 @@ function recordFromSyncInput(raw) {
 
 function pickNewerRecord(left, right) {
   if (left.updatedAt !== right.updatedAt) return left.updatedAt > right.updatedAt ? left : right;
-  if ((left.deletedAt > 0) !== (right.deletedAt > 0)) return left.deletedAt > 0 ? left : right;
+  if (left.deletedAt > 0 !== right.deletedAt > 0) return left.deletedAt > 0 ? left : right;
   const leftText = stableStringify(left);
   const rightText = stableStringify(right);
   if (leftText === rightText) return left;
@@ -327,7 +327,9 @@ function loadJSZip() {
 }
 
 function joinPath(dir, href) {
-  const cleanHref = String(href || '').split('#')[0].split('?')[0];
+  const cleanHref = String(href || '')
+    .split('#')[0]
+    .split('?')[0];
   if (!cleanHref) return '';
   if (/^[a-z]+:/i.test(cleanHref)) return cleanHref; // 外链
   const parts = `${dir || ''}/${cleanHref}`.split('/');
@@ -385,7 +387,9 @@ function childElements(parent, localName) {
 }
 
 function elementText(el) {
-  return String(el?.textContent || '').replace(/\s+/g, ' ').trim();
+  return String(el?.textContent || '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function htmlToText(html) {
@@ -397,7 +401,9 @@ function htmlToText(html) {
     for (const el of blocks) {
       // 只取最内层块，避免父 div 重复吞掉子段落
       if (el.querySelector?.('p,h1,h2,h3,h4,h5,h6,li,blockquote,pre,tr')) continue;
-      const text = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+      const text = String(el.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (text) lines.push(text);
       const src = el.querySelector?.('img[src],image');
       if (src) {
@@ -407,7 +413,9 @@ function htmlToText(html) {
     }
   }
   if (!lines.length) {
-    const text = String(doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+    const text = String(doc.body?.textContent || '')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (text) lines.push(text);
   }
   return lines.join('\n\n');
@@ -489,9 +497,10 @@ async function readEpub(buffer, base) {
       const navFile = zip.file(navItem.path);
       if (!navFile) throw new Error('nav 文件缺失');
       const navDoc = parseHtml(await navFile.async('string'));
-      const nav = [...navDoc.querySelectorAll('nav')].find((el) =>
-        /toc/i.test(el.getAttribute('epub:type') || el.getAttribute('type') || '')
-      ) || navDoc.querySelector('nav');
+      const nav =
+        [...navDoc.querySelectorAll('nav')].find((el) =>
+          /toc/i.test(el.getAttribute('epub:type') || el.getAttribute('type') || '')
+        ) || navDoc.querySelector('nav');
       const anchors = nav ? [...nav.querySelectorAll('a[href]')] : [];
       toc = anchors.map((anchor) => ({
         title: cleanString(anchor.textContent, 300) || '未命名章节',
@@ -624,7 +633,11 @@ async function readEpub(buffer, base) {
     if (/^https?:/i.test(item.href)) externalRefs += 1;
   }
   if (externalRefs) {
-    issues.push({ code: 'epub-external', message: `${externalRefs} 个外部资源引用（离线阅读可能缺失插图）`, count: externalRefs });
+    issues.push({
+      code: 'epub-external',
+      message: `${externalRefs} 个外部资源引用（离线阅读可能缺失插图）`,
+      count: externalRefs,
+    });
   }
   if (!chapters.some((chapter) => chapter.chars > 0)) {
     issues.push({ code: 'epub-empty', message: 'EPUB 未解析出可读正文（可能是纯图片或加密书籍）' });
@@ -646,7 +659,10 @@ async function readEpub(buffer, base) {
 }
 
 function blobTypeForPath(path) {
-  const ext = String(path || '').toLowerCase().split('.').pop();
+  const ext = String(path || '')
+    .toLowerCase()
+    .split('.')
+    .pop();
   return (
     {
       jpg: 'image/jpeg',
@@ -719,14 +735,19 @@ function splitTxtChapters(text, options, inheritVolume = '') {
     options.tocMode === 'custom' && options.volumeRule ? options.volumeRule : DEFAULT_VOLUME_RULE,
     DEFAULT_VOLUME_RULE
   );
-  const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  const lines = String(text || '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n');
   const chapters = [];
   let current = null;
   let volumeTitle = inheritVolume;
   let matched = 0;
   const flush = () => {
     if (!current) return;
-    const body = current.lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const body = current.lines
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
     const full = `${current.title}\n\n${body}`.trim();
     chapters.push({
       index: chapters.length,
@@ -1061,9 +1082,7 @@ export class LocalBookDB extends EventTarget {
 
   async listBooks({ includeDeleted = false } = {}) {
     const rows = await this._all(LOCAL_STORE.books);
-    const list = rows
-      .map((row) => sanitizeLocalBook(row))
-      .filter((row) => row && (includeDeleted || !row.deletedAt));
+    const list = rows.map((row) => sanitizeLocalBook(row)).filter((row) => row && (includeDeleted || !row.deletedAt));
     list.sort((left, right) => right.addedAt - left.addedAt || left.title.localeCompare(right.title, 'zh-CN'));
     return list;
   }
@@ -1362,7 +1381,10 @@ export class LocalBookDB extends EventTarget {
     });
     const fileRecord = {
       bookId: id,
-      blob: normalized.storageMode === 'link' ? null : new Blob([buffer], { type: file.type || 'application/octet-stream' }),
+      blob:
+        normalized.storageMode === 'link'
+          ? null
+          : new Blob([buffer], { type: file.type || 'application/octet-stream' }),
       handle: null,
       name,
       size: file.size,
@@ -1386,7 +1408,10 @@ export class LocalBookDB extends EventTarget {
       ...(parsed.pageCount ? { pageCount: parsed.pageCount } : {}),
     };
     const db = await this.open();
-    const tx = db.transaction([LOCAL_STORE.books, LOCAL_STORE.files, LOCAL_STORE.contents, LOCAL_STORE.covers], 'readwrite');
+    const tx = db.transaction(
+      [LOCAL_STORE.books, LOCAL_STORE.files, LOCAL_STORE.contents, LOCAL_STORE.covers],
+      'readwrite'
+    );
     tx.objectStore(LOCAL_STORE.books).put(meta);
     tx.objectStore(LOCAL_STORE.files).put(fileRecord);
     tx.objectStore(LOCAL_STORE.contents).put(contentRecord);
@@ -1649,10 +1674,7 @@ export class LocalBookDB extends EventTarget {
     for (const row of orphanCovers) freed += Number(row?.blob?.size || 0);
     if (orphanFiles.length || orphanCovers.length || orphanContents.length) {
       const db = await this.open();
-      const tx = db.transaction(
-        [LOCAL_STORE.files, LOCAL_STORE.covers, LOCAL_STORE.contents],
-        'readwrite'
-      );
+      const tx = db.transaction([LOCAL_STORE.files, LOCAL_STORE.covers, LOCAL_STORE.contents], 'readwrite');
       for (const row of orphanFiles) tx.objectStore(LOCAL_STORE.files).delete(row.bookId);
       for (const row of orphanCovers) tx.objectStore(LOCAL_STORE.covers).delete(row.bookId);
       for (const row of orphanContents) tx.objectStore(LOCAL_STORE.contents).delete(row.bookId);

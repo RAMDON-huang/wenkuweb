@@ -3,11 +3,20 @@ import { getStats, getBookmarks, getHistory, getStatsRange, libraryBookmarks } f
 import { coverUrl } from '../sheets.js';
 
 let pagesState = { books: [] };
-export function bindStatsPagesState(state) { pagesState = state; }
-const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmtMin = (sec) => { const m = Math.floor((sec || 0) / 60); return m < 60 ? `${m} 分钟` : `${(m / 60).toFixed(1)} 小时`; };
+export function bindStatsPagesState(state) {
+  pagesState = state;
+}
+const esc = (s = '') =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmtMin = (sec) => {
+  const m = Math.floor((sec || 0) / 60);
+  return m < 60 ? `${m} 分钟` : `${(m / 60).toFixed(1)} 小时`;
+};
 const fmtDate = (ts) => (ts ? new Date(ts).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' }) : '—');
-const fmtTime = (ts) => (ts ? new Date(ts).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+const fmtTime = (ts) =>
+  ts
+    ? new Date(ts).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '—';
 
 /* ---------------- 统计 / 书签 / 阅读历史 / 关于 ---------------- */
 
@@ -27,7 +36,9 @@ export function statsCivilKey(ms) {
 }
 
 export function statsKeyParts(key) {
-  const [y, m, d] = String(key || '').split('-').map(Number);
+  const [y, m, d] = String(key || '')
+    .split('-')
+    .map(Number);
   return { y: y || 1970, m: m || 1, d: d || 1, ms: Date.UTC(y || 1970, (m || 1) - 1, d || 1) };
 }
 
@@ -250,7 +261,9 @@ export function buildStatsModel() {
   if (!lastPage && history.length) {
     const latest = history
       .map((item) => ({ at: Number(item.visitedAt), title: item.title }))
-      .filter((item) => Number.isFinite(item.at) && item.at >= range.startMs && item.at <= range.endMs + STATS_DAY_MS - 1)
+      .filter(
+        (item) => Number.isFinite(item.at) && item.at >= range.startMs && item.at <= range.endMs + STATS_DAY_MS - 1
+      )
       .sort((a, b) => b.at - a.at)[0];
     if (latest) lastPage = { at: latest.at, cutKey: statsCivilKey(latest.at - 6 * 3600000), title: latest.title };
   }
@@ -264,7 +277,9 @@ export function buildStatsModel() {
       if (!Number.isFinite(startAt) || seconds <= 0) return null;
       return { ...session, startAt, endAt, seconds };
     })
-    .filter((session) => session && session.startAt >= range.startMs && session.startAt <= range.endMs + STATS_DAY_MS - 1);
+    .filter(
+      (session) => session && session.startAt >= range.startMs && session.startAt <= range.endMs + STATS_DAY_MS - 1
+    );
   const sessions = [...rawSessions];
   const sessionSecTotal = sessions.reduce((sum, s) => sum + s.seconds, 0);
   if (periodSeconds >= 60 && sessionSecTotal < periodSeconds * 0.35) {
@@ -286,7 +301,10 @@ export function buildStatsModel() {
       });
     });
   }
-  const longestSession = sessions.reduce((best, session) => (Number(session.seconds) > Number(best?.seconds || 0) ? session : best), null);
+  const longestSession = sessions.reduce(
+    (best, session) => (Number(session.seconds) > Number(best?.seconds || 0) ? session : best),
+    null
+  );
   const sessionBuckets = [
     { label: '1 分钟内', min: 0, max: 60 },
     { label: '1–5 分钟', min: 60, max: 300 },
@@ -296,7 +314,8 @@ export function buildStatsModel() {
     { label: '1 小时以上', min: 3600, max: Infinity },
   ].map((bucket) => ({
     ...bucket,
-    count: sessions.filter((session) => Number(session.seconds) >= bucket.min && Number(session.seconds) < bucket.max).length,
+    count: sessions.filter((session) => Number(session.seconds) >= bucket.min && Number(session.seconds) < bucket.max)
+      .length,
     seconds: sessions
       .filter((session) => Number(session.seconds) >= bucket.min && Number(session.seconds) < bucket.max)
       .reduce((sum, session) => sum + Number(session.seconds || 0), 0),
@@ -381,7 +400,9 @@ export function buildStatsModel() {
     });
 
   // 书页足迹：4 段进度分布。
-  const progressBooks = books.filter((book) => Number(book?.progress?.percent) > 0 || Number(meta[String(book.id)]?.firstOpenedAt) > 0);
+  const progressBooks = books.filter(
+    (book) => Number(book?.progress?.percent) > 0 || Number(meta[String(book.id)]?.firstOpenedAt) > 0
+  );
   const progressBuckets = [
     { label: '0–25%', min: 0, max: 0.25 },
     { label: '25–50%', min: 0.25, max: 0.5 },
@@ -444,7 +465,11 @@ export function buildStatsModel() {
   const marksTopBooks = Object.entries(marksByBook)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
-    .map(([bookId, count]) => ({ bookId, title: bookById.get(bookId)?.title || markTitleFallback(bookmarks, bookId), count }));
+    .map(([bookId, count]) => ({
+      bookId,
+      title: bookById.get(bookId)?.title || markTitleFallback(bookmarks, bookId),
+      count,
+    }));
   const recentMarks = bookmarks
     .filter((mark) => mark.quote)
     .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
@@ -563,7 +588,10 @@ export function svgEl(tag, attrs = {}) {
 }
 
 export const chartEscape = (value) =>
-  String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  String(value == null ? '' : value).replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]
+  );
 
 export function emptyState(title, message) {
   return `<div class="st5-empty wk-stats-empty"><strong>${chartEscape(title)}</strong><span>${chartEscape(message)}</span></div>`;
@@ -706,7 +734,10 @@ export function bindRhythmCursor(host, chart) {
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
   });
-  const active = chart.buckets.reduce((best, bucket, index) => (bucket.seconds > chart.buckets[best].seconds ? index : best), 0);
+  const active = chart.buckets.reduce(
+    (best, bucket, index) => (bucket.seconds > chart.buckets[best].seconds ? index : best),
+    0
+  );
   move(svg.getBoundingClientRect().left + (chart.points[active]?.x / 640) * svg.getBoundingClientRect().width);
 }
 
@@ -756,8 +787,11 @@ export function buildRowBars(
  * 左柱 = 本期第一次翻开的书，右柱 = 本期读完合卷的书；空月不补。
  */
 export function buildDualBars({ first = [], done = [], labels = [], label = '本期的初见与完成' } = {}) {
-  const total = first.reduce((sum, value) => sum + (Number(value) || 0), 0) + done.reduce((sum, value) => sum + (Number(value) || 0), 0);
-  if (!labels.length || !total) return emptyState('还没有初见与合卷', '本期第一次翻开的书与读完合卷的书会在这里成对出现。');
+  const total =
+    first.reduce((sum, value) => sum + (Number(value) || 0), 0) +
+    done.reduce((sum, value) => sum + (Number(value) || 0), 0);
+  if (!labels.length || !total)
+    return emptyState('还没有初见与合卷', '本期第一次翻开的书与读完合卷的书会在这里成对出现。');
   const max = Math.max(1, ...first, ...done);
   const barPx = (value) => Math.max(Number(value) > 0 ? 3 : 0, Math.round(((Number(value) || 0) / max) * 74));
   return `<div class="st5-dual" data-chart="first-done" data-first="${first.join(',')}" data-done="${done.join(',')}" aria-label="${chartEscape(label)}">
@@ -794,7 +828,7 @@ export function buildRadialChart(model) {
   const petalHalf = (Math.PI * 2 * 0.62) / 24 / 2; // 留出 0.62 的占空比
   const petals = hours
     .map((value, hour) => {
-      const angle = (-Math.PI / 2) + (hour / 24) * Math.PI * 2;
+      const angle = -Math.PI / 2 + (hour / 24) * Math.PI * 2;
       const outer = inner + (value / max) * (maxOuter - inner);
       const x0 = cx + Math.cos(angle - petalHalf) * inner;
       const y0 = cy + Math.sin(angle - petalHalf) * inner;
@@ -810,15 +844,15 @@ export function buildRadialChart(model) {
     .join('');
   const ticks = [0, 6, 12, 18]
     .map((hour) => {
-      const angle = (-Math.PI / 2) + (hour / 24) * Math.PI * 2;
+      const angle = -Math.PI / 2 + (hour / 24) * Math.PI * 2;
       const x = cx + Math.cos(angle) * (maxOuter + 14);
       const y = cy + Math.sin(angle) * (maxOuter + 14) + 3;
       return `<text class="st5-rose__label" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${statsPad2(hour)}</text>`;
     })
     .join('');
   // 22:00 → 06:00 共 8 小时（120° < 180°），必须用短弧 large-arc-flag=0 才不会反绕切过 06 刻度。
-  const nightStart = (-Math.PI / 2) + (22 / 24) * Math.PI * 2;
-  const nightEnd = (-Math.PI / 2) + (30 / 24) * Math.PI * 2;
+  const nightStart = -Math.PI / 2 + (22 / 24) * Math.PI * 2;
+  const nightEnd = -Math.PI / 2 + (30 / 24) * Math.PI * 2;
   const r = maxOuter + 4;
   const nx1 = cx + Math.cos(nightStart) * r;
   const ny1 = cy + Math.sin(nightStart) * r;
@@ -851,8 +885,12 @@ export function buildCalendar(model) {
   for (let i = firstDow; i > 0; i -= 1) cells.push({ blank: true, ms: first.ms - i * STATS_DAY_MS });
   model.days.forEach((day) => cells.push({ ...day, blank: false }));
   while (cells.length % 7 !== 0) cells.push({ blank: true, ms: cells[cells.length - 1].ms + STATS_DAY_MS });
-  const todayKey = statsCivilKey(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
-  const weekLabels = ['一', '二', '三', '四', '五', '六', '日'].map((label) => `<span class="st5-cal__dow">${label}</span>`).join('');
+  const todayKey = statsCivilKey(
+    Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())
+  );
+  const weekLabels = ['一', '二', '三', '四', '五', '六', '日']
+    .map((label) => `<span class="st5-cal__dow">${label}</span>`)
+    .join('');
   const cellHtml = cells
     .map((cell) => {
       if (cell.blank) return '<span class="st5-cal__cell is-blank" data-st5="cell"></span>';
@@ -898,9 +936,7 @@ export function buildGantt(model) {
   const axisStart = model.ganttMonths[0].ms;
   const axisEnd = model.ganttMonths[model.ganttMonths.length - 1].endMs;
   const span = Math.max(1, axisEnd - axisStart);
-  const axis = model.ganttMonths
-    .map((month) => `<span style="flex:1;">${month.label}</span>`)
-    .join('');
+  const axis = model.ganttMonths.map((month) => `<span style="flex:1;">${month.label}</span>`).join('');
   const rows = model.ganttRows
     .map((row) => {
       const left = ((row.start - axisStart) / span) * 100;
@@ -988,4 +1024,3 @@ export function buildTouchHeat(snapshot) {
     </div>
   </div>`;
 }
-

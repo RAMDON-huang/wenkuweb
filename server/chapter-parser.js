@@ -45,7 +45,10 @@ const MIME_BY_EXT = {
 };
 
 export function assetMimeType(filename) {
-  const ext = path.extname(String(filename || '')).slice(1).toLowerCase();
+  const ext = path
+    .extname(String(filename || ''))
+    .slice(1)
+    .toLowerCase();
   return MIME_BY_EXT[ext] || 'application/octet-stream';
 }
 
@@ -76,7 +79,10 @@ function normZipPath(p) {
 }
 
 function resolveRelative(baseDir, href) {
-  const clean = String(href || '').split('#')[0].split('?')[0].trim();
+  const clean = String(href || '')
+    .split('#')[0]
+    .split('?')[0]
+    .trim();
   if (!clean) return '';
   let decoded = clean;
   try {
@@ -295,7 +301,8 @@ function parseOpfStructure(entries) {
     if (ncxBuf) {
       const ncxDir = ncxHref.includes('/') ? ncxHref.slice(0, ncxHref.lastIndexOf('/')) : '';
       const ncxXml = ncxBuf.toString('utf8');
-      const npRe = /<navPoint\b[\s\S]*?<text>([\s\S]*?)<\/text>[\s\S]*?<content\b[^>]*src\s*=\s*["']([^"']+)["'][^>]*\/?>/gi;
+      const npRe =
+        /<navPoint\b[\s\S]*?<text>([\s\S]*?)<\/text>[\s\S]*?<content\b[^>]*src\s*=\s*["']([^"']+)["'][^>]*\/?>/gi;
       let nm;
       while ((nm = npRe.exec(ncxXml))) {
         addTocLabel(resolveRelative(ncxDir, nm[2]), stripTags(nm[1]));
@@ -392,8 +399,7 @@ async function extractChapterBlocks(html, { bookId, chDir, getEntry, assetsDir, 
 
   // 切分为语义块
   const blocks = [];
-  const blockRe =
-    /<(h[1-6]|p|blockquote|li|pre|figcaption|hr)\b([^>]*)>([\s\S]*?)<\/\1>|<hr\b[^>]*\/?>/gi;
+  const blockRe = /<(h[1-6]|p|blockquote|li|pre|figcaption|hr)\b([^>]*)>([\s\S]*?)<\/\1>|<hr\b[^>]*\/?>/gi;
   let bm;
   let matchedAny = false;
   while ((bm = blockRe.exec(body))) {
@@ -442,9 +448,7 @@ async function extractChapterBlocks(html, { bookId, chDir, getEntry, assetsDir, 
 
   // 兜底：若整章全用 <div> 或裸文本排版（未命中 <p>/<h*>），按块级标签或换行切段
   if (!matchedAny || blocks.length === 0) {
-    const fallbackPieces = body
-      .replace(/<\/?(div|section|article|br)\b[^>]*>/gi, '\n')
-      .split(/\n+/);
+    const fallbackPieces = body.replace(/<\/?(div|section|article|br)\b[^>]*>/gi, '\n').split(/\n+/);
     for (const raw of fallbackPieces) {
       const t = raw.trim();
       if (!t) continue;
@@ -479,7 +483,22 @@ function sanitizeInlineHtml(html) {
   let out = String(html || '')
     .replace(/<(\/?)([a-z0-9]+)\b([^>]*)>/gi, (m, slash, tag, attrs) => {
       const t = tag.toLowerCase();
-      const allowed = new Set(['ruby', 'rt', 'rb', 'rp', 'em', 'strong', 'b', 'i', 'u', 's', 'sup', 'sub', 'br', 'span']);
+      const allowed = new Set([
+        'ruby',
+        'rt',
+        'rb',
+        'rp',
+        'em',
+        'strong',
+        'b',
+        'i',
+        'u',
+        's',
+        'sup',
+        'sub',
+        'br',
+        'span',
+      ]);
       if (!allowed.has(t)) return '';
       if (slash) return `</${t}>`;
       if (t === 'br') return '<br>';
@@ -499,14 +518,7 @@ function sanitizeInlineHtml(html) {
  * 解析单本 EPUB 到 <parsedRoot>/<bookId>/
  * 幂等：若已存在同 sha256 且同 PARSE_VERSION 的有效产物，直接跳过。
  */
-export async function parseEpubToDisk({
-  bookId,
-  epubBuffer,
-  epubPath,
-  parsedRoot,
-  bookMeta = null,
-  force = false,
-}) {
+export async function parseEpubToDisk({ bookId, epubBuffer, epubPath, parsedRoot, bookMeta = null, force = false }) {
   const bookDir = path.join(parsedRoot, bookId);
   const chDirOut = path.join(bookDir, 'ch');
   const assetsDir = path.join(bookDir, 'assets');

@@ -58,9 +58,13 @@
   ]);
 
   var STYLE_BY_ID = Object.create(null);
-  MARK_STYLES.forEach(function (style) { STYLE_BY_ID[style.id] = style; });
+  MARK_STYLES.forEach(function (style) {
+    STYLE_BY_ID[style.id] = style;
+  });
   var COLOR_BY_ID = Object.create(null);
-  MARK_COLORS.forEach(function (color) { COLOR_BY_ID[color.id] = color; });
+  MARK_COLORS.forEach(function (color) {
+    COLOR_BY_ID[color.id] = color;
+  });
 
   /* ==========================================================================
      小工具
@@ -77,8 +81,12 @@
     return Number.isSafeInteger(value) ? value : fallback;
   }
 
-  function isHighSurrogate(code) { return code >= 0xd800 && code <= 0xdbff; }
-  function isLowSurrogate(code) { return code >= 0xdc00 && code <= 0xdfff; }
+  function isHighSurrogate(code) {
+    return code >= 0xd800 && code <= 0xdbff;
+  }
+  function isLowSurrogate(code) {
+    return code >= 0xdc00 && code <= 0xdfff;
+  }
 
   /** 组合字符（emoji / 扩展汉字）边界；不测宽，只保证不劈开代理对。 */
   function graphemeBoundaries(text) {
@@ -98,7 +106,9 @@
           step = iterator.next();
         }
         if (result.length && result[result.length - 1] === text.length) return result;
-      } catch (err) { /* 降级到手工边界 */ }
+      } catch (err) {
+        /* 降级到手工边界 */
+      }
     }
     for (var i = 0; i < text.length; i += 1) {
       var code = text.charCodeAt(i);
@@ -109,7 +119,8 @@
   }
 
   function floorBoundary(boundaries, target) {
-    var low = 0, high = boundaries.length;
+    var low = 0,
+      high = boundaries.length;
     while (low < high) {
       var mid = (low + high) >> 1;
       if (boundaries[mid] <= target) low = mid + 1;
@@ -119,7 +130,8 @@
   }
 
   function ceilBoundary(boundaries, target) {
-    var low = 0, high = boundaries.length;
+    var low = 0,
+      high = boundaries.length;
     while (low < high) {
       var mid = (low + high) >> 1;
       if (boundaries[mid] < target) low = mid + 1;
@@ -131,8 +143,12 @@
   function iteratorToArray(iterable) {
     if (iterable == null) return [];
     var iterator = typeof iterable.next === 'function' ? iterable : iterable[Symbol.iterator]();
-    var out = [], step = iterator.next();
-    while (!step.done) { out.push(step.value); step = iterator.next(); }
+    var out = [],
+      step = iterator.next();
+    while (!step.done) {
+      out.push(step.value);
+      step = iterator.next();
+    }
     return out;
   }
 
@@ -142,8 +158,11 @@
     if (segmenters[key] !== undefined) return segmenters[key];
     var value = null;
     if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
-      try { value = new Intl.Segmenter(locale || 'zh', { granularity: granularity }); }
-      catch (err) { value = null; }
+      try {
+        value = new Intl.Segmenter(locale || 'zh', { granularity: granularity });
+      } catch (err) {
+        value = null;
+      }
     }
     segmenters[key] = value;
     return value;
@@ -170,14 +189,20 @@
     for (var i = 0; i < ends.length; i += 1) {
       var end = Number(ends[i]);
       if (end <= at) lower = Math.max(lower, end);
-      else { upper = Math.min(upper, end); break; }
+      else {
+        upper = Math.min(upper, end);
+        break;
+      }
     }
     function stop(index) {
       var ch = text[index];
       if (SENTENCE_ENDS.indexOf(ch) >= 0) return true;
-      return ch === '.' && (index + 1 === upper || !text[index + 1].trim() || SENTENCE_CLOSES.indexOf(text[index + 1]) >= 0);
+      return (
+        ch === '.' && (index + 1 === upper || !text[index + 1].trim() || SENTENCE_CLOSES.indexOf(text[index + 1]) >= 0)
+      );
     }
-    var start = at, finish = at;
+    var start = at,
+      finish = at;
     while (start > lower && !stop(start - 1)) start -= 1;
     while (start < at && (!text[start].trim() || SENTENCE_CLOSES.indexOf(text[start]) >= 0)) start += 1;
     while (finish < upper && !stop(finish)) finish += 1;
@@ -214,7 +239,9 @@
             break;
           }
         }
-      } catch (err) { base = null; }
+      } catch (err) {
+        base = null;
+      }
     }
     var dart = sentenceRangeDart(text, anchor, options.paragraphEnds);
     if (!base) base = dart;
@@ -253,7 +280,9 @@
           if (end > start) out.push({ start: start, end: end, text: text.slice(start, end) });
         });
         if (out.length) return out;
-      } catch (err) { /* fallthrough */ }
+      } catch (err) {
+        /* fallthrough */
+      }
     }
     var cursor = 0;
     while (cursor < text.length) {
@@ -295,7 +324,9 @@
     '回头 抬头 低头 点头 摇头 眉头 额头 肩头 手头 心头 舌头 骨头 石头 木头 ' +
     '一日 一月 一年 一时 一刻 一分 一秒 一生 一世 一辈子 ' +
     '不知 不觉 不停 不住 不断 不尽 不已 不堪 不妙 不利 不幸 '
-  ).split(/\s+/).filter(Boolean);
+  )
+    .split(/\s+/)
+    .filter(Boolean);
 
   var fallbackWordSet = new Set(FALLBACK_WORDS);
 
@@ -310,8 +341,11 @@
 
   function isWordish(text) {
     if (!text) return false;
-    try { return WORDISH_RE.test(text); }
-    catch (err) { return /[A-Za-z0-9\u4e00-\u9fa5]/.test(text); }
+    try {
+      return WORDISH_RE.test(text);
+    } catch (err) {
+      return /[A-Za-z0-9\u4e00-\u9fa5]/.test(text);
+    }
   }
 
   /** 前向最大匹配：只切汉字串，其它文字按字母/数字连续段。 */
@@ -321,7 +355,10 @@
     var i = 0;
     while (i < text.length) {
       var ch = text[i];
-      if (!ch.trim()) { i += 1; continue; }
+      if (!ch.trim()) {
+        i += 1;
+        continue;
+      }
       if (HAN_RE.test(ch)) {
         var matched = 0;
         var max = Math.min(8, text.length - i);
@@ -329,7 +366,10 @@
           var candidate = text.slice(i, i + size);
           // 只允许整字边界上的候选词
           if (boundaries.indexOf(i + size) < 0) continue;
-          if (size === 1 || fallbackWordSet.has(candidate)) { matched = size; break; }
+          if (size === 1 || fallbackWordSet.has(candidate)) {
+            matched = size;
+            break;
+          }
         }
         if (!matched) matched = 1;
         out.push({ start: i, end: i + matched, text: text.slice(i, i + matched) });
@@ -376,7 +416,9 @@
           out.push({ start: part.index, end: part.index + value.length, text: value });
         });
         if (out.length) return out;
-      } catch (err) { /* fallthrough */ }
+      } catch (err) {
+        /* fallthrough */
+      }
     }
     return forwardMaximumRanges(text);
   }
@@ -398,8 +440,14 @@
      ========================================================================== */
 
   function isValidPoint(paragraph, offset) {
-    return Number.isSafeInteger(paragraph) && paragraph >= 0 && paragraph <= 1000000 &&
-      Number.isSafeInteger(offset) && offset >= 0 && offset <= 100000000;
+    return (
+      Number.isSafeInteger(paragraph) &&
+      paragraph >= 0 &&
+      paragraph <= 1000000 &&
+      Number.isSafeInteger(offset) &&
+      offset >= 0 &&
+      offset <= 100000000
+    );
   }
 
   function comparePoint(aParagraph, aOffset, bParagraph, bOffset) {
@@ -414,19 +462,24 @@
       startOffset: toInt(raw.startOffset, NaN),
       endParagraph: toInt(raw.endParagraph, NaN),
       endOffset: toInt(raw.endOffset, NaN),
-      contentRevision: typeof raw.contentRevision === 'string' ? raw.contentRevision : (fallbackRevision || DEFAULT_REVISION),
+      contentRevision:
+        typeof raw.contentRevision === 'string' ? raw.contentRevision : fallbackRevision || DEFAULT_REVISION,
     };
     if (!isValidRange(range)) throw new Error('批注范围无效');
     return range;
   }
 
   function isValidRange(range) {
-    return !!range &&
-      Number.isSafeInteger(range.chapterId) && range.chapterId > 0 && range.chapterId <= 0x7fffffff &&
+    return (
+      !!range &&
+      Number.isSafeInteger(range.chapterId) &&
+      range.chapterId > 0 &&
+      range.chapterId <= 0x7fffffff &&
       isValidPoint(range.startParagraph, range.startOffset) &&
       isValidPoint(range.endParagraph, range.endOffset) &&
       (range.startParagraph < range.endParagraph ||
-        (range.startParagraph === range.endParagraph && range.startOffset < range.endOffset));
+        (range.startParagraph === range.endParagraph && range.startOffset < range.endOffset))
+    );
   }
 
   function compareRanges(a, b) {
@@ -437,10 +490,14 @@
   }
 
   function sameRange(a, b) {
-    return a.chapterId === b.chapterId &&
-      a.startParagraph === b.startParagraph && a.startOffset === b.startOffset &&
-      a.endParagraph === b.endParagraph && a.endOffset === b.endOffset &&
-      (a.contentRevision || '') === (b.contentRevision || '');
+    return (
+      a.chapterId === b.chapterId &&
+      a.startParagraph === b.startParagraph &&
+      a.startOffset === b.startOffset &&
+      a.endParagraph === b.endParagraph &&
+      a.endOffset === b.endOffset &&
+      (a.contentRevision || '') === (b.contentRevision || '')
+    );
   }
 
   /**
@@ -452,18 +509,33 @@
     if (!Array.isArray(ranges) || !ranges.length) return [];
     if (ranges.length > MAX_RANGES) throw new Error('划线位置数量超过上限');
     var chapterOrder = options.chapterOrder ? Array.from(options.chapterOrder) : null;
-    var index = chapterOrder ? new Map(chapterOrder.map(function (id, i) { return [id, i]; })) : null;
-    var normalized = ranges.map(function (raw) { return normalizeRange(raw, options.contentRevision); });
+    var index = chapterOrder
+      ? new Map(
+          chapterOrder.map(function (id, i) {
+            return [id, i];
+          })
+        )
+      : null;
+    var normalized = ranges.map(function (raw) {
+      return normalizeRange(raw, options.contentRevision);
+    });
     normalized.sort(function (a, b) {
-      var chapter = index ? ((index.get(a.chapterId) == null ? -1 : index.get(a.chapterId)) - (index.get(b.chapterId) == null ? -1 : index.get(b.chapterId))) : a.chapterId - b.chapterId;
+      var chapter = index
+        ? (index.get(a.chapterId) == null ? -1 : index.get(a.chapterId)) -
+          (index.get(b.chapterId) == null ? -1 : index.get(b.chapterId))
+        : a.chapterId - b.chapterId;
       if (chapter) return chapter;
       return compareRanges(a, b);
     });
     var merged = [];
     normalized.forEach(function (range) {
       var last = merged[merged.length - 1];
-      if (!last || last.chapterId !== range.chapterId || last.contentRevision !== range.contentRevision ||
-        comparePoint(last.endParagraph, last.endOffset, range.startParagraph, range.startOffset) < 0) {
+      if (
+        !last ||
+        last.chapterId !== range.chapterId ||
+        last.contentRevision !== range.contentRevision ||
+        comparePoint(last.endParagraph, last.endOffset, range.startParagraph, range.startOffset) < 0
+      ) {
         merged.push(range);
         return;
       }
@@ -496,7 +568,11 @@
   function splitRangeByParagraph(range, paragraphLengths) {
     var out = [];
     if (!isValidRange(range)) return out;
-    var lengths = paragraphLengths || function () { return Infinity; };
+    var lengths =
+      paragraphLengths ||
+      function () {
+        return Infinity;
+      };
     function lengthOf(p) {
       if (typeof lengths === 'function') return lengths(p);
       if (Array.isArray(lengths)) return Number(lengths[p]);
@@ -507,14 +583,15 @@
       var start = p === range.startParagraph ? range.startOffset : 0;
       var end = p === range.endParagraph ? range.endOffset : lengthOf(p);
       if (!isFinite(end)) end = p === range.endParagraph ? range.endOffset : range.endOffset;
-      if (end > start) out.push({
-        chapterId: range.chapterId,
-        startParagraph: p,
-        startOffset: start,
-        endParagraph: p,
-        endOffset: end,
-        contentRevision: range.contentRevision || '',
-      });
+      if (end > start)
+        out.push({
+          chapterId: range.chapterId,
+          startParagraph: p,
+          startOffset: start,
+          endParagraph: p,
+          endOffset: end,
+          contentRevision: range.contentRevision || '',
+        });
     }
     return out;
   }
@@ -525,10 +602,16 @@
     var merged = [];
     list.forEach(function (range) {
       var last = merged[merged.length - 1];
-      var adjacent = last && last.chapterId === range.chapterId &&
+      var adjacent =
+        last &&
+        last.chapterId === range.chapterId &&
         last.contentRevision === range.contentRevision &&
         last.endParagraph + 1 === range.startParagraph &&
-        (!paragraphLengths || last.endOffset >= (typeof paragraphLengths === 'function' ? paragraphLengths(last.endParagraph) : paragraphLengths[last.endParagraph]));
+        (!paragraphLengths ||
+          last.endOffset >=
+            (typeof paragraphLengths === 'function'
+              ? paragraphLengths(last.endParagraph)
+              : paragraphLengths[last.endParagraph]));
       if (adjacent) {
         last.endParagraph = range.endParagraph;
         last.endOffset = range.endOffset;
@@ -599,7 +682,13 @@
   function parseHex(hex) {
     if (!hex || typeof hex !== 'string') return null;
     var value = hex.replace('#', '').trim();
-    if (value.length === 3) value = value.split('').map(function (c) { return c + c; }).join('');
+    if (value.length === 3)
+      value = value
+        .split('')
+        .map(function (c) {
+          return c + c;
+        })
+        .join('');
     if (!/^[0-9a-fA-F]{6}$/.test(value)) return null;
     return {
       r: parseInt(value.slice(0, 2), 16),
@@ -609,7 +698,9 @@
   }
 
   function toHex(rgb) {
-    function pad(n) { return clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0'); }
+    function pad(n) {
+      return clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
+    }
     return '#' + pad(rgb.r) + pad(rgb.g) + pad(rgb.b);
   }
 
@@ -637,13 +728,30 @@
     var style = STYLE_BY_ID[styleId] || STYLE_BY_ID.underline;
     var ink = markInk(colorId, dark, fallbackHex);
     if (style.id === 'underline') {
-      return { kind: 'underline', textDecoration: 'underline 1.3px ' + ink, underlineOffset: '0.12em', color: ink, background: 'transparent' };
+      return {
+        kind: 'underline',
+        textDecoration: 'underline 1.3px ' + ink,
+        underlineOffset: '0.12em',
+        color: ink,
+        background: 'transparent',
+      };
     }
     if (style.id === 'highlight') {
-      return { kind: 'highlight', textDecoration: 'none', color: ink, background: markTint(colorId, dark, fallbackHex) };
+      return {
+        kind: 'highlight',
+        textDecoration: 'none',
+        color: ink,
+        background: markTint(colorId, dark, fallbackHex),
+      };
     }
     if (style.id === 'outline') {
-      return { kind: 'outline', textDecoration: 'none', color: ink, background: 'transparent', frameAlpha: dark ? 0.65 : 0.42 };
+      return {
+        kind: 'outline',
+        textDecoration: 'none',
+        color: ink,
+        background: 'transparent',
+        frameAlpha: dark ? 0.65 : 0.42,
+      };
     }
     return { kind: 'none', textDecoration: 'none', color: null, background: 'transparent' };
   }
@@ -698,7 +806,7 @@
     var unit = match[2] || '';
     if (!isFinite(value)) return false;
     if (unit === 'em' || unit === 'rem') return value <= 4;
-    if (unit === 'pt') return value * 96 / 72 < 80;
+    if (unit === 'pt') return (value * 96) / 72 < 80;
     return value < 80;
   }
 
@@ -719,11 +827,22 @@
       var current = chapters[index] || {};
       volumeTitle = current.volumeTitle != null ? String(current.volumeTitle) : '';
       start = index;
-      while (start > 0 && (chapters[start - 1].volumeTitle == null ? '' : String(chapters[start - 1].volumeTitle)) === volumeTitle) start -= 1;
+      while (
+        start > 0 &&
+        (chapters[start - 1].volumeTitle == null ? '' : String(chapters[start - 1].volumeTitle)) === volumeTitle
+      )
+        start -= 1;
       end = index + 1;
-      while (end < chapters.length && (chapters[end].volumeTitle == null ? '' : String(chapters[end].volumeTitle)) === volumeTitle) end += 1;
+      while (
+        end < chapters.length &&
+        (chapters[end].volumeTitle == null ? '' : String(chapters[end].volumeTitle)) === volumeTitle
+      )
+        end += 1;
       // 无分卷信息时整本视为一卷。
-      if (!volumeTitle && start === index && end === index + 1) { start = 0; end = chapters.length; }
+      if (!volumeTitle && start === index && end === index + 1) {
+        start = 0;
+        end = chapters.length;
+      }
     }
     var known = options.known || {};
     function paragraphsOf(chapterIndex, chapter) {
@@ -737,7 +856,10 @@
     var failed = Array.isArray(options.failed) ? options.failed.slice() : [];
     for (var i = start; i < end; i += 1) {
       var paragraphs = paragraphsOf(i, chapters[i]);
-      if (!paragraphs) { pending.push(i); continue; }
+      if (!paragraphs) {
+        pending.push(i);
+        continue;
+      }
       for (var p = 0; p < paragraphs.length; p += 1) {
         var url = illustrationUrl(paragraphs[p]);
         if (!url || isNoteIcon(paragraphs[p])) continue;
@@ -765,7 +887,9 @@
     return {
       volume: { title: volumeTitle || '', start: start, end: end },
       images: images,
-      urls: images.map(function (item) { return item.url; }),
+      urls: images.map(function (item) {
+        return item.url;
+      }),
       pending: pending,
       failed: failed,
       loading: pending.length > 0,
@@ -785,18 +909,156 @@
 
   /** 8 套阅读视觉主题的插图/分栏参数（对齐 reading_visual_theme.dart）。 */
   var THEME_LAYOUTS = Object.freeze([
-    { id: 'archive', label: '阅读档案', description: '档案索引 · 阅读分析', background: '#F7F8F6', ink: '#18232C', muted: '#66727B', accent: '#2E769E', secondary: '#C8D9E0', dark: false, serif: false, columnsWide: 4, columnsNarrow: 2, gutter: 12, aspect: 0.72, radius: 16, captionLines: 2 },
-    { id: 'shelf', label: '书架索引', description: '书架陈列 · 藏书目录', background: '#EEF4F0', ink: '#183A30', muted: '#5C6C63', accent: '#3E7361', secondary: '#BED3C7', dark: false, serif: false, columnsWide: 4, columnsNarrow: 2, gutter: 12, aspect: 0.72, radius: 16, captionLines: 2 },
-    { id: 'editorial', label: '阅读年表', description: '纵向年表 · 阅读轨迹', background: '#FAF6E9', ink: '#353126', muted: '#6F6854', accent: '#9B8141', secondary: '#DAD0AD', dark: false, serif: true, columnsWide: 3, columnsNarrow: 2, gutter: 14, aspect: 0.68, radius: 12, captionLines: 3 },
-    { id: 'constellation', label: '星港夜航', description: '月下星港 · 阅读航迹', background: '#101629', ink: '#E9EDF7', muted: '#A5B0CD', accent: '#B4A3F5', secondary: '#334267', dark: true, serif: false, columnsWide: 4, columnsNarrow: 2, gutter: 10, aspect: 0.72, radius: 18, captionLines: 2 },
-    { id: 'signal', label: '行动档案', description: '战术归档 · 阅读行动', background: '#F0F1E8', ink: '#1C292A', muted: '#5F6F69', accent: '#4F7E6C', secondary: '#C8D098', dark: false, serif: false, columnsWide: 4, columnsNarrow: 2, gutter: 10, aspect: 0.72, radius: 10, captionLines: 2 },
-    { id: 'score', label: '青春频率', description: '耳机电波 · 阅读节律', background: '#FFF4F3', ink: '#352F44', muted: '#786275', accent: '#C84D76', secondary: '#F0BACD', dark: false, serif: false, columnsWide: 4, columnsNarrow: 2, gutter: 12, aspect: 0.72, radius: 20, captionLines: 2 },
-    { id: 'ink', label: '云间书信', description: '玉色长风 · 纸上云信', background: '#F6F4E9', ink: '#233E3B', muted: '#607167', accent: '#A4473A', secondary: '#B8D1C7', dark: false, serif: true, columnsWide: 3, columnsNarrow: 2, gutter: 16, aspect: 0.66, radius: 8, captionLines: 3 },
-    { id: 'festival', label: '晴空来信', description: '晴空列车 · 旅途书简', background: '#F2F8FB', ink: '#1B3D54', muted: '#566F7D', accent: '#E47843', secondary: '#AECEDF', dark: false, serif: false, columnsWide: 4, columnsNarrow: 2, gutter: 12, aspect: 0.72, radius: 16, captionLines: 2 },
+    {
+      id: 'archive',
+      label: '阅读档案',
+      description: '档案索引 · 阅读分析',
+      background: '#F7F8F6',
+      ink: '#18232C',
+      muted: '#66727B',
+      accent: '#2E769E',
+      secondary: '#C8D9E0',
+      dark: false,
+      serif: false,
+      columnsWide: 4,
+      columnsNarrow: 2,
+      gutter: 12,
+      aspect: 0.72,
+      radius: 16,
+      captionLines: 2,
+    },
+    {
+      id: 'shelf',
+      label: '书架索引',
+      description: '书架陈列 · 藏书目录',
+      background: '#EEF4F0',
+      ink: '#183A30',
+      muted: '#5C6C63',
+      accent: '#3E7361',
+      secondary: '#BED3C7',
+      dark: false,
+      serif: false,
+      columnsWide: 4,
+      columnsNarrow: 2,
+      gutter: 12,
+      aspect: 0.72,
+      radius: 16,
+      captionLines: 2,
+    },
+    {
+      id: 'editorial',
+      label: '阅读年表',
+      description: '纵向年表 · 阅读轨迹',
+      background: '#FAF6E9',
+      ink: '#353126',
+      muted: '#6F6854',
+      accent: '#9B8141',
+      secondary: '#DAD0AD',
+      dark: false,
+      serif: true,
+      columnsWide: 3,
+      columnsNarrow: 2,
+      gutter: 14,
+      aspect: 0.68,
+      radius: 12,
+      captionLines: 3,
+    },
+    {
+      id: 'constellation',
+      label: '星港夜航',
+      description: '月下星港 · 阅读航迹',
+      background: '#101629',
+      ink: '#E9EDF7',
+      muted: '#A5B0CD',
+      accent: '#B4A3F5',
+      secondary: '#334267',
+      dark: true,
+      serif: false,
+      columnsWide: 4,
+      columnsNarrow: 2,
+      gutter: 10,
+      aspect: 0.72,
+      radius: 18,
+      captionLines: 2,
+    },
+    {
+      id: 'signal',
+      label: '行动档案',
+      description: '战术归档 · 阅读行动',
+      background: '#F0F1E8',
+      ink: '#1C292A',
+      muted: '#5F6F69',
+      accent: '#4F7E6C',
+      secondary: '#C8D098',
+      dark: false,
+      serif: false,
+      columnsWide: 4,
+      columnsNarrow: 2,
+      gutter: 10,
+      aspect: 0.72,
+      radius: 10,
+      captionLines: 2,
+    },
+    {
+      id: 'score',
+      label: '青春频率',
+      description: '耳机电波 · 阅读节律',
+      background: '#FFF4F3',
+      ink: '#352F44',
+      muted: '#786275',
+      accent: '#C84D76',
+      secondary: '#F0BACD',
+      dark: false,
+      serif: false,
+      columnsWide: 4,
+      columnsNarrow: 2,
+      gutter: 12,
+      aspect: 0.72,
+      radius: 20,
+      captionLines: 2,
+    },
+    {
+      id: 'ink',
+      label: '云间书信',
+      description: '玉色长风 · 纸上云信',
+      background: '#F6F4E9',
+      ink: '#233E3B',
+      muted: '#607167',
+      accent: '#A4473A',
+      secondary: '#B8D1C7',
+      dark: false,
+      serif: true,
+      columnsWide: 3,
+      columnsNarrow: 2,
+      gutter: 16,
+      aspect: 0.66,
+      radius: 8,
+      captionLines: 3,
+    },
+    {
+      id: 'festival',
+      label: '晴空来信',
+      description: '晴空列车 · 旅途书简',
+      background: '#F2F8FB',
+      ink: '#1B3D54',
+      muted: '#566F7D',
+      accent: '#E47843',
+      secondary: '#AECEDF',
+      dark: false,
+      serif: false,
+      columnsWide: 4,
+      columnsNarrow: 2,
+      gutter: 12,
+      aspect: 0.72,
+      radius: 16,
+      captionLines: 2,
+    },
   ]);
 
   var THEME_BY_ID = Object.create(null);
-  THEME_LAYOUTS.forEach(function (theme) { THEME_BY_ID[theme.id] = theme; });
+  THEME_LAYOUTS.forEach(function (theme) {
+    THEME_BY_ID[theme.id] = theme;
+  });
 
   function themeLayout(id) {
     return THEME_BY_ID[id] || THEME_BY_ID.archive;
@@ -878,7 +1140,8 @@
     revision: '',
     // P0-06：连续滚动时会同时可见多章；null = 只渲染 chapterId 当前章。
     activeChapters: null,
-    overlayHidden: false,    marks: [],
+    overlayHidden: false,
+    marks: [],
     options: {},
     overlay: null,
     styleEl: null,
@@ -906,7 +1169,11 @@
     var d = doc();
     if (!d || target == null) return null;
     if (typeof target === 'string') {
-      try { return d.querySelector(target); } catch (err) { return null; }
+      try {
+        return d.querySelector(target);
+      } catch (err) {
+        return null;
+      }
     }
     return target.nodeType === 1 ? target : null;
   }
@@ -919,10 +1186,18 @@
     if (rootEl.getAttribute('data-theme') === 'dark') return true;
     if (rootEl.classList && rootEl.classList.contains('dark')) return true;
     var body = d.body;
-    if (body && body.classList && (body.classList.contains('theme-night') || body.classList.contains('theme-dark'))) return true;
+    if (body && body.classList && (body.classList.contains('theme-night') || body.classList.contains('theme-dark')))
+      return true;
     try {
-      if (rootEl.getAttribute('data-theme') == null && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) return true;
-    } catch (err) { /* ignore */ }
+      if (
+        rootEl.getAttribute('data-theme') == null &&
+        typeof matchMedia === 'function' &&
+        matchMedia('(prefers-color-scheme: dark)').matches
+      )
+        return true;
+    } catch (err) {
+      /* ignore */
+    }
     return false;
   }
 
@@ -978,7 +1253,13 @@
     MARK_COLORS.forEach(function (color) {
       var ink = markInk(color.id, dark);
       var tint = markTint(color.id, dark);
-      rules.push('::highlight(' + styleIdFor('underline', color.id) + '){text-decoration:underline 1.3px ' + ink + ';text-underline-offset:.12em}');
+      rules.push(
+        '::highlight(' +
+          styleIdFor('underline', color.id) +
+          '){text-decoration:underline 1.3px ' +
+          ink +
+          ';text-underline-offset:.12em}'
+      );
       rules.push('::highlight(' + styleIdFor('highlight', color.id) + '){background-color:' + tint + '}');
     });
     return rules.join('\n');
@@ -1013,7 +1294,9 @@
     el.textContent = message;
     el.classList.add('is-open');
     clearTimeout(el.__wkrmTimer);
-    el.__wkrmTimer = setTimeout(function () { el.classList.remove('is-open'); }, 2200);
+    el.__wkrmTimer = setTimeout(function () {
+      el.classList.remove('is-open');
+    }, 2200);
   }
 
   /* ==========================================================================
@@ -1052,7 +1335,11 @@
 
   function blockText(block) {
     if (!block) return '';
-    return textNodesOf(block).map(function (node) { return node.nodeValue; }).join('');
+    return textNodesOf(block)
+      .map(function (node) {
+        return node.nodeValue;
+      })
+      .join('');
   }
 
   function localOffsetOf(block, node, offset) {
@@ -1137,8 +1424,12 @@
     }
     var list = Array.isArray(chapterIds) ? chapterIds : [chapterIds];
     runtime.activeChapters = list
-      .map(function (id) { return toInt(id, 0); })
-      .filter(function (id) { return id > 0; });
+      .map(function (id) {
+        return toInt(id, 0);
+      })
+      .filter(function (id) {
+        return id > 0;
+      });
     return apiState();
   }
 
@@ -1286,7 +1577,10 @@
   }
 
   function menuKeydown(event) {
-    if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeMenu();
+    }
   }
 
   function showSelectionMenu(selection, options) {
@@ -1321,7 +1615,9 @@
         }
         try {
           d.dispatchEvent(new CustomEvent('wkrm:action', { detail: { action: item.id, selection: selection } }));
-        } catch (err) { /* ignore */ }
+        } catch (err) {
+          /* ignore */
+        }
       });
       menu.appendChild(button);
     });
@@ -1329,7 +1625,11 @@
     var rect = selectionRect();
     var width = menu.offsetWidth || 260;
     var height = menu.offsetHeight || 46;
-    var left = clamp((rect ? rect.left + rect.width / 2 : window.innerWidth / 2) - width / 2, 8, Math.max(8, window.innerWidth - width - 8));
+    var left = clamp(
+      (rect ? rect.left + rect.width / 2 : window.innerWidth / 2) - width / 2,
+      8,
+      Math.max(8, window.innerWidth - width - 8)
+    );
     var top = rect ? rect.top - height - 10 : 80;
     if (top < 64) top = rect ? rect.bottom + 10 : 80;
     menu.style.left = Math.round(left) + 'px';
@@ -1344,7 +1644,8 @@
     if (!info) return null;
     var rects = info.range.getClientRects();
     if (!rects.length) return null;
-    var first = rects[0], last = rects[rects.length - 1];
+    var first = rects[0],
+      last = rects[rects.length - 1];
     return {
       left: Math.min(first.left, last.left),
       top: Math.min(first.top, last.top),
@@ -1360,7 +1661,14 @@
     if (!d) return false;
     var value = String(text == null ? '' : text);
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(value).then(function () { toast('已复制选句'); }, function () { fallbackCopy(value); });
+      navigator.clipboard.writeText(value).then(
+        function () {
+          toast('已复制选句');
+        },
+        function () {
+          fallbackCopy(value);
+        }
+      );
       return true;
     }
     return fallbackCopy(value);
@@ -1374,9 +1682,17 @@
     area.setAttribute('readonly', '');
     area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
     d.body.appendChild(area);
-    try { area.select(); d.execCommand('copy'); toast('已复制选句'); return true; }
-    catch (err) { toast('复制失败，请手动选择'); return false; }
-    finally { if (area.parentNode) area.parentNode.removeChild(area); }
+    try {
+      area.select();
+      d.execCommand('copy');
+      toast('已复制选句');
+      return true;
+    } catch (err) {
+      toast('复制失败，请手动选择');
+      return false;
+    } finally {
+      if (area.parentNode) area.parentNode.removeChild(area);
+    }
   }
 
   /* ==========================================================================
@@ -1386,7 +1702,11 @@
   function clearHighlightRegistry() {
     if (typeof CSS === 'undefined' || !CSS.highlights) return;
     runtime.highlightNames.forEach(function (name) {
-      try { CSS.highlights.delete(name); } catch (err) { /* ignore */ }
+      try {
+        CSS.highlights.delete(name);
+      } catch (err) {
+        /* ignore */
+      }
     });
     runtime.highlightNames = [];
   }
@@ -1526,7 +1846,9 @@
         try {
           CSS.highlights.set(name, highlight);
           runtime.highlightNames.push(name);
-        } catch (err) { /* ignore */ }
+        } catch (err) {
+          /* ignore */
+        }
       });
     }
     runtime.geometry = {
@@ -1547,10 +1869,19 @@
 
   function scheduleRender() {
     if (runtime.raf) return;
-    var raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : function (fn) { return setTimeout(fn, 16); };
+    var raf =
+      typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame
+        : function (fn) {
+            return setTimeout(fn, 16);
+          };
     runtime.raf = raf(function () {
       runtime.raf = 0;
-      try { render(); } catch (err) { /* 渲染失败不能冒泡到阅读器 */ }
+      try {
+        render();
+      } catch (err) {
+        /* 渲染失败不能冒泡到阅读器 */
+      }
     });
   }
 
@@ -1577,10 +1908,18 @@
     if (runtime.overlay) runtime.overlay.style.display = '';
     if (runtime.raf) {
       var cancel = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
-      try { cancel(runtime.raf); } catch (err) { /* ignore */ }
+      try {
+        cancel(runtime.raf);
+      } catch (err) {
+        /* ignore */
+      }
       runtime.raf = 0;
     }
-    try { return render(); } catch (err) { return runtime.geometry; }
+    try {
+      return render();
+    } catch (err) {
+      return runtime.geometry;
+    }
   }
 
   /* ==========================================================================
@@ -1598,16 +1937,26 @@
     if (!d) return;
     runtime.installed = true;
     runtime.bound = {};
-    runtime.bound.scroll = function () { scheduleRender(); };
-    runtime.bound.resize = function () { resizeOverlay(); };
+    runtime.bound.scroll = function () {
+      scheduleRender();
+    };
+    runtime.bound.resize = function () {
+      resizeOverlay();
+    };
     window.addEventListener('scroll', runtime.bound.scroll, true);
     window.addEventListener('resize', runtime.bound.resize, { passive: true });
     if (window.visualViewport) {
-      runtime.bound.visual = function () { scheduleRender(); };
+      runtime.bound.visual = function () {
+        scheduleRender();
+      };
       window.visualViewport.addEventListener('scroll', runtime.bound.visual);
       window.visualViewport.addEventListener('resize', runtime.bound.visual);
     }
-    runtime.bound.lang = function () { runtime.themeDark = themeIsDark(); ensureStyle(); scheduleRender(); };
+    runtime.bound.lang = function () {
+      runtime.themeDark = themeIsDark();
+      ensureStyle();
+      scheduleRender();
+    };
     d.addEventListener('wk:lang-change', runtime.bound.lang);
     if (window.MutationObserver) {
       runtime.observer = new MutationObserver(function () {
@@ -1637,7 +1986,9 @@
       try {
         runtime.observer.disconnect();
         runtime.observer.observe(flowElement(), { childList: true, subtree: true, characterData: true });
-      } catch (err) { /* ignore */ }
+      } catch (err) {
+        /* ignore */
+      }
     }
     if (runtime.enabled) {
       ensureStyle();
@@ -1694,7 +2045,9 @@
   function removeMark(id) {
     var value = String(id || '');
     var before = runtime.marks.length;
-    runtime.marks = runtime.marks.filter(function (mark) { return String(mark.id) !== value; });
+    runtime.marks = runtime.marks.filter(function (mark) {
+      return String(mark.id) !== value;
+    });
     render();
     return runtime.marks.length !== before;
   }
@@ -1720,7 +2073,12 @@
     clearHighlightRegistry();
     if (runtime.overlay && runtime.overlay.parentNode) runtime.overlay.parentNode.removeChild(runtime.overlay);
     runtime.overlay = null;
-    if (runtime.observer) { try { runtime.observer.disconnect(); } catch (err) {} runtime.observer = null; }
+    if (runtime.observer) {
+      try {
+        runtime.observer.disconnect();
+      } catch (err) {}
+      runtime.observer = null;
+    }
     if (runtime.bound && d) {
       window.removeEventListener('scroll', runtime.bound.scroll, true);
       window.removeEventListener('resize', runtime.bound.resize);
@@ -1825,7 +2183,11 @@
       }
 
       function updatePreview() {
-        if (!selected) { preview.textContent = '尚未选择文字'; confirm.disabled = true; return; }
+        if (!selected) {
+          preview.textContent = '尚未选择文字';
+          confirm.disabled = true;
+          return;
+        }
         var value = selectionText();
         if (value.length > 80) value = value.slice(0, 80) + '…';
         preview.textContent = value;
@@ -1849,7 +2211,11 @@
         }
         var fragment = d.createDocumentFragment();
         tokens.forEach(function (token) {
-          var button = createEl('button', 'wkrm-token', token.text.length > 48 ? token.text.slice(0, 48) + '…' : token.text);
+          var button = createEl(
+            'button',
+            'wkrm-token',
+            token.text.length > 48 ? token.text.slice(0, 48) + '…' : token.text
+          );
           button.type = 'button';
           button.dataset.start = String(token.start);
           button.dataset.end = String(token.end);
@@ -1877,7 +2243,8 @@
 
       function markTokens() {
         tokenEls.forEach(function (el) {
-          var start = Number(el.dataset.start), end = Number(el.dataset.end);
+          var start = Number(el.dataset.start),
+            end = Number(el.dataset.end);
           var on = !!selected && start < selected.end && end > selected.start;
           el.classList.toggle('is-on', on);
           el.setAttribute('aria-pressed', String(on));
@@ -1893,8 +2260,12 @@
         renderTokens();
       }
 
-      wordBtn.addEventListener('click', function () { setUnit('word'); });
-      charBtn.addEventListener('click', function () { setUnit('char'); });
+      wordBtn.addEventListener('click', function () {
+        setUnit('word');
+      });
+      charBtn.addEventListener('click', function () {
+        setUnit('char');
+      });
       extendBtn.addEventListener('click', function () {
         var on = !extendBtn.classList.contains('is-on');
         extendBtn.classList.toggle('is-on', on);
@@ -1906,11 +2277,26 @@
         cleanup();
         resolve(result);
       });
-      cancel.addEventListener('click', function () { cleanup(); resolve(null); });
-      close.addEventListener('click', function () { cleanup(); resolve(null); });
-      mask.addEventListener('click', function (event) { if (event.target === mask) { cleanup(); resolve(null); } });
+      cancel.addEventListener('click', function () {
+        cleanup();
+        resolve(null);
+      });
+      close.addEventListener('click', function () {
+        cleanup();
+        resolve(null);
+      });
+      mask.addEventListener('click', function (event) {
+        if (event.target === mask) {
+          cleanup();
+          resolve(null);
+        }
+      });
       var onKey = function (event) {
-        if (event.key === 'Escape') { event.preventDefault(); cleanup(); resolve(null); }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          cleanup();
+          resolve(null);
+        }
       };
       d.addEventListener('keydown', onKey, true);
       function cleanup() {
@@ -1922,7 +2308,11 @@
       charBtn.classList.toggle('is-on', unit === 'char');
       renderTokens();
       updatePreview();
-      setTimeout(function () { try { scroller.querySelector('.wkrm-token')?.focus({ preventScroll: true }); } catch (err) {} }, 0);
+      setTimeout(function () {
+        try {
+          scroller.querySelector('.wkrm-token')?.focus({ preventScroll: true });
+        } catch (err) {}
+      }, 0);
     });
   }
 
@@ -1947,8 +2337,22 @@
     if (!list.length) throw new Error('批注缺少原文范围');
     var chapterId = list[0].chapterId;
     var revision = list[0].contentRevision || runtime.revision;
-    var startP = Math.max(0, Math.min.apply(null, list.map(function (r) { return r.startParagraph; })) - 1);
-    var endP = Math.max.apply(null, list.map(function (r) { return r.endParagraph; })) + 1;
+    var startP = Math.max(
+      0,
+      Math.min.apply(
+        null,
+        list.map(function (r) {
+          return r.startParagraph;
+        })
+      ) - 1
+    );
+    var endP =
+      Math.max.apply(
+        null,
+        list.map(function (r) {
+          return r.endParagraph;
+        })
+      ) + 1;
     var segments = [];
     var parts = [];
     var total = 0;
@@ -1958,7 +2362,10 @@
       if (!parts.length || parts[parts.length - 1] !== '') {
         // 段间固定两个换行，映射时不计入原文。
       }
-      if (parts.length) { parts.push('\n\n'); total += 2; }
+      if (parts.length) {
+        parts.push('\n\n');
+        total += 2;
+      }
       var textStart = total;
       parts.push(text);
       total += text.length;
@@ -1991,8 +2398,18 @@
     });
     if (selected.length) {
       initialRange = {
-        start: Math.min.apply(null, selected.map(function (r) { return r.start; })),
-        end: Math.max.apply(null, selected.map(function (r) { return r.end; })),
+        start: Math.min.apply(
+          null,
+          selected.map(function (r) {
+            return r.start;
+          })
+        ),
+        end: Math.max.apply(
+          null,
+          selected.map(function (r) {
+            return r.end;
+          })
+        ),
       };
     }
     return {
@@ -2041,10 +2458,14 @@
     if (!ranges.length) return Promise.reject(new Error('批注缺少原文范围'));
     var quote = String(input.quote || (existing && existing.quote) || '');
     if (!quote) {
-      try { quote = rangeQuote(ranges, paragraphTextForQuote); } catch (err) { quote = ''; }
+      try {
+        quote = rangeQuote(ranges, paragraphTextForQuote);
+      } catch (err) {
+        quote = '';
+      }
     }
-    var style = (existing && STYLE_BY_ID[existing.style]) ? existing.style : (input.initialStyle || 'highlight');
-    var color = (existing && COLOR_BY_ID[existing.color]) ? existing.color : (input.initialColor || 'amber');
+    var style = existing && STYLE_BY_ID[existing.style] ? existing.style : input.initialStyle || 'highlight';
+    var color = existing && COLOR_BY_ID[existing.color] ? existing.color : input.initialColor || 'amber';
     var note = String((existing && existing.note) || input.note || '').slice(0, MAX_NOTE_LENGTH);
     var original = { ranges: ranges.map(cloneRange), style: style, color: color, note: note };
     var dirty = false;
@@ -2297,8 +2718,13 @@
       };
       d.addEventListener('keydown', onKey, true);
       close.addEventListener('click', requestClose);
-      discard.addEventListener('click', function () { confirmBar.hidden = true; finish(null); });
-      keepEditing.addEventListener('click', function () { confirmBar.hidden = true; });
+      discard.addEventListener('click', function () {
+        confirmBar.hidden = true;
+        finish(null);
+      });
+      keepEditing.addEventListener('click', function () {
+        confirmBar.hidden = true;
+      });
       save.addEventListener('click', doSave);
       if (deleteBtn) deleteBtn.addEventListener('click', doDelete);
       adjust.addEventListener('click', adjustRange);
@@ -2306,11 +2732,17 @@
         setDirty(true);
         updateNoteCount();
       });
-      mask.addEventListener('click', function (event) { if (event.target === mask) requestClose(); });
+      mask.addEventListener('click', function (event) {
+        if (event.target === mask) requestClose();
+      });
       renderStyles();
       renderColors();
       updateNoteCount();
-      setTimeout(function () { try { noteEl.focus({ preventScroll: true }); } catch (err) {} }, 30);
+      setTimeout(function () {
+        try {
+          noteEl.focus({ preventScroll: true });
+        } catch (err) {}
+      }, 30);
     });
   }
 
@@ -2327,43 +2759,58 @@
     var timer = 0;
     var movement = 0;
     function clearTimer() {
-      if (timer) { clearTimeout(timer); timer = 0; }
+      if (timer) {
+        clearTimeout(timer);
+        timer = 0;
+      }
     }
     function eligible(target) {
       if (!target) return false;
-      if (target.closest && target.closest('.wkrm-sel-menu, .wkrm-mask, #top, #bottom, .sheet, .r-dict, #wktts-root')) return false;
+      if (target.closest && target.closest('.wkrm-sel-menu, .wkrm-mask, #top, #bottom, .sheet, .r-dict, #wktts-root'))
+        return false;
       return true;
     }
-    flow.addEventListener('pointerdown', function (event) {
-      if (event.button != null && event.button > 0) return;
-      if (!eligible(event.target)) return;
-      clearTimer();
-      movement = 0;
-      var x = event.clientX, y = event.clientY;
-      start = { x: x, y: y };
-      timer = setTimeout(function () {
-        timer = 0;
+    flow.addEventListener(
+      'pointerdown',
+      function (event) {
+        if (event.button != null && event.button > 0) return;
+        if (!eligible(event.target)) return;
+        clearTimer();
+        movement = 0;
+        var x = event.clientX,
+          y = event.clientY;
+        start = { x: x, y: y };
+        timer = setTimeout(function () {
+          timer = 0;
+          if (!start) return;
+          runtime.longPressFired = true;
+          // 等选区更新后扩展到整句。
+          setTimeout(function () {
+            if (!runtime.longPressFired) return;
+            var sentence = selectSentenceFromSelection();
+            if (!sentence) return;
+            var selection = captureSelection();
+            if (selection) showSelectionMenu(selection);
+          }, 40);
+        }, 480);
+      },
+      { passive: true }
+    );
+    flow.addEventListener(
+      'pointermove',
+      function (event) {
         if (!start) return;
-        runtime.longPressFired = true;
-        // 等选区更新后扩展到整句。
-        setTimeout(function () {
-          if (!runtime.longPressFired) return;
-          var sentence = selectSentenceFromSelection();
-          if (!sentence) return;
-          var selection = captureSelection();
-          if (selection) showSelectionMenu(selection);
-        }, 40);
-      }, 480);
-    }, { passive: true });
-    flow.addEventListener('pointermove', function (event) {
-      if (!start) return;
-      movement = Math.max(movement, Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y));
-      if (movement > 12) clearTimer();
-    }, { passive: true });
+        movement = Math.max(movement, Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y));
+        if (movement > 12) clearTimer();
+      },
+      { passive: true }
+    );
     var release = function () {
       clearTimer();
       start = null;
-      setTimeout(function () { runtime.longPressFired = false; }, 60);
+      setTimeout(function () {
+        runtime.longPressFired = false;
+      }, 60);
     };
     flow.addEventListener('pointerup', release, { passive: true });
     flow.addEventListener('pointercancel', release, { passive: true });

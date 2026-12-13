@@ -150,8 +150,7 @@ self.addEventListener('fetch', (event) => {
           const cached =
             (await cache.match(shellPath)) || (shellPath === '/' ? await cache.match('/index.html') : null);
           return (
-            cached ||
-            new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+            cached || new Response('Offline', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } })
           );
         }
       })()
@@ -159,8 +158,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isStatic =
-    url.pathname === '/manifest.webmanifest' || STATIC_PREFIXES.some((p) => url.pathname.startsWith(p));
+  const isStatic = url.pathname === '/manifest.webmanifest' || STATIC_PREFIXES.some((p) => url.pathname.startsWith(p));
   if (!isStatic) return;
 
   // 应用代码与样式（/js/*、/css/*）：网络优先、离线回退缓存，确保每次升级后立刻生效，不再卡旧版 JS/CSS。

@@ -129,9 +129,13 @@ export async function createFontService({ rootDir, dataDir, readBody, json }) {
     if (!font.name || !font.family || !Array.isArray(font.sourceUrls) || !font.sourceUrls.length) {
       throw new Error(`font-catalog.json 条目缺少 name/family/sourceUrls: ${font.id}`);
     }
-    if (!Number.isFinite(font.bytes) || font.bytes <= 0) throw new Error(`font-catalog.json 条目缺少 bytes: ${font.id}`);
+    if (!Number.isFinite(font.bytes) || font.bytes <= 0)
+      throw new Error(`font-catalog.json 条目缺少 bytes: ${font.id}`);
     if (font.bytes > MAX_DOWNLOAD_BYTES) throw new Error(`目录字体超过大小上限: ${font.id}`);
-    const extension = path.extname(font.file || '').slice(1).toLowerCase();
+    const extension = path
+      .extname(font.file || '')
+      .slice(1)
+      .toLowerCase();
     if (!FONT_EXTENSIONS.has(extension)) throw new Error(`目录字体 file 扩展名无效: ${font.id}`);
     font.source = font.sourceUrls[0];
     font.localFile = font.file;
@@ -250,7 +254,11 @@ export async function createFontService({ rootDir, dataDir, readBody, json }) {
   function fontFileFor(id) {
     if (catalogById.has(id)) {
       const font = catalogById.get(id);
-      return { file: path.join(fontDir, font.localFile), ext: path.extname(font.localFile).slice(1).toLowerCase(), font };
+      return {
+        file: path.join(fontDir, font.localFile),
+        ext: path.extname(font.localFile).slice(1).toLowerCase(),
+        font,
+      };
     }
     const customFont = custom.find((item) => item.id === id);
     if (customFont) {

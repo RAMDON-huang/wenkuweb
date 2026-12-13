@@ -40,7 +40,15 @@ const PAPER_SETTLE_MS = 240;
 export const SNAP_VELOCITY_LIMIT = 2400;
 
 export class ReaderPageSnap {
-  constructor({ from = 0, to = 1, velocity = 0, durationScale = 1, baseMs = 440, zeta = 1, velocityLimit = null } = {}) {
+  constructor({
+    from = 0,
+    to = 1,
+    velocity = 0,
+    durationScale = 1,
+    baseMs = 440,
+    zeta = 1,
+    velocityLimit = null,
+  } = {}) {
     this.from = Number(from) || 0;
     this.to = Number(to);
     if (!Number.isFinite(this.to)) this.to = 1;
@@ -152,8 +160,12 @@ export class ReaderPageSnap {
 function lerpHex(hexA, hexB, t) {
   const a = parseInt(hexA.replace('#', ''), 16);
   const b = parseInt(hexB.replace('#', ''), 16);
-  const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
-  const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+  const ar = (a >> 16) & 255,
+    ag = (a >> 8) & 255,
+    ab = a & 255;
+  const br = (b >> 16) & 255,
+    bg = (b >> 8) & 255,
+    bb = b & 255;
   const r = Math.round(ar + (br - ar) * t);
   const g = Math.round(ag + (bg - ag) * t);
   const bl = Math.round(ab + (bb - ab) * t);
@@ -357,7 +369,7 @@ export class ReaderTurnAnimator {
         const fold = document.createElement('div');
         fold.className = 'turn-paper-fold';
         const darkStop = lerpHex(paper, '#000000', 0.15);
-        const hiStop = lerpHex(paper, '#FFFFFF', 0.30);
+        const hiStop = lerpHex(paper, '#FFFFFF', 0.3);
         fold.style.background = `linear-gradient(90deg, ${darkStop} 0%, ${hiStop} 48%, ${paper} 100%)`;
         this.host.appendChild(fold);
 
@@ -400,7 +412,12 @@ export class ReaderTurnAnimator {
         const all = [...root.querySelectorAll('[data-pidx]')];
         const vis = all.filter((el) => {
           const r = el.getBoundingClientRect();
-          return r.right > hostRect.left - 8 && r.left < hostRect.right + 8 && r.bottom > hostRect.top - 8 && r.top < hostRect.bottom + 8;
+          return (
+            r.right > hostRect.left - 8 &&
+            r.left < hostRect.right + 8 &&
+            r.bottom > hostRect.top - 8 &&
+            r.top < hostRect.bottom + 8
+          );
         });
         if (!vis.length) {
           if (stage) return [];
@@ -424,7 +441,12 @@ export class ReaderTurnAnimator {
           const r = el.getBoundingClientRect();
           // 检查是否完整落在当前可见单栏内；若跨栏/跨页则用 Range 提取可见片段，脱离 CSS Multi-column 约束
           const hasImg = el.classList.contains('r-img-block') || !!el.querySelector('img');
-          const fitsSingleSlot = !isVert && (hasImg || (r.left >= hostRect.left - 4 && r.right <= hostRect.right + 4 && (!isSpread || r.width <= pageAdvance + 16)));
+          const fitsSingleSlot =
+            !isVert &&
+            (hasImg ||
+              (r.left >= hostRect.left - 4 &&
+                r.right <= hostRect.right + 4 &&
+                (!isSpread || r.width <= pageAdvance + 16)));
           if (stage && !isVert) {
             if (fitsSingleSlot) {
               const wrap = document.createElement('div');
@@ -500,7 +522,6 @@ export class ReaderTurnAnimator {
     return decor;
   }
 
-
   _extractVisibleColumnFragment(el, colLeft, colRight, hostRect) {
     try {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -512,16 +533,25 @@ export class ReaderTurnAnimator {
       if (!texts.length) return null;
       const range = document.createRange();
       const keptNodes = [];
-      let minL = Infinity, minT = Infinity, maxR = -Infinity, maxB = -Infinity;
+      let minL = Infinity,
+        minT = Infinity,
+        maxR = -Infinity,
+        maxB = -Infinity;
       for (const tn of texts) {
         const len = tn.nodeValue.length;
-        let firstIn = -1, lastIn = -1;
+        let firstIn = -1,
+          lastIn = -1;
         for (let i = 0; i < len; i++) {
           range.setStart(tn, i);
           range.setEnd(tn, i + 1);
           const cr = range.getBoundingClientRect();
           if (cr.width <= 0 && cr.height <= 0) continue;
-          if (cr.left >= colLeft - 6 && cr.right <= colRight + 6 && cr.bottom > hostRect.top - 4 && cr.top < hostRect.bottom + 4) {
+          if (
+            cr.left >= colLeft - 6 &&
+            cr.right <= colRight + 6 &&
+            cr.bottom > hostRect.top - 4 &&
+            cr.top < hostRect.bottom + 4
+          ) {
             if (firstIn === -1) firstIn = i;
             lastIn = i + 1;
             if (cr.left < minL) minL = cr.left;
@@ -632,7 +662,7 @@ export class ReaderTurnAnimator {
         if (decor.shadowEl) {
           decor.shadowEl.style.left = `${clamp(edge + foldW * 0.4, 0, vpW)}px`;
           decor.shadowEl.style.width = `${Math.max(0, shW)}px`;
-          decor.shadowEl.style.background = `linear-gradient(90deg, rgba(0,0,0,${(0.20 * sinP).toFixed(3)}), transparent)`;
+          decor.shadowEl.style.background = `linear-gradient(90deg, rgba(0,0,0,${(0.2 * sinP).toFixed(3)}), transparent)`;
         }
         this._paperDebug(g, false, 0);
         return;
@@ -673,10 +703,10 @@ export class ReaderTurnAnimator {
               span = 0.92;
             } else if (slots > 1) {
               // 双页接力：按翻页方向（下一页左栏先走、上一页右栏先走），出页退净后再进新页，保留波浪且 0% 叠字
-              const outOrder = dir > 0 ? slot : (slots - 1 - slot);
-              const inOrder = dir > 0 ? slot : (slots - 1 - slot);
+              const outOrder = dir > 0 ? slot : slots - 1 - slot;
+              const inOrder = dir > 0 ? slot : slots - 1 - slot;
               start = (isOut ? 0 : 0.42) + (isOut ? outOrder : inOrder) * 0.09 + within * 0.08;
-              span = isOut ? 0.34 : 0.40;
+              span = isOut ? 0.34 : 0.4;
             } else {
               // 单页波浪接力：同高度出/入同相位（out_right === in_left），永远隔开整屏宽度 vpW
               start = 0.02 + 0.16 * within;
@@ -780,9 +810,7 @@ export class ReaderTurnAnimator {
 
   _paperClipPolygon(g) {
     const inner = this._paperEdgePoints(g, 0);
-    const pts = g.sign > 0
-      ? [[0, 0], ...inner, [0, g.h]]
-      : [...inner, [g.w, g.h], [g.w, 0]];
+    const pts = g.sign > 0 ? [[0, 0], ...inner, [0, g.h]] : [...inner, [g.w, g.h], [g.w, 0]];
     return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(', ')})`;
   }
 
@@ -795,7 +823,8 @@ export class ReaderTurnAnimator {
     return clamp(Number(decor.touchY ?? 0.5), 0, 1);
   }
 
-  _paperFallbackEnabled() {    const mode = this.getMotionMode?.() || {};
+  _paperFallbackEnabled() {
+    const mode = this.getMotionMode?.() || {};
     return (
       !!mode.paperFallback ||
       typeof Path2D !== 'function' ||
@@ -839,7 +868,7 @@ export class ReaderTurnAnimator {
 
     // 页缘投射阴影：blur=3+lift*5，alpha=.20*lift，落在下方来页上。
     ctx.save();
-    ctx.shadowColor = `rgba(0,0,0,${(0.20 * g.lift).toFixed(3)})`;
+    ctx.shadowColor = `rgba(0,0,0,${(0.2 * g.lift).toFixed(3)})`;
     ctx.shadowBlur = 3 + g.lift * 5;
     ctx.shadowOffsetX = g.sign * 2;
     ctx.shadowOffsetY = 1;
@@ -849,11 +878,7 @@ export class ReaderTurnAnimator {
 
     // 背面纸张：3 段色停 [paper→黑 15%, paper→白 30%, paper]，沿折缝→外缘方向。
     const darkPaper = luminance(paper) < 0.2;
-    const stops = [
-      mixRgb(paper, '#000000', 0.15),
-      mixRgb(paper, '#FFFFFF', darkPaper ? 0.14 : 0.30),
-      rgbOf(paper),
-    ];
+    const stops = [mixRgb(paper, '#000000', 0.15), mixRgb(paper, '#FFFFFF', darkPaper ? 0.14 : 0.3), rgbOf(paper)];
     const grad = ctx.createLinearGradient(g.edge, 0, g.edge + g.sign * Math.max(0.01, g.foldW), 0);
     grad.addColorStop(0, rgba(stops[0], 1));
     grad.addColorStop(0.48, rgba(stops[1], 1));
@@ -890,7 +915,7 @@ export class ReaderTurnAnimator {
     // 折缝内侧的柔和暗部，让正文在贴近折面时自然退后。
     const frontShadeW = Math.min(20, Math.max(6, g.foldW * 0.8));
     const frontGrad = ctx.createLinearGradient(g.edge, 0, g.edge - g.sign * frontShadeW, 0);
-    frontGrad.addColorStop(0, `rgba(0,0,0,${(0.10 * g.lift).toFixed(3)})`);
+    frontGrad.addColorStop(0, `rgba(0,0,0,${(0.1 * g.lift).toFixed(3)})`);
     frontGrad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = frontGrad;
     ctx.fillRect(Math.min(g.edge, g.edge - g.sign * frontShadeW), 0, frontShadeW, g.h);
@@ -899,14 +924,14 @@ export class ReaderTurnAnimator {
     ctx.beginPath();
     ctx.moveTo(inner[0][0], inner[0][1]);
     for (let i = 1; i < inner.length; i += 1) ctx.lineTo(inner[i][0], inner[i][1]);
-    ctx.strokeStyle = `rgba(0,0,0,${(0.10 * g.lift).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(0,0,0,${(0.1 * g.lift).toFixed(3)})`;
     ctx.lineWidth = 1;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(outer[0][0], outer[0][1]);
     for (let i = 1; i < outer.length; i += 1) ctx.lineTo(outer[i][0], outer[i][1]);
-    ctx.strokeStyle = `rgba(255,255,255,${(0.20 * g.lift).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(255,255,255,${(0.2 * g.lift).toFixed(3)})`;
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -931,12 +956,25 @@ export class ReaderTurnAnimator {
 
   _buildPaperTextureFrom(root, { vpW, vpH, vertical = false, label = 'next', source = 'incoming' } = {}) {
     const started = performance.now();
-    const info = { mode: 'gradient', label, source, blocks: 0, images: 0, lines: 0, ms: 0, w: vpW, h: vpH, nonUniform: 0, dpr: 1 };
+    const info = {
+      mode: 'gradient',
+      label,
+      source,
+      blocks: 0,
+      images: 0,
+      lines: 0,
+      ms: 0,
+      w: vpW,
+      h: vpH,
+      nonUniform: 0,
+      dpr: 1,
+    };
     const finish = (canvas) => {
       info.ms = +(performance.now() - started).toFixed(2);
       return { canvas, ...info };
     };
-    if (!root || typeof document === 'undefined' || typeof CanvasRenderingContext2D === 'undefined') return finish(null);
+    if (!root || typeof document === 'undefined' || typeof CanvasRenderingContext2D === 'undefined')
+      return finish(null);
     let hostRect;
     try {
       hostRect = this.host.getBoundingClientRect();
@@ -989,7 +1027,12 @@ export class ReaderTurnAnimator {
     const nodes = [...root.querySelectorAll('[data-pidx]')];
     info.rootBlocks = nodes.length;
     info.host = { w: Math.round(hostRect.width), h: Math.round(hostRect.height) };
-    info.ref = { left: Math.round(refRect.left), top: Math.round(refRect.top), w: Math.round(refRect.width), h: Math.round(refRect.height) };
+    info.ref = {
+      left: Math.round(refRect.left),
+      top: Math.round(refRect.top),
+      w: Math.round(refRect.width),
+      h: Math.round(refRect.height),
+    };
     let inView = 0;
     let drawnBlocks = 0;
     let drawnImages = 0;
@@ -1020,7 +1063,13 @@ export class ReaderTurnAnimator {
     let originX = refRect.left;
     let originY = refRect.top;
     const inRef = measured.filter(
-      (m) => !(m.rect.right < refRect.left - 4 || m.rect.left > refRect.right + 4 || m.rect.bottom < refRect.top - 4 || m.rect.top > refRect.bottom + 4)
+      (m) =>
+        !(
+          m.rect.right < refRect.left - 4 ||
+          m.rect.left > refRect.right + 4 ||
+          m.rect.bottom < refRect.top - 4 ||
+          m.rect.top > refRect.bottom + 4
+        )
     );
     const clipped = [];
     if (inRef.length) {
@@ -1057,7 +1106,9 @@ export class ReaderTurnAnimator {
         }
         continue;
       }
-      const text = String(el.textContent || '').replace(/\s+/g, ' ').trim();
+      const text = String(el.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (!text) continue;
       const fontSize = parseFloat(cs.fontSize) || 17;
       const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.72;
@@ -1202,7 +1253,11 @@ export class ReaderTurnAnimator {
     decor?.foldEl?.remove();
     decor?.paperCanvas?.remove();
     decor?.staggerStage?.remove();
-    this.host?.querySelectorAll('.turn-layer, .turn-preview-layer, .turn-stagger-stage, .turn-paper-canvas, .turn-cover-shadow, .turn-slide-shadow, .turn-paper-fold, .turn-paper-shadow').forEach((el) => el.remove());
+    this.host
+      ?.querySelectorAll(
+        '.turn-layer, .turn-preview-layer, .turn-stagger-stage, .turn-paper-canvas, .turn-cover-shadow, .turn-slide-shadow, .turn-paper-fold, .turn-paper-shadow'
+      )
+      .forEach((el) => el.remove());
     if (inEl) {
       inEl.style.zIndex = '';
       inEl.style.transform = '';
@@ -1311,7 +1366,11 @@ export class ReaderTurnAnimator {
     }
   }
 
-  updateLiveDrag(dx, vpWidth, { dir = 1, canTurn = true, engine = null, onBoundary = null, touchY = 0.5, touchX = 0.5, velocity = 0 } = {}) {
+  updateLiveDrag(
+    dx,
+    vpWidth,
+    { dir = 1, canTurn = true, engine = null, onBoundary = null, touchY = 0.5, touchX = 0.5, velocity = 0 } = {}
+  ) {
     const drag = this.activeDrag;
     if (!drag || this.turning) return;
     const { scroller } = drag;
@@ -1352,7 +1411,17 @@ export class ReaderTurnAnimator {
     };
 
     if (drag.previewLayer && drag.decor) {
-      this._applyProgress(effect, dir, raw, scroller, drag.inScroller || drag.previewLayer, drag.decor, vpWidth, vpH, (u) => u);
+      this._applyProgress(
+        effect,
+        dir,
+        raw,
+        scroller,
+        drag.inScroller || drag.previewLayer,
+        drag.decor,
+        vpWidth,
+        vpH,
+        (u) => u
+      );
     } else {
       const shift = clamp(dx * 0.36, -vpWidth * 0.85, vpWidth * 0.85);
       scroller.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
@@ -1370,7 +1439,12 @@ export class ReaderTurnAnimator {
     }
 
     window.__wk = window.__wk || {};
-    window.__wk.liveReleaseStart = { commit: !!commit, hasPreview: !!drag.previewLayer, hasDecor: !!drag.decor, raw: +Number(drag.raw || 0).toFixed(3) };
+    window.__wk.liveReleaseStart = {
+      commit: !!commit,
+      hasPreview: !!drag.previewLayer,
+      hasDecor: !!drag.decor,
+      raw: +Number(drag.raw || 0).toFixed(3),
+    };
     if (drag.previewLayer && drag.decor) {
       this.turning = true;
       const startRaw = drag.raw;
@@ -1401,7 +1475,17 @@ export class ReaderTurnAnimator {
           const tick = (now) => {
             try {
               const step = snap.step(now);
-              this._applyProgress(effect, dir, step.value, drag.scroller, drag.inScroller || drag.previewLayer, drag.decor, vpW, vpH, (u) => u);
+              this._applyProgress(
+                effect,
+                dir,
+                step.value,
+                drag.scroller,
+                drag.inScroller || drag.previewLayer,
+                drag.decor,
+                vpW,
+                vpH,
+                (u) => u
+              );
               if (!step.done) {
                 this._dragAnimRaf = requestAnimationFrame(tick);
               } else {
@@ -1491,7 +1575,17 @@ export class ReaderTurnAnimator {
       });
       const step = (now) => {
         const r = snap.step(now);
-        this._applyProgress(effect, dir, r.value, drag.scroller, drag.inScroller || drag.previewLayer, drag.decor, vpW, vpH, (u) => u);
+        this._applyProgress(
+          effect,
+          dir,
+          r.value,
+          drag.scroller,
+          drag.inScroller || drag.previewLayer,
+          drag.decor,
+          vpW,
+          vpH,
+          (u) => u
+        );
         if (!r.done) {
           this._dragAnimRaf = requestAnimationFrame(step);
         } else {
@@ -1499,7 +1593,12 @@ export class ReaderTurnAnimator {
           if (this._cancellingDrag === drag) this._cancellingDrag = null;
           this._teardownPreview(drag);
           window.__wk = window.__wk || {};
-          window.__wk.liveCancelDebug = { effect, startRaw: +startRaw.toFixed(3), spring: snap.snapshot(), at: performance.now() };
+          window.__wk.liveCancelDebug = {
+            effect,
+            startRaw: +startRaw.toFixed(3),
+            spring: snap.snapshot(),
+            at: performance.now(),
+          };
           window.__wk.liveDragDebug = { effect, dir: 0, raw: 0, hasPreviewLayer: false };
         }
       };
@@ -1550,14 +1649,16 @@ export class ReaderTurnAnimator {
       scroller.style.background = '';
       scroller.style.willChange = '';
     }
-    this.host?.querySelectorAll('.turn-preview-layer, .turn-stagger-stage, .turn-layer, .turn-decor').forEach((el) => el.remove());
+    this.host
+      ?.querySelectorAll('.turn-preview-layer, .turn-stagger-stage, .turn-layer, .turn-decor')
+      .forEach((el) => el.remove());
   }
 
   /** 跟手横向滑动判定阈值：commitDistance = clamp(vw * 0.10, 28, 48) 或 >= 360px/s 且位移 >= 8px */
   shouldCommitDrag(dx, velocityPxPerSec, vpWidth) {
     const absDx = Math.abs(dx);
     const absV = Math.abs(velocityPxPerSec);
-    const commitDist = clamp(vpWidth * 0.10, 28, 48);
+    const commitDist = clamp(vpWidth * 0.1, 28, 48);
     if (absDx >= commitDist) return true;
     const reversed = dx * velocityPxPerSec < 0;
     if (!reversed && absV >= 360 && absDx >= 8) return true;

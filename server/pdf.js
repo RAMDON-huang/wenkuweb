@@ -38,10 +38,7 @@ function hasPdftotext() {
 }
 
 function decodeWithPdftotext(buffer) {
-  const tmp = path.join(
-    os.tmpdir(),
-    `wk-pdf-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`
-  );
+  const tmp = path.join(os.tmpdir(), `wk-pdf-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`);
   try {
     fs.writeFileSync(tmp, buffer);
     const result = spawnSync('pdftotext', ['-layout', '-enc', 'UTF-8', tmp, '-'], {
@@ -102,7 +99,8 @@ function parseToUnicodeMap(text) {
           if (!value) continue;
           // Increment the final UTF-16 code unit for bfrange defaults.
           const chars = [...value];
-          if (chars.length) chars[chars.length - 1] = String.fromCharCode(chars[chars.length - 1].charCodeAt(0) + offset);
+          if (chars.length)
+            chars[chars.length - 1] = String.fromCharCode(chars[chars.length - 1].charCodeAt(0) + offset);
           map.set(hex, chars.join(''));
         }
       } else if (match[4]) {
@@ -632,9 +630,7 @@ export function extractPdfText(buffer) {
     const pages = fallback.split(/\n{2,}/).filter(Boolean).length;
     return { text: fallback, tool: 'zlib', pages };
   }
-  throw new PdfError(
-    'PDF 中没有可提取的文本（系统未安装 pdftotext，内置解析也未找到 Tj/TJ 文本）'
-  );
+  throw new PdfError('PDF 中没有可提取的文本（系统未安装 pdftotext，内置解析也未找到 Tj/TJ 文本）');
 }
 
 function hasPdftotextAsync() {
@@ -655,11 +651,17 @@ function hasPdftotextAsync() {
     }
     let output = '';
     const timer = setTimeout(() => {
-      try { child.kill('SIGKILL'); } catch {}
+      try {
+        child.kill('SIGKILL');
+      } catch {}
       finish(false);
     }, 4000);
-    child.stdout?.on('data', (chunk) => { output += chunk.toString('utf8'); });
-    child.stderr?.on('data', (chunk) => { output += chunk.toString('utf8'); });
+    child.stdout?.on('data', (chunk) => {
+      output += chunk.toString('utf8');
+    });
+    child.stderr?.on('data', (chunk) => {
+      output += chunk.toString('utf8');
+    });
     child.on('error', () => {
       clearTimeout(timer);
       finish(false);
@@ -672,10 +674,7 @@ function hasPdftotextAsync() {
 }
 
 async function decodeWithPdftotextAsync(buffer) {
-  const tmp = path.join(
-    os.tmpdir(),
-    `wk-pdf-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`
-  );
+  const tmp = path.join(os.tmpdir(), `wk-pdf-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`);
   const MAX_OUT = 256 * 1024 * 1024;
   try {
     await fsp.writeFile(tmp, buffer);
@@ -696,7 +695,9 @@ async function decodeWithPdftotextAsync(buffer) {
       let total = 0;
       let overflow = false;
       const timer = setTimeout(() => {
-        try { child.kill('SIGKILL'); } catch {}
+        try {
+          child.kill('SIGKILL');
+        } catch {}
         finish(null);
       }, 120000);
       child.stdout?.on('data', (chunk) => {
@@ -704,7 +705,9 @@ async function decodeWithPdftotextAsync(buffer) {
         if (total > MAX_OUT) {
           overflow = true;
           chunks.length = 0;
-          try { child.kill('SIGKILL'); } catch {}
+          try {
+            child.kill('SIGKILL');
+          } catch {}
           return;
         }
         if (!overflow) chunks.push(chunk);
@@ -750,9 +753,7 @@ export async function extractPdfTextAsync(buffer) {
     const pages = fallback.split(/\n{2,}/).filter(Boolean).length;
     return { text: fallback, tool: 'zlib', pages };
   }
-  throw new PdfError(
-    'PDF 中没有可提取的文本（系统未安装 pdftotext，内置解析也未找到 Tj/TJ 文本）'
-  );
+  throw new PdfError('PDF 中没有可提取的文本（系统未安装 pdftotext，内置解析也未找到 Tj/TJ 文本）');
 }
 
 export function pdftotextAvailable() {

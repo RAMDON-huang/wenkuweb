@@ -28,8 +28,14 @@ const LOGIN_MAX_FAILURES = 5;
 
 /** Constant-time comparison that also hides length differences. */
 export function timingSafeEqualText(a, b) {
-  const left = crypto.createHash('sha256').update(String(a ?? '')).digest();
-  const right = crypto.createHash('sha256').update(String(b ?? '')).digest();
+  const left = crypto
+    .createHash('sha256')
+    .update(String(a ?? ''))
+    .digest();
+  const right = crypto
+    .createHash('sha256')
+    .update(String(b ?? ''))
+    .digest();
   return crypto.timingSafeEqual(left, right);
 }
 
@@ -332,10 +338,7 @@ export function createAuth({ adminToken, dataDir = null, logger = console } = {}
   }
 
   function clearAdminCookie(req, res) {
-    appendSetCookie(
-      res,
-      clearCookie(ADMIN_COOKIE, { secure: isSecureRequest(req) })
-    );
+    appendSetCookie(res, clearCookie(ADMIN_COOKIE, { secure: isSecureRequest(req) }));
   }
 
   const modeLabel = customAuth

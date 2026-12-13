@@ -41,7 +41,6 @@ export {
   createShelfSimulation,
 };
 
-
 import {
   initPages,
   switchMainTab,
@@ -266,9 +265,7 @@ function buildDiscoverStageBooks(books) {
     const first = shown[0] || group.books[0];
     // FIX-P0-12：coverBookId 只是「首选封面卷」，不代表该卷真的有封面；
     // 旧写 `!!group.coverBookId` 会让无封面书也渲染 .bk-art（请求 404、无封面卡永不出现）。
-    const coverBook = group.coverBookId
-      ? state.books.find((b) => String(b.id) === String(group.coverBookId))
-      : null;
+    const coverBook = group.coverBookId ? state.books.find((b) => String(b.id) === String(group.coverBookId)) : null;
     cards.push({
       id: isMulti ? 'series:' + String(group.key) : first.id,
       isSeries: isMulti,
@@ -360,7 +357,6 @@ function focusedStageBook() {
   const idx = currentDiscoverIndex();
   return idx >= 0 ? state.stageBooks[idx] || null : null;
 }
-
 
 /* ---------------- 第 5 组：加载骨架波 + 真书油墨显形 ---------------- */
 
@@ -780,9 +776,7 @@ function renderDiscoverCollectionMarkup(books, { grid = false, density = 'auto' 
         const seriesAttr = isSeries ? ` data-series-key="${esc(String(b.seriesKey))}"` : '';
         const coverTarget = discoverCardCoverBook(b);
         const badge = b.volBadge ? `<span class="grid-tile__badge">${esc(b.volBadge)}</span>` : '';
-        const subText = isSeries
-          ? [b.volBadge, b.author].filter(Boolean).join(' · ')
-          : b.author || '';
+        const subText = isSeries ? [b.volBadge, b.author].filter(Boolean).join(' · ') : b.author || '';
         return `
         <article class="grid-tile" data-detail-id="${esc(String(b.id))}"${seriesAttr}>
           <div class="grid-tile__cover">
@@ -805,9 +799,7 @@ function renderDiscoverCollectionMarkup(books, { grid = false, density = 'auto' 
       const seriesAttr = isSeries ? ` data-series-key="${esc(String(b.seriesKey))}"` : '';
       const coverTarget = discoverCardCoverBook(b);
       const codeText = isSeries ? `SERIES · ${b.volumeCount || 1}V` : wkCode(b.id);
-      const metaText = isSeries
-        ? [b.volBadge, b.author].filter(Boolean).join(' · ')
-        : b.author || '';
+      const metaText = isSeries ? [b.volBadge, b.author].filter(Boolean).join(' · ') : b.author || '';
       const actionBtn = isSeries
         ? `<button class="novel-row__read novel-row__read--pill" data-series-open="${esc(String(b.seriesKey))}" aria-label="查看分卷">阅读</button>`
         : `<button class="novel-row__read novel-row__read--pill" data-read-id="${esc(String(b.id))}" aria-label="继续阅读">阅读</button>`;
@@ -1255,7 +1247,7 @@ function renderAll() {
   const shelfSlice = stageBooks;
   const lowPerfFlat = document.documentElement.classList.contains('wk-flat-shelf');
   const repeatFill = state.repeatFill && shelfSlice.length >= 2;
-  const expectedEdgeSlots = repeatFill ? geometry((stage.clientWidth || (wideModeEnabled() ? 520 : 342))).edgeSlots : 0;
+  const expectedEdgeSlots = repeatFill ? geometry(stage.clientWidth || (wideModeEnabled() ? 520 : 342)).edgeSlots : 0;
   const shelfSig = `shelf|${shelfSlice.length}|${repeatFill ? 1 : 0}|${expectedEdgeSlots}|${booksFingerprint(shelfSlice)}`;
   perfTag('sig');
 
@@ -1416,7 +1408,7 @@ function layout(immediateCovers = false) {
       layout(true);
     }, 140);
   }
-  const g = state.geom || geometry((stage.clientWidth || (wideModeEnabled() ? 520 : 342)));
+  const g = state.geom || geometry(stage.clientWidth || (wideModeEnabled() ? 520 : 342));
   layoutBooksInStage(stage, state.focus, g, state.repeatFill, 1, 0, false, immediateCovers);
   stage.__wkLaidKey = laidKey();
   updateInfo();
@@ -1439,9 +1431,7 @@ function updateInfo(force = false) {
   focusTitle.textContent = book.title;
   const pct = book.progress?.percent;
   const status = typeof pct === 'number' && pct > 0 ? `已读 ${Math.min(100, Math.round(pct * 100))}%` : '未开始';
-  const meta = book.isSeries && book.seriesMeta
-    ? book.seriesMeta
-    : `${book.author} · ${status}`;
+  const meta = book.isSeries && book.seriesMeta ? book.seriesMeta : `${book.author} · ${status}`;
   focusMeta.textContent = meta;
   pagerText.textContent = `${pad2(idx + 1)} / ${pad2(books.length)}`;
   // PERF：横扫时书名不变就不要重写 document.title（会触发浏览器标题更新）
@@ -1499,7 +1489,8 @@ function ensureWideChrome() {
   const info = document.createElement('aside');
   info.className = 'shelf-wide__info';
   info.setAttribute('aria-label', '档案信息');
-  info.innerHTML = '<div class="shelf-wide__card" data-wide-card="a" hidden></div><div class="shelf-wide__card" data-wide-card="b" hidden></div>';
+  info.innerHTML =
+    '<div class="shelf-wide__card" data-wide-card="a" hidden></div><div class="shelf-wide__card" data-wide-card="b" hidden></div>';
   wrap.append(shelfBox, info);
   stage.parentNode.insertBefore(wrap, stage);
   shelfBox.appendChild(stage);
@@ -1601,15 +1592,12 @@ function wideBookMarkup(book) {
   const pct = book.progress?.percent;
   const status = typeof pct === 'number' && pct > 0 ? `已读 ${Math.min(100, Math.round(pct * 100))}%` : '未开始';
   const rawDesc =
-    book.description ||
-    book.desc ||
-    book.summary ||
-    book.firstBook?.description ||
-    book.firstBook?.summary ||
-    '';
+    book.description || book.desc || book.summary || book.firstBook?.description || book.firstBook?.summary || '';
   const desc =
-    String(rawDesc).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() ||
-    '这本书还没有简介。打开详情可以查看目录与阅读进度。';
+    String(rawDesc)
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() || '这本书还没有简介。打开详情可以查看目录与阅读进度。';
   return `${cover}
     <div class="shelf-wide__body">
       <span class="archive-code">${book.isSeries ? `SERIES · ${book.volumeCount}V` : wkCode(book.id)}</span>
@@ -1784,8 +1772,7 @@ function centerOnSlot(el, lane) {
   const focus = state.focus;
   const base = Math.floor(focus / count) * count + lane;
   const diff = base - focus;
-  const target =
-    Math.abs(diff) > count / 2 ? base - Math.sign(diff) * count : base;
+  const target = Math.abs(diff) > count / 2 ? base - Math.sign(diff) * count : base;
   animateFocusTo(target, 420);
 }
 
@@ -1804,7 +1791,6 @@ function pressUp(el) {
   panel.style.transition = 'transform 420ms cubic-bezier(0.2, 1.08, 0.34, 1)';
   panel.style.transform = 'none';
 }
-
 
 function stopShelfAnim() {
   if (state.animRaf) cancelAnimationFrame(state.animRaf);
@@ -2029,10 +2015,7 @@ function attachShelfDrag(el, { getFocus, setFocus, count, getGeom, repeatFill = 
 
   const stepFocusLocal = (delta, durationMs = 420) => {
     if (!el.isConnected || !count()) return;
-    const base =
-      localScrolling && Number.isFinite(localTargetFocus)
-        ? localTargetFocus
-        : Math.round(getFocus());
+    const base = localScrolling && Number.isFinite(localTargetFocus) ? localTargetFocus : Math.round(getFocus());
     const next = clampFocus(base + delta);
     animateTo(next, durationMs);
   };
@@ -2316,9 +2299,18 @@ function attachShelfDrag(el, { getFocus, setFocus, count, getGeom, repeatFill = 
     stepFocus: stepFocusLocal,
     destroy() {
       stopAnim();
-      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
-      if (wheelRaf) { cancelAnimationFrame(wheelRaf); wheelRaf = 0; }
-      if (wheelIdleTimer) { clearTimeout(wheelIdleTimer); wheelIdleTimer = 0; }
+      if (moveRaf) {
+        cancelAnimationFrame(moveRaf);
+        moveRaf = 0;
+      }
+      if (wheelRaf) {
+        cancelAnimationFrame(wheelRaf);
+        wheelRaf = 0;
+      }
+      if (wheelIdleTimer) {
+        clearTimeout(wheelIdleTimer);
+        wheelIdleTimer = 0;
+      }
       window.removeEventListener('pointerup', onWinPointerUp);
       window.removeEventListener('pointercancel', onWinPointerCancel);
     },
@@ -2345,7 +2337,9 @@ function attachShelfDrag(el, { getFocus, setFocus, count, getGeom, repeatFill = 
 function openBook(id) {
   const targetBook = state.books.find((b) => String(b.id) === String(id));
   if (targetBook?.title) {
-    try { sessionStorage.setItem('wk.pendingBookTitle', JSON.stringify({ id, title: targetBook.title })); } catch {}
+    try {
+      sessionStorage.setItem('wk.pendingBookTitle', JSON.stringify({ id, title: targetBook.title }));
+    } catch {}
   }
   location.href = `/read.html?id=${encodeURIComponent(id)}`;
 }
@@ -2359,7 +2353,7 @@ const discoverDrag = attachShelfDrag(stage, {
     layout();
   },
   count: () => state.stageBooks.length,
-  getGeom: () => state.geom || geometry((stage.clientWidth || (wideModeEnabled() ? 520 : 342))),
+  getGeom: () => state.geom || geometry(stage.clientWidth || (wideModeEnabled() ? 520 : 342)),
   // 3.2-4：repeatFill 由偏好透传（不再在发现页硬编码 true / length>=2）。
   repeatFill: () => state.repeatFill,
 });
@@ -2383,7 +2377,7 @@ window.addEventListener('resize', () => {
   if (!state.stageBooks.length) return;
   const prevEdgeSlots = state.geom?.edgeSlots;
   applyWideLayout();
-  const g = geometry((stage.clientWidth || (wideModeEnabled() ? 520 : 342)));
+  const g = geometry(stage.clientWidth || (wideModeEnabled() ? 520 : 342));
   const wrapping = state.repeatFill && state.stageBooks.length >= 2;
   // FIX：宽屏<->手机切换会改变 edgeSlots，旧书池的“槽位->书”映射随之失效，
   // 只改 transform 会让舞台中心书与底部/右侧详情错位。必须重建书池（含左右重复槽）。
@@ -2399,9 +2393,19 @@ window.addEventListener('resize', () => {
   if (stageCollapse.active) stageCollapse.height = `${g.rowH}px`;
   else stage.style.height = `${g.rowH}px`;
   stage.dataset.geom = JSON.stringify({
-    w: g.w, offsetX: g.offsetX, spine: g.spine, cover: g.cover, bodyH: g.bodyH, depth: g.depth,
-    pitch: g.pitch, baseY: g.baseY, start: g.start, edgeSlots: g.edgeSlots, footprint: g.footprint,
-    faceMatrix: g.faceMatrix, spineMatrix: g.spineMatrix,
+    w: g.w,
+    offsetX: g.offsetX,
+    spine: g.spine,
+    cover: g.cover,
+    bodyH: g.bodyH,
+    depth: g.depth,
+    pitch: g.pitch,
+    baseY: g.baseY,
+    start: g.start,
+    edgeSlots: g.edgeSlots,
+    footprint: g.footprint,
+    faceMatrix: g.faceMatrix,
+    spineMatrix: g.spineMatrix,
   });
   const els = stage.__wkEls || [...stage.querySelectorAll('.bk')];
   els.forEach((el) => syncBookGeom(el, g));
@@ -2423,7 +2427,10 @@ function refreshAllFloorGradients() {
 window.addEventListener('wk:prefs-change', refreshAllFloorGradients);
 try {
   const mo = new MutationObserver(() => refreshAllFloorGradients());
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-theme', 'data-monet'] });
+  mo.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'style', 'data-theme', 'data-monet'],
+  });
 } catch {}
 try {
   window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', refreshAllFloorGradients);
@@ -2439,14 +2446,12 @@ const SEARCH_FIELD_HINTS = {
   id: '搜索档案编号（如 WK-…）…',
 };
 
-
 const { createInlineSearchController } = createInlineSearchModule({
   state,
   openBook: (...args) => openBook(...args),
   openTargetFromDiscover: (...args) => openTargetFromDiscover(...args),
 });
 const inlineSearch = createInlineSearchController();
-
 
 installDiscoverRegionBar();
 // wkRelayoutDiscover 统一由底部主入口定义，避免重复调用 applyDiscoverFilter()
@@ -2460,7 +2465,8 @@ const feedRefresh = createFeedRefresh({
   root: document.getElementById('tabDiscover'),
   content: document.getElementById('tabDiscover'),
   bar: document.getElementById('feedRefreshBar'),
-  canStart: () => !inlineSearch.isOpen && !document.querySelector('.subpage') && !document.querySelector('.app[hidden]'),
+  canStart: () =>
+    !inlineSearch.isOpen && !document.querySelector('.subpage') && !document.querySelector('.app[hidden]'),
   onRefresh: async () => {
     const ok = await load({ mode: 'refresh' });
     haptics.play(ok ? 'success' : 'error');
@@ -2469,7 +2475,6 @@ const feedRefresh = createFeedRefresh({
 feedRefresh?.setOnArm(() => haptics.play('selection'));
 installLoadingDebug({ feedRefresh, entrance: shelfEntrance });
 window.wkFeedRefresh = feedRefresh;
-
 
 $('#openBtn')?.addEventListener('click', () => {
   if (!state.stageBooks.length) return;
@@ -2497,7 +2502,6 @@ const { importFiles, epubReleaseLog } = createImporterModule({
   load: (...args) => load(...args),
   openBook: (...args) => openBook(...args),
 });
-
 
 /** 发现页 3D 书架不变量快照：只读，供 E2E/Console 验收；不影响产品逻辑。 */
 function buildShelfSyncSnapshot(reason = '') {
@@ -2617,7 +2621,9 @@ window.wkShelfDebug = {
     shelfWidth: wideState.shelfBox ? wideState.shelfBox.getBoundingClientRect().width : 0,
     infoWidth: wideState.info ? wideState.info.getBoundingClientRect().width : 0,
     gap: wideState.wrap
-      ? wideState.wrap.getBoundingClientRect().width - (wideState.shelfBox?.getBoundingClientRect().width || 0) - (wideState.info?.getBoundingClientRect().width || 0)
+      ? wideState.wrap.getBoundingClientRect().width -
+        (wideState.shelfBox?.getBoundingClientRect().width || 0) -
+        (wideState.info?.getBoundingClientRect().width || 0)
       : 0,
     idx: wideState.idx,
     lastSwitch: wideState.lastSwitch,
@@ -2734,7 +2740,11 @@ window.addEventListener('dragover', (e) => {
 });
 window.addEventListener('dragleave', () => {
   dragDepth = Math.max(0, dragDepth - 1);
-  if (!dragDepth) { drop.classList.remove('is-on'); drop.inert = true; drop.setAttribute('aria-hidden', 'true'); }
+  if (!dragDepth) {
+    drop.classList.remove('is-on');
+    drop.inert = true;
+    drop.setAttribute('aria-hidden', 'true');
+  }
 });
 window.addEventListener('drop', (e) => {
   if (!isAdminMode()) return;
@@ -2759,12 +2769,10 @@ bindDockHandlers();
 
 window.wkRelayoutDiscover = ({ filter = false } = {}) => {
   applyWideLayout();
-  const realW = stage ? (stage.clientWidth || (wideModeEnabled() ? 520 : 342)) : 342;
+  const realW = stage ? stage.clientWidth || (wideModeEnabled() ? 520 : 342) : 342;
   const g = geometry(realW);
   const geomChanged =
-    !state.geom ||
-    Math.abs((state.geom.w || 0) - (g.w || 0)) > 1 ||
-    state.geom.edgeSlots !== g.edgeSlots;
+    !state.geom || Math.abs((state.geom.w || 0) - (g.w || 0)) > 1 || state.geom.edgeSlots !== g.edgeSlots;
   if (filter || !state.stageBooks.length) {
     applyDiscoverFilter();
   }
@@ -2836,7 +2844,6 @@ window.addEventListener('wk:prefs-change', () => {
   }
 })();
 
-
 /* ---------------- 本地 Tab 双区 3D 书架（SYNC / P2-03） ----------------
  * 本地 Tab 由 local-ui.js 渲染「本机 + 公共」平铺列表（不在本文件写域）。
  * 这里在不改 pages/local-ui 的前提下，为其增加上区 3D 书架 + 下区原列表的双区版式：
@@ -2878,7 +2885,7 @@ function collectLocalDualBooks(root) {
     const rowAuthor = row.querySelector('.wkl-row__meta span:first-child')?.textContent?.trim() || '';
     const meta = row.querySelector('.wkl-row__meta')?.textContent?.trim() || '';
     const tileAuthor = row.querySelector('.wkl-tile__meta span:last-child')?.textContent?.trim() || '';
-    const author = (rowAuthor || (meta ? meta.split('·')[0]?.trim() : '') || tileAuthor) || '';
+    const author = rowAuthor || (meta ? meta.split('·')[0]?.trim() : '') || tileAuthor || '';
     const img = row.querySelector('img');
     const imgSrc = img?.getAttribute('src') || '';
     books.push({
@@ -2904,13 +2911,20 @@ function renderLocalDual3dZone(host, root, books) {
     return;
   }
   if (host.hidden || host.clientWidth === 0) return;
-  const activeFilter = root.querySelector('.wkl-seg [data-act="filter"].is-on')?.dataset.value === 'public' ? 'public' : 'local';
+  const activeFilter =
+    root.querySelector('.wkl-seg [data-act="filter"].is-on')?.dataset.value === 'public' ? 'public' : 'local';
   const filterLabel = activeFilter === 'public' ? '公共书库' : '本机书籍';
   const collapsed = localDual3dCollapsed();
   const stageW = Math.round(host.clientWidth);
   const signature = collapsed
     ? `c|${activeFilter}|${books.length}`
-    : `${stageW}|${activeFilter}|` + books.map((book) => `${book.source}:${book.id}:${book.title}:${book.author}:${book.hasCover ? 1 : 0}:${book.customCoverUrl || ''}`).join('|');
+    : `${stageW}|${activeFilter}|` +
+      books
+        .map(
+          (book) =>
+            `${book.source}:${book.id}:${book.title}:${book.author}:${book.hasCover ? 1 : 0}:${book.customCoverUrl || ''}`
+        )
+        .join('|');
   if (!zone) {
     zone = document.createElement('section');
     zone.className = 'wk-local-dual';
@@ -3006,9 +3020,7 @@ function renderLocalDual3dZone(host, root, books) {
   const titleEl = zone.querySelector('#localDualFocusTitle');
   const metaEl = zone.querySelector('#localDualFocusMeta');
   const pagerEl = zone.querySelector('#localDualPager');
-  const savedById = zone.__wkFocusId
-    ? books.findIndex((book) => String(book.id) === String(zone.__wkFocusId))
-    : -1;
+  const savedById = zone.__wkFocusId ? books.findIndex((book) => String(book.id) === String(zone.__wkFocusId)) : -1;
   const savedLocalFocus = savedById >= 0 ? savedById : 0;
   const ctrl = window.wkMountShelfStage(
     stage,
@@ -3054,7 +3066,8 @@ function renderLocalDual3dZone(host, root, books) {
     const target = books[idx];
     if (!target) return;
     if (target.source === 'public') {
-      const focusCover = stage?.querySelector('.bk.is-focus .bk-art-box') || stage?.querySelector('.bk.is-focus .bk-face') || null;
+      const focusCover =
+        stage?.querySelector('.bk.is-focus .bk-art-box') || stage?.querySelector('.bk.is-focus .bk-face') || null;
       const usage = getAppPrefs().usage || {};
       if (usage.directReading && (usage.directPages || []).includes('local')) {
         openBook(target.id);
@@ -3095,6 +3108,7 @@ function refreshLocalDual3d() {
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   window.wkLocalDual3d = { refresh: refreshLocalDual3d, enabled: localDual3dEnabled };
   window.addEventListener('wk:local-dual-change', () => refreshLocalDual3d());
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => refreshLocalDual3d(), { once: true });
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', () => refreshLocalDual3d(), { once: true });
   else setTimeout(() => refreshLocalDual3d(), 0);
 }

@@ -105,9 +105,10 @@ import { profileSync } from './profile-sync.js';
 export { attachSheetPullDismiss };
 
 const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const wkCode = (id) => 'WK-' + String(id).replace(/-/g, '').slice(0, 5).toUpperCase();
-const formatBytes = (b = 0) => (b > 1024 * 1024 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+const formatBytes = (b = 0) =>
+  b > 1024 * 1024 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
 const formatDuration = (sec = 0) => {
   if (sec < 60) return `${sec} 秒`;
   const m = Math.floor(sec / 60);
@@ -138,9 +139,7 @@ function readTranslateOffset(el) {
     const hit = /matrix(?:3d)?\(([^)]+)\)/.exec(raw);
     if (!hit) return { tx: 0, ty: 0 };
     const parts = hit[1].split(',').map(Number);
-    return parts.length === 16
-      ? { tx: parts[12] || 0, ty: parts[13] || 0 }
-      : { tx: parts[4] || 0, ty: parts[5] || 0 };
+    return parts.length === 16 ? { tx: parts[12] || 0, ty: parts[13] || 0 } : { tx: parts[4] || 0, ty: parts[5] || 0 };
   }
 }
 
@@ -162,9 +161,7 @@ function coverFlightBox(el) {
   let local = null;
   let anchor = null;
   if (artBox) {
-    const parsed = (artBox.dataset.artSize || bk?.dataset?.artSize || '')
-      .split(',')
-      .map(Number);
+    const parsed = (artBox.dataset.artSize || bk?.dataset?.artSize || '').split(',').map(Number);
     local =
       parsed.length === 2 && parsed[0] > 0 && parsed[1] > 0
         ? parsed
@@ -621,7 +618,8 @@ function collectionFocusMeta(book) {
   if (!book) return '';
   if (!book.isSeries) return `${book.author} · ${progressText(book)}`;
   const parts = [];
-  if (book.savedCount !== null && book.savedCount !== undefined) parts.push(`已收藏 ${book.savedCount}/${book.volumeCount}`);
+  if (book.savedCount !== null && book.savedCount !== undefined)
+    parts.push(`已收藏 ${book.savedCount}/${book.volumeCount}`);
   else if (book.volumeCount > 1) parts.push(`共 ${book.volumeCount} 卷`);
   if (book.author) parts.push(book.author);
   return parts.join(' · ') || (book.volumeCount > 1 ? `共 ${book.volumeCount} 卷` : '独立书目');
@@ -696,7 +694,9 @@ export function normalizeTagKey(value) {
   if (!raw) return '';
   try {
     const converted = window.wkI18n?.convertContent?.(raw, 'zh-CN', { direction: 't2s' });
-    return String(converted ?? raw).trim().toLowerCase();
+    return String(converted ?? raw)
+      .trim()
+      .toLowerCase();
   } catch {
     return raw.toLowerCase();
   }
@@ -741,7 +741,11 @@ function bookTagList(book) {
 }
 
 export function blockedTagKeySet() {
-  return new Set(getBlockedTags().map((tag) => normalizeTagKey(tag)).filter(Boolean));
+  return new Set(
+    getBlockedTags()
+      .map((tag) => normalizeTagKey(tag))
+      .filter(Boolean)
+  );
 }
 
 export function countBlockedHidden(books = [], keys = null) {
@@ -755,7 +759,10 @@ export function countBlockedHidden(books = [], keys = null) {
 }
 
 /** 统一筛选/排序：recent / original / source / _author: / _tag: + 全局屏蔽 */
-export function filterRegionBooks(books = [], { category = 'all', status = 'all', sort = 'recent', source = 'all', rank = '' } = {}) {
+export function filterRegionBooks(
+  books = [],
+  { category = 'all', status = 'all', sort = 'recent', source = 'all', rank = '' } = {}
+) {
   const base = Array.isArray(books) ? books : [];
   const blocked = blockedTagKeySet();
   const bookCategories = getCollectionPrefs().bookCategories || {};
@@ -818,8 +825,14 @@ export function collectRegionDynamicChips(books = []) {
   }
   const rank = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN');
   return {
-    authors: [...authors.entries()].sort(rank).slice(0, 8).map(([label, count]) => ({ value: `_author:${label}`, label, count })),
-    tags: [...tags.entries()].sort(rank).slice(0, 12).map(([label, count]) => ({ value: `_tag:${label}`, label, count })),
+    authors: [...authors.entries()]
+      .sort(rank)
+      .slice(0, 8)
+      .map(([label, count]) => ({ value: `_author:${label}`, label, count })),
+    tags: [...tags.entries()]
+      .sort(rank)
+      .slice(0, 12)
+      .map(([label, count]) => ({ value: `_tag:${label}`, label, count })),
   };
 }
 
@@ -1093,7 +1106,7 @@ export function openCollectionViewSheetP2({ scope = 'shelf', target = 'collectio
 function chipsHtml(items, activeValue, { attr = 'data-value', closeLabel = '' } = {}) {
   return items
     .map((item) => {
-      const value = typeof item === 'string' ? item : item.value ?? item.id;
+      const value = typeof item === 'string' ? item : (item.value ?? item.id);
       const label = typeof item === 'string' ? item : item.label;
       const count = typeof item === 'string' ? null : item.count;
       const on = String(activeValue) === String(value);
@@ -1106,7 +1119,10 @@ function chipsHtml(items, activeValue, { attr = 'data-value', closeLabel = '' } 
 
 function regionCategoryItems(books, scope) {
   const categories = getCollectionPrefs().categories || [];
-  const base = [{ value: 'all', label: '全部书籍' }, { value: 'uncategorized', label: '未分类' }];
+  const base = [
+    { value: 'all', label: '全部书籍' },
+    { value: 'uncategorized', label: '未分类' },
+  ];
   for (const cat of categories) base.push({ value: cat.id, label: cat.name });
   const dynamic = collectRegionDynamicChips(books);
   return { base, dynamic };
@@ -1118,26 +1134,36 @@ function regionCategoryItems(books, scope) {
  */
 /* N06：抽屉顶栏「重置」按钮的委托处理（见 openRegionFilterSheetP2） */
 const regionFilterResetCtx = { scope: null, onChange: null, render: null };
-document.addEventListener('click', (e) => {
-  if (!e.target?.closest?.('#regionFilterReset')) return;
-  const { scope, onChange, render } = regionFilterResetCtx;
-  if (!scope) return;
-  saveCollectionPrefs({
-    [scope]: {
-      category: 'all',
-      status: 'all',
-      sort: scope === 'local' ? 'added' : 'recent',
-      source: 'all',
-      ...(scope === 'discover' ? { rank: 'latest' } : {}),
-      // 书架页实际消费的是这组扁平字段（shelfStatus/shelfCategory/shelfSort），
-      // 只写 status 会出现「点了重置但列表没变」。N06。
-      ...(scope === 'shelf' ? { shelfStatus: 'all', shelfCategory: 'all', shelfSort: 'recent' } : {}),
-    },
-  });
-  onChange?.();
-  render?.();
-}, true);
-export function openRegionFilterSheetP2({ scope = 'shelf', region = 'list', pane = 'filter', books = [], onChange } = {}) {
+document.addEventListener(
+  'click',
+  (e) => {
+    if (!e.target?.closest?.('#regionFilterReset')) return;
+    const { scope, onChange, render } = regionFilterResetCtx;
+    if (!scope) return;
+    saveCollectionPrefs({
+      [scope]: {
+        category: 'all',
+        status: 'all',
+        sort: scope === 'local' ? 'added' : 'recent',
+        source: 'all',
+        ...(scope === 'discover' ? { rank: 'latest' } : {}),
+        // 书架页实际消费的是这组扁平字段（shelfStatus/shelfCategory/shelfSort），
+        // 只写 status 会出现「点了重置但列表没变」。N06。
+        ...(scope === 'shelf' ? { shelfStatus: 'all', shelfCategory: 'all', shelfSort: 'recent' } : {}),
+      },
+    });
+    onChange?.();
+    render?.();
+  },
+  true
+);
+export function openRegionFilterSheetP2({
+  scope = 'shelf',
+  region = 'list',
+  pane = 'filter',
+  books = [],
+  onChange,
+} = {}) {
   let activePane = pane === 'category' ? 'category' : pane === 'blocked' ? 'blocked' : 'filter';
   const titleMap = { filter: '筛选与排序', category: '分类与标签', blocked: '屏蔽标签' };
   showJellySheet({
@@ -1202,12 +1228,16 @@ export function openRegionFilterSheetP2({ scope = 'shelf', region = 'list', pane
             <div class="wk-sheet-divider"></div>
             <p class="wk-sheet-subhead">按作者（动态）</p>
             <div class="wk-choice-group">${
-              dynamic.authors.length ? chipsHtml(dynamic.authors, cat, { attr: 'data-cat' }) : '<p class="wk-sheet-hint">暂无作者</p>'
+              dynamic.authors.length
+                ? chipsHtml(dynamic.authors, cat, { attr: 'data-cat' })
+                : '<p class="wk-sheet-hint">暂无作者</p>'
             }</div>
             <div class="wk-sheet-divider"></div>
             <p class="wk-sheet-subhead">按标签（动态）</p>
             <div class="wk-choice-group">${
-              dynamic.tags.length ? chipsHtml(dynamic.tags, cat, { attr: 'data-cat' }) : '<p class="wk-sheet-hint">暂无标签</p>'
+              dynamic.tags.length
+                ? chipsHtml(dynamic.tags, cat, { attr: 'data-cat' })
+                : '<p class="wk-sheet-hint">暂无标签</p>'
             }</div>
             <div class="wk-sheet-divider"></div>
             <button type="button" class="wk-sheet-action-btn" id="manageCategoryBtn">
@@ -1300,7 +1330,10 @@ export function openRegionFilterSheetP2({ scope = 'shelf', region = 'list', pane
           const input = body.querySelector('#blockedTagsInput');
           const raw = String(input?.value || '').trim();
           if (!raw) return;
-          const parts = raw.split(/[,，、\s]+/).map((tag) => tag.trim()).filter(Boolean);
+          const parts = raw
+            .split(/[,，、\s]+/)
+            .map((tag) => tag.trim())
+            .filter(Boolean);
           if (!parts.length) return;
           saveBlockedTags([...getBlockedTags(), ...parts]);
           haptics.play('selection');
@@ -1406,10 +1439,7 @@ function mountCollectionTab({ host, scope, baseBooks, seriesList = [], onRerende
     return getCategoryLabel(id);
   };
 
-  const shelfHintLine =
-    scope === 'local' && baseBooks.length === 0
-      ? '还没有本地书籍，点击右上角导入按钮添加。'
-      : '';
+  const shelfHintLine = scope === 'local' && baseBooks.length === 0 ? '还没有本地书籍，点击右上角导入按钮添加。' : '';
   const shelfEmptyLine = !shelfMeetsMin
     ? `当前范围共 ${shelfAvailable} 本，达到 ${shelfMin} 本时显示立体书架`
     : '立体书架暂无符合条件的书籍';
@@ -1729,9 +1759,11 @@ export function renderLocalTab(forceRemount = false) {
         const book = payload.book;
         const seriesId = book.seriesId || book.series || payload.series?.id || payload.seriesId;
         const targetId = seriesId || book.id;
-        const targetTitle = (seriesId ? (payload.series?.name || book.title) : book.title) || '';
+        const targetTitle = (seriesId ? payload.series?.name || book.title : book.title) || '';
         if (targetTitle) {
-          try { sessionStorage.setItem('wk.pendingBookTitle', JSON.stringify({ id: targetId, title: targetTitle })); } catch {}
+          try {
+            sessionStorage.setItem('wk.pendingBookTitle', JSON.stringify({ id: targetId, title: targetTitle }));
+          } catch {}
         }
         const url = seriesId
           ? `/read.html?series=${encodeURIComponent(seriesId)}`
@@ -2961,9 +2993,9 @@ function adminGateHtml(session) {
 }
 
 function bindAdminGate(gate, refresh) {
-  gate.querySelector('[data-act="login"]')?.addEventListener('click', () =>
-    openAdminLoginModal({ tokenConfigured: true, onSuccess: () => refresh() })
-  );
+  gate
+    .querySelector('[data-act="login"]')
+    ?.addEventListener('click', () => openAdminLoginModal({ tokenConfigured: true, onSuccess: () => refresh() }));
   gate.querySelector('[data-act="back"]')?.addEventListener('click', () => closeSubroute());
 }
 
@@ -3222,7 +3254,8 @@ function renderAdminPanel(panel, { profilesError = '', refresh = () => {} } = {}
       a.download = `wenkuweb-admin-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      if (status) status.textContent = `已导出：本机档案 + ${adminUi.books.length} 本书目 + ${adminUi.profiles.length} 个同步身份`;
+      if (status)
+        status.textContent = `已导出：本机档案 + ${adminUi.books.length} 本书目 + ${adminUi.profiles.length} 个同步身份`;
       window.wkToast?.('管理员备份已导出');
     } catch (error) {
       if (status) status.textContent = `导出失败：${error?.message || error}`;
@@ -3308,7 +3341,6 @@ async function logoutAdmin() {
   closeSubroute();
 }
 
-
 /* ---------------- 详情页 & 作者作品页 ---------------- */
 
 function openCoverLightbox(src, title) {
@@ -3348,7 +3380,14 @@ function ensureBookMetaEditorStyle() {
 }
 
 function splitMetaTags(value) {
-  return [...new Set(String(value || '').split(/[,，、;；\s]+/).map((tag) => tag.trim()).filter(Boolean))].slice(0, 20);
+  return [
+    ...new Set(
+      String(value || '')
+        .split(/[,，、;；\s]+/)
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+    ),
+  ].slice(0, 20);
 }
 
 /**
@@ -3605,14 +3644,19 @@ function buildDetailPage(
   };
   const pctNum = resolveFreshPctNum();
   const dateStr = book.addedAt ? new Date(book.addedAt).toISOString().slice(0, 10) : '—';
-  const detailTags = Array.isArray(book.tags) ? book.tags.filter((tag) => typeof tag === 'string' && tag.trim()).slice(0, 8) : [];
+  const detailTags = Array.isArray(book.tags)
+    ? book.tags.filter((tag) => typeof tag === 'string' && tag.trim()).slice(0, 8)
+    : [];
   const detailCategory = String(book.category || '').trim();
   const detailIssues = Array.isArray(book.issues) ? book.issues.filter((item) => item && item.message) : [];
   const issueBanner = detailIssues.length
     ? `<section class="detail-issue-banner archive-registration" role="status">
         <span class="archive-code">IMPORT / NOTICES · ${detailIssues.length}</span>
         <p>导入时记录了 ${detailIssues.length} 条问题，可能影响插图或排版：</p>
-        <ul>${detailIssues.slice(0, 4).map((item) => `<li>${esc(item.message)}</li>`).join('')}</ul>
+        <ul>${detailIssues
+          .slice(0, 4)
+          .map((item) => `<li>${esc(item.message)}</li>`)
+          .join('')}</ul>
       </section>`
     : '';
 
@@ -3851,9 +3895,8 @@ function buildDetailPage(
   if (book && book.id && !book.local) {
     const warmId = encodeURIComponent(book.id);
     const localAnc = typeof getLocalAnchor === 'function' ? getLocalAnchor(book.id) : null;
-    const warmCh = localAnc && Number.isInteger(localAnc.chapterIndex) && localAnc.chapterIndex >= 0
-      ? localAnc.chapterIndex
-      : 0;
+    const warmCh =
+      localAnc && Number.isInteger(localAnc.chapterIndex) && localAnc.chapterIndex >= 0 ? localAnc.chapterIndex : 0;
     setTimeout(() => {
       if (!body.isConnected) return;
       fetch(`/api/books/${warmId}/structure`, { cache: 'default', priority: 'low' })
@@ -3868,7 +3911,10 @@ function buildDetailPage(
           const warmSha = typeof st.source?.sha256 === 'string' ? st.source.sha256.trim().slice(0, 12) : '';
           const warmAt = Number(st.parsedAt) || 0;
           const warmVer = [Number(st.v) || 1, warmSha, warmAt > 0 ? warmAt : ''].filter(Boolean).join('-');
-          fetch(`/api/books/${warmId}/ch/${targetCh}?v=${encodeURIComponent(warmVer)}`, { cache: 'default', priority: 'low' }).catch(() => {});
+          fetch(`/api/books/${warmId}/ch/${targetCh}?v=${encodeURIComponent(warmVer)}`, {
+            cache: 'default',
+            priority: 'low',
+          }).catch(() => {});
         })
         .catch(() => {});
     }, 180);
@@ -3899,9 +3945,12 @@ function buildDetailPage(
       return;
     }
     wrap.innerHTML = `<button class="detail-cover-btn" id="detailCoverBtn" aria-label="查看大图"><img class="detail-cover" id="detailHeroCover" src="${coverUrl(
-      fresh, 640
+      fresh,
+      640
     )}" alt="${esc(fresh.title)}"></button>`;
-    wrap.querySelector('#detailCoverBtn')?.addEventListener('click', () => openCoverLightbox(coverUrl(fresh), fresh.title));
+    wrap
+      .querySelector('#detailCoverBtn')
+      ?.addEventListener('click', () => openCoverLightbox(coverUrl(fresh), fresh.title));
   };
   const setCoverStatus = (text, kind = '') => {
     const el = body.querySelector('#detailCoverStatus');
@@ -3967,7 +4016,9 @@ function buildDetailPage(
     }
     const tagsEl = body.querySelector('#detailTags');
     if (tagsEl) {
-      const tags = (Array.isArray(fresh.tags) ? fresh.tags : []).filter((tag) => typeof tag === 'string' && tag.trim()).slice(0, 8);
+      const tags = (Array.isArray(fresh.tags) ? fresh.tags : [])
+        .filter((tag) => typeof tag === 'string' && tag.trim())
+        .slice(0, 8);
       const category = String(fresh.category || '').trim();
       tagsEl.innerHTML = `
         ${tags.map((tag) => `<span class="detail-tag" data-detail-tag="${esc(tag)}">${esc(tag)}</span>`).join('')}
@@ -4083,11 +4134,13 @@ function buildDetailPage(
     if (!body.isConnected) return;
     const latest = resolveFreshPctNum();
     const subEl = body.querySelector('#detailSubMeta');
-    if (subEl) subEl.textContent = `${latest > 0 ? `已读 ${latest}%` : '尚未开始'} · ${formatBytes(book.size)} · ${dateStr}`;
+    if (subEl)
+      subEl.textContent = `${latest > 0 ? `已读 ${latest}%` : '尚未开始'} · ${formatBytes(book.size)} · ${dateStr}`;
     const tagEl = body.querySelector('#detailStatusTag');
     if (tagEl) tagEl.textContent = latest >= 99 ? '已读完' : latest > 0 ? '阅读中' : '新入库';
     const resumeTextEl = body.querySelector('#detailResumeText');
-    if (resumeTextEl) resumeTextEl.textContent = latest > 0 ? `当前已阅读 ${latest}%，点击继续上次位置` : '点击开始阅读正文';
+    if (resumeTextEl)
+      resumeTextEl.textContent = latest > 0 ? `当前已阅读 ${latest}%，点击继续上次位置` : '点击开始阅读正文';
     const resumePctEl = body.querySelector('#detailResumePct');
     if (resumePctEl) resumePctEl.textContent = `${latest}% →`;
     const readBtnLabel = page.querySelector('#detailReadBtn span:last-child');
@@ -4134,10 +4187,10 @@ function buildDetailPage(
     btn.classList.toggle('is-open', wasCollapsed);
     btn.querySelector('span').textContent = wasCollapsed ? '收起' : '展开全部';
 
-    const anim = p.animate(
-      [{ maxHeight: `${from}px` }, { maxHeight: `${Math.max(0, to)}px` }],
-      { duration: 320, easing: 'cubic-bezier(0.18, 0.72, 0.18, 1)' }
-    );
+    const anim = p.animate([{ maxHeight: `${from}px` }, { maxHeight: `${Math.max(0, to)}px` }], {
+      duration: 320,
+      easing: 'cubic-bezier(0.18, 0.72, 0.18, 1)',
+    });
     anim.onfinish = () => {
       p.style.maxHeight = '';
       p.style.overflow = '';
@@ -4190,7 +4243,9 @@ function buildDetailPage(
     listEl.querySelectorAll('[data-ch-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
         haptics.play('action');
-        try { sessionStorage.setItem('wk.pendingBookTitle', JSON.stringify({ id: book.id, title: book.title || '' })); } catch {}
+        try {
+          sessionStorage.setItem('wk.pendingBookTitle', JSON.stringify({ id: book.id, title: book.title || '' }));
+        } catch {}
         const hrefPart = btn.dataset.chHref ? `&href=${encodeURIComponent(btn.dataset.chHref)}` : '';
         const titlePart = btn.dataset.chTitle ? `&title=${encodeURIComponent(btn.dataset.chTitle)}` : '';
         location.href = `/read.html?id=${encodeURIComponent(book.id)}&ch=${btn.dataset.chIdx}${hrefPart}${titlePart}`;
@@ -4348,11 +4403,13 @@ function buildSeriesPage(page, scope, seriesKey) {
         </div>
         <h3 class="archive-section__title">分卷 · ${shown.length}/${total}</h3>
         <div class="novel-list" id="seriesVolList">
-          ${shown.length
-            ? shown
-                .map((book) => seriesVolumeRow(book, ownedSet.has(String(book.id)), Math.max(0, all.indexOf(book))))
-                .join('')
-            : ''}
+          ${
+            shown.length
+              ? shown
+                  .map((book) => seriesVolumeRow(book, ownedSet.has(String(book.id)), Math.max(0, all.indexOf(book))))
+                  .join('')
+              : ''
+          }
         </div>
       </section>
     `;
@@ -4434,9 +4491,7 @@ function buildAuthorPage(page, keyword, { mode = 'author' } = {}) {
     const blocked = blockedTagKeySet();
     const norm = (value) => normalizeTagKey(value);
     const matched = pagesState.books.filter((book) =>
-      isTag
-        ? bookTagList(book).some((tag) => norm(tag) === norm(keyword))
-        : String(book.author || '佚名') === keyword
+      isTag ? bookTagList(book).some((tag) => norm(tag) === norm(keyword)) : String(book.author || '佚名') === keyword
     );
     const visible = matched.filter((book) => !bookTagList(book).some((tag) => blocked.has(norm(tag))));
     const hidden = matched.length - visible.length;
@@ -4480,7 +4535,6 @@ function buildAuthorPage(page, keyword, { mode = 'author' } = {}) {
   render();
 }
 
-
 bindStatsPagesState(pagesState);
 const { buildStatsPage, openMomentsView } = createStatsPageModule({
   pagesState,
@@ -4519,7 +4573,9 @@ function loadNavState() {
     if (!parsed || typeof parsed !== 'object') return null;
     return {
       activeTab: ['discover', 'shelf', 'local', 'me'].includes(parsed.activeTab) ? parsed.activeTab : 'discover',
-      subrouteStack: Array.isArray(parsed.subrouteStack) ? parsed.subrouteStack.filter((s) => typeof s === 'string' && s) : [],
+      subrouteStack: Array.isArray(parsed.subrouteStack)
+        ? parsed.subrouteStack.filter((s) => typeof s === 'string' && s)
+        : [],
     };
   } catch {
     return null;
@@ -4621,8 +4677,7 @@ export function openSubroute(route, triggerCoverEl = null, { replace = false } =
       triggerRect = box.rect;
       triggerLocal = box.local;
       triggerAnchor = box.anchor;
-      const artEl =
-        triggerCoverEl.querySelector?.('.bk-art') || box.el.querySelector?.('.bk-art') || null;
+      const artEl = triggerCoverEl.querySelector?.('.bk-art') || box.el.querySelector?.('.bk-art') || null;
       const imgEl =
         (triggerCoverEl.tagName === 'IMG' ? triggerCoverEl : null) ||
         triggerCoverEl.querySelector?.('img') ||
@@ -4789,7 +4844,10 @@ export function openSubroute(route, triggerCoverEl = null, { replace = false } =
   const prevPages = [...host.querySelectorAll('.subpage')];
   const prevPage = prevPages[prevPages.length - 1] || null;
   if (!prevPage) host.innerHTML = '';
-  else if (!replace) prevPages.forEach((p) => { p.hidden = true; });
+  else if (!replace)
+    prevPages.forEach((p) => {
+      p.hidden = true;
+    });
   host.appendChild(page);
   hydrateArchiveIcons(page);
   applyAdminGate(page);
@@ -4955,7 +5013,6 @@ function bindEntryRefresh() {
     if (document.visibilityState === 'visible') maybeRefreshAfterReader('visible');
   });
 }
-
 
 const { enhancePaletteView } = createColorPickerModule({
   toast: (msg) => window.wkToast?.(msg),
@@ -5124,9 +5181,11 @@ export function switchMainTab(tabName, { animate = true } = {}) {
           { duration: 280, easing: 'cubic-bezier(0.18, 0.72, 0.18, 1)', fill: 'none' }
         );
         nextEl.__wkTabAnim = anim;
-        anim.finished.catch(() => {}).finally(() => {
-          if (nextEl.__wkTabAnim === anim) nextEl.__wkTabAnim = null;
-        });
+        anim.finished
+          .catch(() => {})
+          .finally(() => {
+            if (nextEl.__wkTabAnim === anim) nextEl.__wkTabAnim = null;
+          });
       }
       runArchiveParts(nextEl);
       if (tabName === 'me') {
@@ -5160,9 +5219,7 @@ window.addEventListener('hashchange', () => {
   closeAllOpenOverlays();
   const h = location.hash.replace(/^#/, '');
   if (!h || h === 'discover' || h === 'shelf' || h === 'local' || h === 'me') {
-    const hasSubpage = Boolean(
-      pagesState.currentSubroute || document.querySelector('#subpageHost .subpage')
-    );
+    const hasSubpage = Boolean(pagesState.currentSubroute || document.querySelector('#subpageHost .subpage'));
     if (hasSubpage) closeSubroute();
     if (h && ['discover', 'shelf', 'local', 'me'].includes(h)) switchMainTab(h);
     return;
@@ -5260,7 +5317,13 @@ function installReaderCompletionBridge() {
       };
       return moment;
     } catch (error) {
-      window.__wkReaderMoment = { bookId: id, source, shown: false, error: String(error?.message || error), at: Date.now() };
+      window.__wkReaderMoment = {
+        bookId: id,
+        source,
+        shown: false,
+        error: String(error?.message || error),
+        at: Date.now(),
+      };
       return null;
     }
   };
@@ -5278,4 +5341,3 @@ function installReaderCompletionBridge() {
   return api;
 }
 installReaderCompletionBridge();
-

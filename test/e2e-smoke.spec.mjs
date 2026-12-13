@@ -135,7 +135,7 @@ test('Playwright E2E smoke suite (5 core user journeys)', { timeout: 90_000 }, a
     const stageChildCount = await page.locator('#stage > *').count();
     assert.ok(stageChildCount >= 1, 'shelf stage should render book elements');
 
-    const focusTitle = (await page.locator('#focusTitle').textContent() || '').trim();
+    const focusTitle = ((await page.locator('#focusTitle').textContent()) || '').trim();
     assert.ok(focusTitle.length > 0, 'focused book title should be rendered');
     assert.deepEqual(pageErrors, [], `unexpected pageerror on home: ${pageErrors.join('\n')}`);
   });
@@ -153,7 +153,7 @@ test('Playwright E2E smoke suite (5 core user journeys)', { timeout: 90_000 }, a
     });
 
     await page.waitForSelector('.detail-page .detail-title', { timeout: 8000 });
-    const detailTitle = (await page.locator('.detail-page .detail-title').first().textContent() || '').trim();
+    const detailTitle = ((await page.locator('.detail-page .detail-title').first().textContent()) || '').trim();
     assert.ok(detailTitle.length > 0, 'book detail page should render book title');
 
     const coverReady = await page.evaluate(async () => {
@@ -223,7 +223,7 @@ test('Playwright E2E smoke suite (5 core user journeys)', { timeout: 90_000 }, a
       { timeout: 15_000 }
     );
 
-    const readerTitle = (await page.locator('#bookTitle').textContent() || '').trim();
+    const readerTitle = ((await page.locator('#bookTitle').textContent()) || '').trim();
     assert.ok(readerTitle.length > 0, 'reader should display book title');
 
     // Capture initial baseline before any interaction

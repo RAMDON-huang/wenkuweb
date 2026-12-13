@@ -131,8 +131,7 @@ class AppHapticsEngine {
     const catPref = prefs.categories?.[catId];
     if (catPref && !catPref.enabled) return false;
 
-    const effectiveStrength =
-      catPref?.strength && catPref.strength !== 'follow' ? catPref.strength : prefs.strength;
+    const effectiveStrength = catPref?.strength && catPref.strength !== 'follow' ? catPref.strength : prefs.strength;
     if (effectiveStrength === 'off') return false;
 
     const now = this._nowFn();
@@ -140,9 +139,7 @@ class AppHapticsEngine {
 
     const scale = STRENGTH_SCALE[effectiveStrength] ?? 1.0;
     const raw = BASE_PATTERNS[cue] || [10];
-    const pattern = raw.map((ms, idx) =>
-      idx % 2 === 0 ? Math.max(4, Math.min(40, Math.round(ms * scale))) : ms
-    );
+    const pattern = raw.map((ms, idx) => (idx % 2 === 0 ? Math.max(4, Math.min(40, Math.round(ms * scale))) : ms));
 
     let fired = 'none';
     const isTouchCapable =
@@ -150,9 +147,7 @@ class AppHapticsEngine {
       (window.matchMedia?.('(pointer: coarse)')?.matches ||
         ('ontouchstart' in window && (navigator.maxTouchPoints || 0) > 0));
     const userActivated =
-      typeof navigator === 'undefined' ||
-      !navigator.userActivation ||
-      navigator.userActivation.hasBeenActive;
+      typeof navigator === 'undefined' || !navigator.userActivation || navigator.userActivation.hasBeenActive;
     if (
       typeof navigator !== 'undefined' &&
       typeof navigator.vibrate === 'function' &&

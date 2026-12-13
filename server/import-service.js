@@ -8,7 +8,10 @@ import { cleanAuthor, cleanBookTitle } from './text.js';
 export const MAX_IMPORT_BYTES = 100 * 1024 * 1024;
 
 function extensionOf(name) {
-  const base = String(name || '').replace(/\\/g, '/').split('/').pop();
+  const base = String(name || '')
+    .replace(/\\/g, '/')
+    .split('/')
+    .pop();
   const index = base.lastIndexOf('.');
   return index > 0 ? base.slice(index + 1).toLowerCase() : '';
 }

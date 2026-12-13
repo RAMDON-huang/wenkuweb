@@ -207,19 +207,17 @@ function sectionNodes(root) {
 }
 
 function sectionHint(el, index) {
-  return (
-    el.getAttribute?.('data-stats-overview') !== null && el.getAttribute?.('data-stats-overview') !== undefined
-      ? 'overview'
-      : el.getAttribute?.('data-stats-marks') !== null && el.getAttribute?.('data-stats-marks') !== undefined
-        ? 'marks'
-        : el.getAttribute?.('data-stats-rhythm') !== null && el.getAttribute?.('data-stats-rhythm') !== undefined
-          ? 'rhythm'
-          : el.getAttribute?.('data-stats-books') !== null && el.getAttribute?.('data-stats-books') !== undefined
-            ? 'books'
-            : el.getAttribute?.('data-stats-touch') !== null && el.getAttribute?.('data-stats-touch') !== undefined
-              ? 'touch'
-              : `s${index}`
-  );
+  return el.getAttribute?.('data-stats-overview') !== null && el.getAttribute?.('data-stats-overview') !== undefined
+    ? 'overview'
+    : el.getAttribute?.('data-stats-marks') !== null && el.getAttribute?.('data-stats-marks') !== undefined
+      ? 'marks'
+      : el.getAttribute?.('data-stats-rhythm') !== null && el.getAttribute?.('data-stats-rhythm') !== undefined
+        ? 'rhythm'
+        : el.getAttribute?.('data-stats-books') !== null && el.getAttribute?.('data-stats-books') !== undefined
+          ? 'books'
+          : el.getAttribute?.('data-stats-touch') !== null && el.getAttribute?.('data-stats-touch') !== undefined
+            ? 'touch'
+            : `s${index}`;
 }
 
 function markSections(root, tab) {
@@ -286,12 +284,15 @@ function playGroup(items, meta = {}) {
         el.classList.remove('wk-stats-pre');
         el.classList.add('wk-stats-in');
       });
-      setTimeout(() => {
-        items.forEach(({ el }) => {
-          el.classList.remove('wk-stats-in');
-          el.style.removeProperty('--wk-stats-delay');
-        });
-      }, maxDelay + STATS_MOTION.DURATION_MS + 96);
+      setTimeout(
+        () => {
+          items.forEach(({ el }) => {
+            el.classList.remove('wk-stats-in');
+            el.style.removeProperty('--wk-stats-delay');
+          });
+        },
+        maxDelay + STATS_MOTION.DURATION_MS + 96
+      );
     });
   });
   if (meta.onFrames) meta.onFrames(frames);
@@ -361,9 +362,7 @@ function emptyItems(root) {
 
 /** P5 图表通用组：曲线 / 玫瑰 / 甘特 / Treemap / 柱图 / 点阵按 DOM 顺序 40ms 错峰。 */
 function genericItems(root) {
-  const nodes = [...root.querySelectorAll('[data-st5]')].filter(
-    (el) => !el.closest('.st5-cal__grid')
-  );
+  const nodes = [...root.querySelectorAll('[data-st5]')].filter((el) => !el.closest('.st5-cal__grid'));
   if (!nodes.length) return [];
   const byKind = new Map();
   nodes.forEach((el) => {
@@ -428,8 +427,18 @@ function animateCalendarSelection(root) {
     apply(from, previous ? 1 : 0);
     const animation = box.animate(
       [
-        { transform: `translate(${from.x}px, ${from.y}px)`, width: `${from.w}px`, height: `${from.h}px`, opacity: previous ? 1 : 0 },
-        { transform: `translate(${target.x}px, ${target.y}px)`, width: `${target.w}px`, height: `${target.h}px`, opacity: 1 },
+        {
+          transform: `translate(${from.x}px, ${from.y}px)`,
+          width: `${from.w}px`,
+          height: `${from.h}px`,
+          opacity: previous ? 1 : 0,
+        },
+        {
+          transform: `translate(${target.x}px, ${target.y}px)`,
+          width: `${target.w}px`,
+          height: `${target.h}px`,
+          opacity: 1,
+        },
       ],
       {
         duration: STATS_MOTION.SELECTION_DURATION_MS,
@@ -486,10 +495,7 @@ function runRingSweep(root, result) {
   };
   if (typeof ring.animate === 'function') {
     const animation = ring.animate(
-      [
-        { strokeDasharray: `0 ${circumference}` },
-        { strokeDasharray: `${dash} ${circumference}` },
-      ],
+      [{ strokeDasharray: `0 ${circumference}` }, { strokeDasharray: `${dash} ${circumference}` }],
       { duration: STATS_MOTION.RING_SWEEP_MS, easing: 'cubic-bezier(.2,.7,.2,1)' }
     );
     record.animationCount = 1;

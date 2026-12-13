@@ -150,9 +150,7 @@ export function charLength(value) {
 }
 
 export function stripControlChars(value, { keepNewlines = false } = {}) {
-  const pattern = keepNewlines
-    ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g
-    : /[\u0000-\u001f\u007f]/g;
+  const pattern = keepNewlines ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g : /[\u0000-\u001f\u007f]/g;
   return String(value ?? '').replace(pattern, '');
 }
 
@@ -233,9 +231,7 @@ export function localBookEntries(incoming) {
   if (incoming.id !== undefined && incoming.title !== undefined) return [incoming];
   if (Array.isArray(incoming.books)) return incoming.books;
   const source =
-    incoming.books && typeof incoming.books === 'object' && !Array.isArray(incoming.books)
-      ? incoming.books
-      : incoming;
+    incoming.books && typeof incoming.books === 'object' && !Array.isArray(incoming.books) ? incoming.books : incoming;
   const entries = [];
   for (const [id, value] of Object.entries(source)) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
@@ -259,7 +255,10 @@ export function mergeLocalBooks(profile, incoming, requestAt) {
       if (meta.at <= existingAt) continue;
       // Older clients may omit optional fields: absence preserves the stored
       // value instead of clearing it (same contract as local updateMetadata).
-      if (!Object.prototype.hasOwnProperty.call(meta, 'tags') && Object.prototype.hasOwnProperty.call(existing, 'tags')) {
+      if (
+        !Object.prototype.hasOwnProperty.call(meta, 'tags') &&
+        Object.prototype.hasOwnProperty.call(existing, 'tags')
+      ) {
         meta.tags = existing.tags;
       }
       if (
@@ -321,11 +320,7 @@ export function ensureProfile(profile) {
   if (!profile.shelf.ids || typeof profile.shelf.ids !== 'object' || Array.isArray(profile.shelf.ids)) {
     profile.shelf.ids = {};
   }
-  if (
-    !profile.shelf.removed ||
-    typeof profile.shelf.removed !== 'object' ||
-    Array.isArray(profile.shelf.removed)
-  ) {
+  if (!profile.shelf.removed || typeof profile.shelf.removed !== 'object' || Array.isArray(profile.shelf.removed)) {
     profile.shelf.removed = {};
   }
   if (!Number.isFinite(Number(profile.shelf.updatedAt))) profile.shelf.updatedAt = 0;
@@ -336,10 +331,7 @@ export function ensureProfile(profile) {
   profile.history.items = profile.history.items
     .filter(
       (item) =>
-        item &&
-        typeof item === 'object' &&
-        typeof item.bookId === 'string' &&
-        Number.isFinite(Number(item.visitedAt))
+        item && typeof item === 'object' && typeof item.bookId === 'string' && Number.isFinite(Number(item.visitedAt))
     )
     .sort((a, b) => (Number(b.visitedAt) || 0) - (Number(a.visitedAt) || 0))
     .slice(0, MAX_HISTORY_ITEMS);
@@ -580,7 +572,11 @@ export function illustrationsView(profile) {
     }));
     if (placements.length || removed.length) books[bookId] = { placements, removed };
   }
-  return { books, placements: flattenIllustrationPlacements(books), updatedAt: Number(profile.illustrations.updatedAt) || 0 };
+  return {
+    books,
+    placements: flattenIllustrationPlacements(books),
+    updatedAt: Number(profile.illustrations.updatedAt) || 0,
+  };
 }
 
 export function flattenIllustrationPlacements(books) {
@@ -602,4 +598,3 @@ export function prefsView(profile) {
   }
   return { prefs, prefsAt, updatedAt: Number(profile.prefs.updatedAt) || 0 };
 }
-

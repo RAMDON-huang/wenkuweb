@@ -37,23 +37,11 @@ checkRegex(
   'docker-compose default WENKUWEB_VERSION tag'
 );
 
-checkRegex(
-  '.env.example',
-  /^WENKUWEB_VERSION=([^\s#]+)/m,
-  '.env.example WENKUWEB_VERSION'
-);
+checkRegex('.env.example', /^WENKUWEB_VERSION=([^\s#]+)/m, '.env.example WENKUWEB_VERSION');
 
-checkRegex(
-  'public/js/pages.js',
-  /let\s+ADMIN_VERSION\s*=\s*['"]([^'"]+)['"]\s*;/,
-  'pages.js fallback ADMIN_VERSION'
-);
+checkRegex('public/js/pages.js', /let\s+ADMIN_VERSION\s*=\s*['"]([^'"]+)['"]\s*;/, 'pages.js fallback ADMIN_VERSION');
 
-checkRegex(
-  'public/admin.html',
-  /id="sidebar-meta">v([^<\s]+)/,
-  'admin.html initial sidebar-meta version'
-);
+checkRegex('public/admin.html', /id="sidebar-meta">v([^<\s]+)/, 'admin.html initial sidebar-meta version');
 
 if (failures.length > 0) {
   console.error(`[check-version] FAIL (${failures.length} mismatches):`);

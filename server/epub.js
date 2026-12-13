@@ -34,9 +34,7 @@ function chapterDocument(title, body, language) {
   const normalized = String(body || '').replace(/(src|href)="images\//g, '$1="../images/');
   return `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${escapeXml(
-    language
-  )}">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${escapeXml(language)}">
 <head>
 <meta charset="utf-8"/>
 <title>${escapeXml(title)}</title>
@@ -58,9 +56,7 @@ function navDocument(bookTitle, chapters, language) {
     .join('\n');
   return `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${escapeXml(
-    language
-  )}">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${escapeXml(language)}">
 <head><meta charset="utf-8"/><title>目录</title></head>
 <body>
   <nav epub:type="toc" id="toc">

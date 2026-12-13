@@ -129,7 +129,13 @@ export function collectStageBoxes(stage) {
     .map((el) => {
       const x = Number(el.dataset.x);
       const y = Number(el.dataset.y);
-      if (geom && Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(geom.spine) && Number.isFinite(geom.bodyH)) {
+      if (
+        geom &&
+        Number.isFinite(x) &&
+        Number.isFinite(y) &&
+        Number.isFinite(geom.spine) &&
+        Number.isFinite(geom.bodyH)
+      ) {
         return { left: x, top: y, width: geom.spine + geom.cover * 0.66, height: geom.bodyH };
       }
       const rect = el.getBoundingClientRect();
@@ -844,4 +850,3 @@ if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootWatcher, { once: true });
   else bootWatcher();
 }
-

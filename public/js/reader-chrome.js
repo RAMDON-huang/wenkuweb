@@ -12,19 +12,28 @@
 
 const $ = (s, root = document) => root.querySelector(s);
 const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const VOLUME_RE = /^(第[一二三四五六七八九十百千\d]+[卷部册集篇]|卷[一二三四五六七八九十百千\d]+|[上中下]册?|[前後后]篇|part\s*[ivx\d]+|volume\s*\d+)/i;
+const VOLUME_RE =
+  /^(第[一二三四五六七八九十百千\d]+[卷部册集篇]|卷[一二三四五六七八九十百千\d]+|[上中下]册?|[前後后]篇|part\s*[ivx\d]+|volume\s*\d+)/i;
 
 /** 目录分卷：level 1 且带子项或标题像“卷”的条目作为分卷头 */
 export function groupToc(items = []) {
   const groups = [];
   let current = null;
   items.forEach((item, index) => {
-    const isVolume = (item.level === 1 && VOLUME_RE.test(String(item.label || '').trim())) ||
+    const isVolume =
+      (item.level === 1 && VOLUME_RE.test(String(item.label || '').trim())) ||
       (item.level === 1 && items[index + 1] && items[index + 1].level > item.level);
     if (isVolume) {
-      current = { type: 'volume', label: item.label || '分卷', level: item.level || 1, items: [], startIndex: index, itemIndex: index };
+      current = {
+        type: 'volume',
+        label: item.label || '分卷',
+        level: item.level || 1,
+        items: [],
+        startIndex: index,
+        itemIndex: index,
+      };
       groups.push(current);
       return;
     }
@@ -52,20 +61,33 @@ export function resolveNumberJump(raw, items = []) {
  * 渲染目录（分卷折叠 / 缓存标记 / 正倒序 / 22% 锚定）
  * @param {HTMLElement} host #tocList
  */
-export function renderToc(host, {
-  items = [],
-  query = '',
-  reversed = false,
-  expanded = null,
-  currentHref = '',
-  isCached = () => false,
-  onPick = () => {},
-  onToggleVolume = () => {},
-  anchorRatio = 0.22,
-} = {}) {
+export function renderToc(
+  host,
+  {
+    items = [],
+    query = '',
+    reversed = false,
+    expanded = null,
+    currentHref = '',
+    isCached = () => false,
+    onPick = () => {},
+    onToggleVolume = () => {},
+    anchorRatio = 0.22,
+  } = {}
+) {
   if (!host) return { rendered: 0, volumes: 0 };
-  const q = String(query || '').trim().toLowerCase();
-  const base = items.map((it, i) => ({ ...it, index: i })).filter((it) => !q || String(it.label || '').toLowerCase().includes(q));
+  const q = String(query || '')
+    .trim()
+    .toLowerCase();
+  const base = items
+    .map((it, i) => ({ ...it, index: i }))
+    .filter(
+      (it) =>
+        !q ||
+        String(it.label || '')
+          .toLowerCase()
+          .includes(q)
+    );
   let groups = groupToc(base);
   if (reversed) {
     groups = [...groups].reverse().map((g) => ({ ...g, items: [...g.items].reverse() }));
@@ -74,19 +96,22 @@ export function renderToc(host, {
   const state = expanded || new Map();
   let rendered = 0;
 
-  host.innerHTML = groups.map((group) => {
-    if (group.type === 'volume') {
-      const key = group.label || `vol-${group.startIndex}`;
-      const open = state.has(key) ? state.get(key) : !q; // 搜索时默认全展开
-      const children = group.items.map((it, i) => {
-        rendered += 1;
-        const on = currentClean && String(it.href || '').split('#')[0] === currentClean;
-        return `<button class="toc-item lv${Math.min(3, (it.level || 2) + 1)}${on ? ' is-current' : ''}" data-toc-index="${it.index}" style="--toc-stagger:${i}">
+  host.innerHTML = groups
+    .map((group) => {
+      if (group.type === 'volume') {
+        const key = group.label || `vol-${group.startIndex}`;
+        const open = state.has(key) ? state.get(key) : !q; // 搜索时默认全展开
+        const children = group.items
+          .map((it, i) => {
+            rendered += 1;
+            const on = currentClean && String(it.href || '').split('#')[0] === currentClean;
+            return `<button class="toc-item lv${Math.min(3, (it.level || 2) + 1)}${on ? ' is-current' : ''}" data-toc-index="${it.index}" style="--toc-stagger:${i}">
           <span class="toc-item__label">${esc(it.label || '')}</span>
-          ${on ? '<span class="toc-item__badge is-current">正在阅读</span>' : (isCached(it.index) ? '<span class="toc-item__badge">已缓存</span>' : '')}
+          ${on ? '<span class="toc-item__badge is-current">正在阅读</span>' : isCached(it.index) ? '<span class="toc-item__badge">已缓存</span>' : ''}
         </button>`;
-      }).join('');
-      return `<section class="toc-vol${open ? ' is-open' : ''}" data-vol="${esc(key)}">
+          })
+          .join('');
+        return `<section class="toc-vol${open ? ' is-open' : ''}" data-vol="${esc(key)}">
         <button class="toc-vol__head" data-toc-volume="${esc(key)}">
           <span class="toc-vol__chevron" aria-hidden="true"></span>
           <span class="toc-vol__label">${esc(group.label)}</span>
@@ -94,16 +119,19 @@ export function renderToc(host, {
         </button>
         <div class="toc-vol__body" ${open ? '' : 'hidden'}>${children}</div>
       </section>`;
-    }
-    return group.items.map((it, i) => {
-      rendered += 1;
-      const on = currentClean && String(it.href || '').split('#')[0] === currentClean;
-      return `<button class="toc-item lv${Math.min(3, it.level || 1)}${on ? ' is-current' : ''}" data-toc-index="${it.index}" style="--toc-stagger:${i}">
+      }
+      return group.items
+        .map((it, i) => {
+          rendered += 1;
+          const on = currentClean && String(it.href || '').split('#')[0] === currentClean;
+          return `<button class="toc-item lv${Math.min(3, it.level || 1)}${on ? ' is-current' : ''}" data-toc-index="${it.index}" style="--toc-stagger:${i}">
         <span class="toc-item__label">${esc(it.label || '')}</span>
-        ${on ? '<span class="toc-item__badge is-current">正在阅读</span>' : (isCached(it.index) ? '<span class="toc-item__badge">已缓存</span>' : '')}
+        ${on ? '<span class="toc-item__badge is-current">正在阅读</span>' : isCached(it.index) ? '<span class="toc-item__badge">已缓存</span>' : ''}
       </button>`;
-    }).join('');
-  }).join('');
+        })
+        .join('');
+    })
+    .join('');
 
   host.querySelectorAll('[data-toc-index]').forEach((btn) => {
     btn.addEventListener('click', () => onPick(Number(btn.dataset.tocIndex)));
@@ -134,7 +162,9 @@ export function renderToc(host, {
 /** 章内查找（当前章节，命中所有出现位置，上限 limit） */
 export function searchInChapter(engine, keyword, limit = 500) {
   if (!engine) return [];
-  const q = String(keyword || '').trim().toLowerCase();
+  const q = String(keyword || '')
+    .trim()
+    .toLowerCase();
   if (!q) return [];
   const data = engine.chapterCache.get(engine.chapterIndex);
   if (!data) return [];
@@ -163,7 +193,9 @@ export function searchInChapter(engine, keyword, limit = 500) {
 
 /** 整书查找：按章节顺序，上限 limit */
 export async function searchInBook(engine, keyword, limit = 500) {
-  const q = String(keyword || '').trim().toLowerCase();
+  const q = String(keyword || '')
+    .trim()
+    .toLowerCase();
   if (!engine || !q) return [];
   const out = [];
   for (let i = 0; i < engine.chapters.length; i += 1) {
@@ -233,7 +265,8 @@ export function createStatusBand({
   el.className = 'r-status-band';
   el.id = 'statusBand';
   el.hidden = !enabled;
-  el.innerHTML = '<span class="r-status-band__clock" id="statusClock">--:--</span><span class="r-status-band__battery" id="statusBattery"></span>';
+  el.innerHTML =
+    '<span class="r-status-band__clock" id="statusClock">--:--</span><span class="r-status-band__battery" id="statusBattery"></span>';
   document.body.appendChild(el);
   applyStyle({ fontSize, offsetY, marginX });
 
@@ -338,12 +371,16 @@ export function createNoteDrawer() {
     overlay?.classList.remove('is-open');
     overlay?.setAttribute('aria-hidden', 'true');
   }
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && overlay?.classList.contains('is-open')) {
-      e.stopImmediatePropagation();
-      close();
-    }
-  }, true);
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && overlay?.classList.contains('is-open')) {
+        e.stopImmediatePropagation();
+        close();
+      }
+    },
+    true
+  );
   return { open, close, isOpen: () => !!overlay?.classList.contains('is-open') };
 }
 

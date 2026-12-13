@@ -9,9 +9,7 @@ function decodeEntities(text) {
   return String(text || '').replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (whole, body) => {
     if (body.charCodeAt(0) === 35) {
       const code =
-        body[1] === 'x' || body[1] === 'X'
-          ? Number.parseInt(body.slice(2), 16)
-          : Number.parseInt(body.slice(1), 10);
+        body[1] === 'x' || body[1] === 'X' ? Number.parseInt(body.slice(2), 16) : Number.parseInt(body.slice(1), 10);
       return Number.isSafeInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     }
     const known = NAMED_ENTITIES[body.toLowerCase()];
@@ -38,7 +36,9 @@ function dirOf(filePath) {
 }
 
 function resolveZipPath(baseDir, href) {
-  let clean = String(href || '').split('#')[0].trim();
+  let clean = String(href || '')
+    .split('#')[0]
+    .trim();
   if (!clean) return '';
   try {
     clean = decodeURIComponent(clean);
@@ -93,10 +93,11 @@ export function parseSeriesFromTitle(title) {
  * Extract OPF metadata (title, author, summary) and cover image bytes from an EPUB buffer.
  */
 export function extractEpubMeta(buffer, fallbackFilename = '') {
-  const fallbackTitle = String(fallbackFilename || '')
-    .replace(/\.epub$/i, '')
-    .trim()
-    .slice(0, 120) || '未命名书籍';
+  const fallbackTitle =
+    String(fallbackFilename || '')
+      .replace(/\.epub$/i, '')
+      .trim()
+      .slice(0, 120) || '未命名书籍';
 
   let entries;
   try {

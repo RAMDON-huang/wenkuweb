@@ -3,8 +3,7 @@
 
 export const CHAPTER_RULE =
   /^(第[零〇一二三四五六七八九十百千万萬两兩0-9０-９]+[章节節回幕话話]|chapter\s+\d+|序章|序言|楔子|尾声|尾聲|后记|後記|番外)/i;
-export const VOLUME_RULE =
-  /^(第[零〇一二三四五六七八九十百千万萬两兩0-9０-９]+[卷部]|volume\s+\d+)/i;
+export const VOLUME_RULE = /^(第[零〇一二三四五六七八九十百千万萬两兩0-9０-９]+[卷部]|volume\s+\d+)/i;
 const DECORATED_HEADING = /^(={2,})\s*(.*?)\s*\1$/;
 
 export function defaultHeadingCandidate(line) {
@@ -23,7 +22,10 @@ export function classifyHeading(line) {
 }
 
 export function normalizeNewlines(text) {
-  return String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\u0000/g, '');
+  return String(text ?? '')
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/\u0000/g, '');
 }
 
 export function escapeXml(value) {

@@ -114,9 +114,8 @@ export function normalizeBookmarkRange(raw) {
     startOffset: offset(raw.startOffset),
     endParagraph: offset(raw.endParagraph),
     endOffset: offset(raw.endOffset),
-    contentRevision: typeof raw.contentRevision === 'string'
-      ? raw.contentRevision.slice(0, MAX_BOOKMARK_RANGE_REVISION)
-      : '',
+    contentRevision:
+      typeof raw.contentRevision === 'string' ? raw.contentRevision.slice(0, MAX_BOOKMARK_RANGE_REVISION) : '',
   };
 }
 
@@ -332,11 +331,7 @@ export function mergeShelf(profile, incomingIds, incomingRemoved, requestAt) {
     appliedTimes.push(addAt);
   }
 
-  const nextUpdatedAt = Math.max(
-    previousUpdatedAt,
-    requestAt,
-    ...(appliedTimes.length ? appliedTimes : [0])
-  );
+  const nextUpdatedAt = Math.max(previousUpdatedAt, requestAt, ...(appliedTimes.length ? appliedTimes : [0]));
   if (nextUpdatedAt > previousUpdatedAt) {
     profile.shelf.updatedAt = nextUpdatedAt;
     changed = true;
@@ -599,7 +594,10 @@ export function mergeBookMetaInto(target, incoming) {
     const current = plainObject(target[bookId]) ? target[bookId] : {};
     const previous = stableJson(current);
     const firstOpenedAt = finiteTimestamp(raw.firstOpenedAt);
-    if (firstOpenedAt && (!finiteTimestamp(current.firstOpenedAt) || firstOpenedAt < finiteTimestamp(current.firstOpenedAt))) {
+    if (
+      firstOpenedAt &&
+      (!finiteTimestamp(current.firstOpenedAt) || firstOpenedAt < finiteTimestamp(current.firstOpenedAt))
+    ) {
       current.firstOpenedAt = firstOpenedAt;
     }
     const completedAt = finiteTimestamp(raw.completedAt);
@@ -638,7 +636,9 @@ export function normalizeCompletion(raw, fallbackId) {
 
 export function mergeCompletionsInto(target, incoming) {
   if (!plainObject(incoming) && !Array.isArray(incoming)) return false;
-  const entries = Array.isArray(incoming) ? incoming : Object.entries(incoming).map(([id, value]) => ({ bookId: id, ...value }));
+  const entries = Array.isArray(incoming)
+    ? incoming
+    : Object.entries(incoming).map(([id, value]) => ({ bookId: id, ...value }));
   let changed = false;
   for (const raw of entries.slice(0, MAX_ACTIVITY_COMPLETIONS * 2)) {
     const completion = normalizeCompletion(raw);
@@ -670,7 +670,10 @@ export function mergeCompletionsInto(target, incoming) {
 export function mergeActivityExtras(profile, body, requestAt) {
   let changed = false;
   const firstOpenedAt = finiteTimestamp(body?.firstOpenedAt);
-  if (firstOpenedAt && (!Number(profile.activity.firstOpenedAt) || firstOpenedAt < Number(profile.activity.firstOpenedAt))) {
+  if (
+    firstOpenedAt &&
+    (!Number(profile.activity.firstOpenedAt) || firstOpenedAt < Number(profile.activity.firstOpenedAt))
+  ) {
     profile.activity.firstOpenedAt = firstOpenedAt;
     changed = true;
   }
@@ -697,11 +700,7 @@ export function mergeStatsSnapshot(profile, body, requestAt) {
     profile.stats.totalTurns = totalTurns;
     changed = true;
   }
-  const perBook = plainObject(body?.perBook)
-    ? body.perBook
-    : plainObject(body?.bookSeconds)
-      ? body.bookSeconds
-      : null;
+  const perBook = plainObject(body?.perBook) ? body.perBook : plainObject(body?.bookSeconds) ? body.bookSeconds : null;
   if (perBook) {
     for (const [rawBookId, rawSeconds] of Object.entries(perBook).slice(0, MAX_STATS_BOOKS)) {
       const bookId = safeBookId(rawBookId);
@@ -715,14 +714,17 @@ export function mergeStatsSnapshot(profile, body, requestAt) {
   if (mergeHourlyInto(profile.stats.hourlyByDay, body?.hourlyByDay)) changed = true;
   if (mergeStatsSessionsInto(profile.stats.statsSessions, body?.sessions)) changed = true;
   if (mergeBookMetaInto(profile.stats.bookMeta, body?.bookMeta)) changed = true;
-  if (body?.session !== undefined && mergeStatsSessionsInto(profile.stats.statsSessions, [body.session])) changed = true;
+  if (body?.session !== undefined && mergeStatsSessionsInto(profile.stats.statsSessions, [body.session]))
+    changed = true;
   if (changed) profile.stats.updatedAt = Math.max(Number(profile.stats.updatedAt) || 0, requestAt);
   return changed;
 }
 
 export function normalizeOrganizationCategory(raw) {
   if (!plainObject(raw)) return null;
-  const id = String(raw.id ?? '').trim().slice(0, 60);
+  const id = String(raw.id ?? '')
+    .trim()
+    .slice(0, 60);
   const name = stripControlChars(raw.name).replace(/\s+/g, ' ').trim().slice(0, 60);
   if (!id || !name) return null;
   const category = { id, name };
@@ -744,7 +746,8 @@ export function mergeOrganization(profile, body, requestAt) {
       const existing = byId.get(category.id);
       const at = finiteTimestamp(category.updatedAt) || requestAt;
       if (existing) {
-        if (stableJson({ ...existing, updatedAt: undefined }) === stableJson({ ...category, updatedAt: undefined })) continue;
+        if (stableJson({ ...existing, updatedAt: undefined }) === stableJson({ ...category, updatedAt: undefined }))
+          continue;
         if (at < (finiteTimestamp(existing.updatedAt) || 0)) continue;
       }
       byId.set(category.id, { id: category.id, name: category.name, updatedAt: at });
@@ -760,9 +763,14 @@ export function mergeOrganization(profile, body, requestAt) {
     for (const [rawBookId, raw] of Object.entries(body.bookCategories).slice(0, MAX_ORG_BOOK_CATEGORIES)) {
       const bookId = safeBookId(rawBookId);
       if (!bookId) continue;
-      const value = typeof raw === 'string' ? raw.trim().slice(0, 60) : plainObject(raw)
-        ? String(raw.value ?? raw.categoryId ?? raw.category ?? '').trim().slice(0, 60)
-        : null;
+      const value =
+        typeof raw === 'string'
+          ? raw.trim().slice(0, 60)
+          : plainObject(raw)
+            ? String(raw.value ?? raw.categoryId ?? raw.category ?? '')
+                .trim()
+                .slice(0, 60)
+            : null;
       if (value === null) continue;
       const at = finiteTimestamp(plainObject(raw) ? raw.updatedAt : 0) || requestAt;
       const existing = plainObject(org.bookCategories[bookId]) ? org.bookCategories[bookId] : null;
@@ -777,7 +785,9 @@ export function mergeOrganization(profile, body, requestAt) {
 
   const blockedEntries = Array.isArray(body?.blockedTags) ? body.blockedTags : [];
   for (const raw of blockedEntries.slice(0, MAX_ORG_BLOCKED_TAGS)) {
-    const tag = stripControlChars(typeof raw === 'string' ? raw : raw?.tag).trim().slice(0, 80);
+    const tag = stripControlChars(typeof raw === 'string' ? raw : raw?.tag)
+      .trim()
+      .slice(0, 80);
     if (!tag) continue;
     const at = finiteTimestamp(plainObject(raw) ? raw.updatedAt : 0) || requestAt;
     const existing = org.blockedTags[tag];
@@ -788,7 +798,9 @@ export function mergeOrganization(profile, body, requestAt) {
   }
   const removedTags = Array.isArray(body?.removedBlockedTags) ? body.removedBlockedTags : [];
   for (const raw of removedTags.slice(0, MAX_ORG_BLOCKED_TAGS)) {
-    const tag = stripControlChars(typeof raw === 'string' ? raw : raw?.tag).trim().slice(0, 80);
+    const tag = stripControlChars(typeof raw === 'string' ? raw : raw?.tag)
+      .trim()
+      .slice(0, 80);
     if (!tag) continue;
     const at = finiteTimestamp(plainObject(raw) ? raw.updatedAt : 0) || requestAt;
     const existing = org.blockedTags[tag];
@@ -800,7 +812,9 @@ export function mergeOrganization(profile, body, requestAt) {
   if (Array.isArray(body?.series)) {
     for (const raw of body.series.slice(0, MAX_ORG_SERIES)) {
       if (!plainObject(raw)) continue;
-      const id = String(raw.id ?? raw.key ?? '').trim().slice(0, 120);
+      const id = String(raw.id ?? raw.key ?? '')
+        .trim()
+        .slice(0, 120);
       if (!id) continue;
       const at = finiteTimestamp(raw.updatedAt) || requestAt;
       const existing = org.series[id];
@@ -813,7 +827,9 @@ export function mergeOrganization(profile, body, requestAt) {
     const keys = Object.keys(org.series);
     if (keys.length > MAX_ORG_SERIES) {
       keys
-        .sort((a, b) => (finiteTimestamp(org.series[a].updatedAt) || 0) - (finiteTimestamp(org.series[b].updatedAt) || 0))
+        .sort(
+          (a, b) => (finiteTimestamp(org.series[a].updatedAt) || 0) - (finiteTimestamp(org.series[b].updatedAt) || 0)
+        )
         .slice(0, keys.length - MAX_ORG_SERIES)
         .forEach((key) => delete org.series[key]);
       changed = true;
@@ -823,9 +839,11 @@ export function mergeOrganization(profile, body, requestAt) {
   if (Array.isArray(body?.recentSearches)) {
     const byQuery = new Map(org.recentSearches.map((entry) => [entry.query, entry]));
     for (const raw of body.recentSearches.slice(0, MAX_RECENT_SEARCHES * 2)) {
-      const query = stripControlChars(typeof raw === 'string' ? raw : raw?.query).trim().slice(0, MAX_RECENT_SEARCH_CHARS);
+      const query = stripControlChars(typeof raw === 'string' ? raw : raw?.query)
+        .trim()
+        .slice(0, MAX_RECENT_SEARCH_CHARS);
       if (!query) continue;
-      const at = finiteTimestamp(plainObject(raw) ? raw.at ?? raw.updatedAt : 0) || requestAt;
+      const at = finiteTimestamp(plainObject(raw) ? (raw.at ?? raw.updatedAt) : 0) || requestAt;
       const existing = byQuery.get(query);
       if (existing && at <= (finiteTimestamp(existing.at) || 0)) continue;
       byQuery.set(query, { query, at });
@@ -851,11 +869,12 @@ export function normalizeMoment(raw) {
     moment.completion = {};
     for (const key of ['bookId', 'title', 'author', 'cover', 'completedAt', 'seconds', 'percent']) {
       if (raw.completion[key] !== undefined) {
-        moment.completion[key] = typeof raw.completion[key] === 'string'
-          ? raw.completion[key].slice(0, 500)
-          : Number.isFinite(Number(raw.completion[key]))
-            ? Number(raw.completion[key])
-            : raw.completion[key];
+        moment.completion[key] =
+          typeof raw.completion[key] === 'string'
+            ? raw.completion[key].slice(0, 500)
+            : Number.isFinite(Number(raw.completion[key]))
+              ? Number(raw.completion[key])
+              : raw.completion[key];
       }
     }
   }
@@ -878,7 +897,8 @@ export function mergeMoments(profile, body, requestAt) {
         continue;
       }
       const previous = stableJson(existing);
-      if (moment.earnedAt && (!existing.earnedAt || moment.earnedAt < existing.earnedAt)) existing.earnedAt = moment.earnedAt;
+      if (moment.earnedAt && (!existing.earnedAt || moment.earnedAt < existing.earnedAt))
+        existing.earnedAt = moment.earnedAt;
       if (moment.kind && !existing.kind) existing.kind = moment.kind;
       if (moment.value !== undefined && !Number.isFinite(Number(existing.value))) existing.value = moment.value;
       if (moment.completion) {
@@ -889,7 +909,10 @@ export function mergeMoments(profile, body, requestAt) {
     const ids = Object.keys(target.moments);
     if (ids.length > MAX_MOMENTS) {
       ids
-        .sort((a, b) => (finiteTimestamp(target.moments[a].earnedAt) || 0) - (finiteTimestamp(target.moments[b].earnedAt) || 0))
+        .sort(
+          (a, b) =>
+            (finiteTimestamp(target.moments[a].earnedAt) || 0) - (finiteTimestamp(target.moments[b].earnedAt) || 0)
+        )
         .slice(0, ids.length - MAX_MOMENTS)
         .forEach((id) => delete target.moments[id]);
       changed = true;
@@ -898,7 +921,14 @@ export function mergeMoments(profile, body, requestAt) {
   const presented = body?.presentedIds ?? body?.presented;
   if (Array.isArray(presented)) {
     for (const raw of presented.slice(0, MAX_MOMENT_IDS)) {
-      const id = typeof raw === 'string' ? raw.trim().slice(0, 120) : plainObject(raw) ? String(raw.id ?? '').trim().slice(0, 120) : '';
+      const id =
+        typeof raw === 'string'
+          ? raw.trim().slice(0, 120)
+          : plainObject(raw)
+            ? String(raw.id ?? '')
+                .trim()
+                .slice(0, 120)
+            : '';
       if (!id) continue;
       if (target.presented[id]) continue;
       target.presented[id] = finiteTimestamp(plainObject(raw) ? raw.at : 0) || requestAt;
@@ -925,7 +955,9 @@ export function mergeMoments(profile, body, requestAt) {
 export function normalizePlacement(raw, fallbackBookId) {
   if (!plainObject(raw)) return null;
   const bookId = safeBookId(raw.bookId ?? fallbackBookId);
-  const id = String(raw.id ?? '').trim().slice(0, 120);
+  const id = String(raw.id ?? '')
+    .trim()
+    .slice(0, 120);
   if (!bookId || !id) return null;
   const placement = { id, bookId };
   for (const key of ['chapterId', 'paragraphIndex', 'imageIndex', 'occurrence']) {
@@ -969,7 +1001,14 @@ export function mergeIllustrations(profile, body, requestAt) {
       changed = true;
     }
     for (const raw of removed.slice(0, MAX_ILLUSTRATION_PLACEMENTS)) {
-      const id = typeof raw === 'string' ? raw.trim().slice(0, 120) : plainObject(raw) ? String(raw.id ?? '').trim().slice(0, 120) : '';
+      const id =
+        typeof raw === 'string'
+          ? raw.trim().slice(0, 120)
+          : plainObject(raw)
+            ? String(raw.id ?? '')
+                .trim()
+                .slice(0, 120)
+            : '';
       if (!id) continue;
       const at = finiteTimestamp(plainObject(raw) ? raw.updatedAt : 0) || requestAt;
       const removedAt = finiteTimestamp(bucket.removed[id]) || 0;
@@ -983,7 +1022,10 @@ export function mergeIllustrations(profile, body, requestAt) {
     const ids = Object.keys(bucket.items);
     if (ids.length > MAX_ILLUSTRATION_PLACEMENTS) {
       ids
-        .sort((a, b) => (finiteTimestamp(bucket.items[a].updatedAt) || 0) - (finiteTimestamp(bucket.items[b].updatedAt) || 0))
+        .sort(
+          (a, b) =>
+            (finiteTimestamp(bucket.items[a].updatedAt) || 0) - (finiteTimestamp(bucket.items[b].updatedAt) || 0)
+        )
         .slice(0, ids.length - MAX_ILLUSTRATION_PLACEMENTS)
         .forEach((id) => delete bucket.items[id]);
       changed = true;
@@ -1011,14 +1053,16 @@ export function mergePrefs(profile, body, requestAt) {
     changed = true;
   }
   if (Object.keys(target.values).length > MAX_PREFS_KEYS) {
-    const keys = Object.keys(target.values)
-      .sort((a, b) => (finiteTimestamp(target.values[a].updatedAt) || 0) - (finiteTimestamp(target.values[b].updatedAt) || 0));
+    const keys = Object.keys(target.values).sort(
+      (a, b) => (finiteTimestamp(target.values[a].updatedAt) || 0) - (finiteTimestamp(target.values[b].updatedAt) || 0)
+    );
     while (keys.length > MAX_PREFS_KEYS) delete target.values[keys.shift()];
     changed = true;
   }
   if (jsonBytes(prefsView(profile).prefs) > MAX_PREFS_BYTES) {
-    const keys = Object.keys(target.values)
-      .sort((a, b) => (finiteTimestamp(target.values[a].updatedAt) || 0) - (finiteTimestamp(target.values[b].updatedAt) || 0));
+    const keys = Object.keys(target.values).sort(
+      (a, b) => (finiteTimestamp(target.values[a].updatedAt) || 0) - (finiteTimestamp(target.values[b].updatedAt) || 0)
+    );
     while (keys.length && jsonBytes(prefsView(profile).prefs) > MAX_PREFS_BYTES) delete target.values[keys.shift()];
     changed = true;
   }

@@ -37,7 +37,10 @@ export function createActivityLog({ file, maxEntries = 2000, logger = console } 
           const entries = await readAll();
           await fsp.writeFile(
             file,
-            entries.slice(-maxEntries).map((e) => JSON.stringify(e)).join('\n') + '\n',
+            entries
+              .slice(-maxEntries)
+              .map((e) => JSON.stringify(e))
+              .join('\n') + '\n',
             'utf8'
           );
         }

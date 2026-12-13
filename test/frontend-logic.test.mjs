@@ -30,7 +30,12 @@ test('public/js/series-groups: parseVolume, groupBooks, stitchSeriesChapters, an
 
   const books = [
     { id: 'b2', title: '狼与香辛料 第2卷', author: '支仓冻砂', chapters: [{ label: '序' }, { label: '一' }] },
-    { id: 'b1', title: '狼与香辛料 第1卷', author: '支仓冻砂', chapters: [{ label: '序' }, { label: '一' }, { label: '二' }] },
+    {
+      id: 'b1',
+      title: '狼与香辛料 第1卷',
+      author: '支仓冻砂',
+      chapters: [{ label: '序' }, { label: '一' }, { label: '二' }],
+    },
     { id: 'b3', title: '独立短篇集', author: '其他作者' },
   ];
   const grouped = groupBooks(books);

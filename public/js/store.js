@@ -63,8 +63,8 @@ export const DEFAULT_APP_PREFS = {
   },
   appearance: {
     themeMode: 'system', // 'system' | 'light' | 'dark'
-    language: 'zh-CN',  // 'zh-CN' | 'zh-TW'
-    appFont: 'system',  // 'system' | 'serif' | 'sans'
+    language: 'zh-CN', // 'zh-CN' | 'zh-TW'
+    appFont: 'system', // 'system' | 'serif' | 'sans'
   },
   effects: {
     glassBlur: 8,
@@ -124,44 +124,44 @@ export const DEFAULT_COLLECTION_PREFS = {
     status: 'all',
     sort: 'added',
   },
-  categories: [],     // [{ id, name }]
+  categories: [], // [{ id, name }]
   bookCategories: {}, // { bookId: catId }
 };
 
 export const DEFAULT_THEME_STATE = {
   source: 'custom', // 'original' | 'system' | 'custom'
-  seed: '#547D98',  // discovery.png 实证「浅海」
+  seed: '#547D98', // discovery.png 实证「浅海」
   dark: false,
   iconMonet: true,
 };
 
 export const DEFAULT_READER_SETTINGS = {
-  theme: 'system',          // 'system' | 'milk' | 'parchment' | 'sage' | 'night'
-  font: 'serif',            // 默认书卷衬线（与 reader.png 一致），支持 'system' | 'serif' | 'sans'
-  size: 19,                 // 10..27
-  lh: 1.72,                 // 1.3..2.2
-  ls: 0.1,                  // -0.5..3.0
-  gap: 12,                  // 0..32
-  margin: 26,               // 左右同步基准 0..80
+  theme: 'system', // 'system' | 'milk' | 'parchment' | 'sage' | 'night'
+  font: 'serif', // 默认书卷衬线（与 reader.png 一致），支持 'system' | 'serif' | 'sans'
+  size: 19, // 10..27
+  lh: 1.72, // 1.3..2.2
+  ls: 0.1, // -0.5..3.0
+  gap: 12, // 0..32
+  margin: 26, // 左右同步基准 0..80
   marginL: 26,
   marginR: 26,
   marginT: 8,
   marginB: 8,
   marginY: 8,
-  indent: false,            // 默认无首行缩进
+  indent: false, // 默认无首行缩进
   justify: false,
-  weight: 400,              // 400 | 500 | 600
-  flow: 'paginated',        // 'paginated' | 'scrolled'
-  writingMode: 'horizontal',// 'horizontal' | 'vertical'
+  weight: 400, // 400 | 500 | 600
+  flow: 'paginated', // 'paginated' | 'scrolled'
+  writingMode: 'horizontal', // 'horizontal' | 'vertical'
   latinOrientation: 'sideways', // 'sideways' | 'upright'
-  effect: 'slide',          // 'staggered' | 'slide' | 'cover' | 'paper' | 'fade' | 'none'
-  speed: 1,                 // 1.35 | 1 | 0.7
+  effect: 'slide', // 'staggered' | 'slide' | 'cover' | 'paper' | 'fade' | 'none'
+  speed: 1, // 1.35 | 1 | 0.7
   tapPaging: true,
-  tapLayout: 'standard',    // 'standard' | 'rightHand' | 'leftHand'
+  tapLayout: 'standard', // 'standard' | 'rightHand' | 'leftHand'
   tapBothSidesNext: false,
   volumePaging: true,
-  autoScrollSpeed: 24,      // 8..80 px/s，默认 24
-  ttsRate: 1.0,             // 0.6..2.0
+  autoScrollSpeed: 24, // 8..80 px/s，默认 24
+  ttsRate: 1.0, // 0.6..2.0
 };
 
 function readJson(key, fallback) {
@@ -199,7 +199,7 @@ export function saveThemeState(patch) {
   const next = { ...getThemeState(), ...patch };
   writeJson(KEYS.theme, next);
   try {
-    localStorage.setItem(KEYS.seed, next.source === 'original' ? '' : (next.seed || DEFAULT_THEME_STATE.seed));
+    localStorage.setItem(KEYS.seed, next.source === 'original' ? '' : next.seed || DEFAULT_THEME_STATE.seed);
   } catch {}
   return next;
 }
@@ -311,7 +311,8 @@ export function cacheLibraryBooks(books = []) {
       category: String(book.category || ''),
       summary: String(book.summary || book.description || '').slice(0, 400),
       tags: Array.isArray(book.tags) ? book.tags.filter((tag) => typeof tag === 'string').slice(0, 30) : [],
-      progress: book.progress && typeof book.progress === 'object' ? { percent: Number(book.progress.percent) || 0 } : null,
+      progress:
+        book.progress && typeof book.progress === 'object' ? { percent: Number(book.progress.percent) || 0 } : null,
     }));
   writeJson(KEYS.libraryCache, { at: Date.now(), books: list });
   return list;
@@ -327,8 +328,7 @@ export function recordHistory(entry, { preserveVisitedAt = false } = {}) {
   if (!entry?.bookId) return [];
   const list = getHistory().filter((it) => it.bookId !== entry.bookId);
   const percent = Number(entry.percent || 0);
-  const visitedAt =
-    preserveVisitedAt && Number(entry.visitedAt) > 0 ? Number(entry.visitedAt) : Date.now();
+  const visitedAt = preserveVisitedAt && Number(entry.visitedAt) > 0 ? Number(entry.visitedAt) : Date.now();
   list.unshift({
     bookId: entry.bookId,
     title: entry.title || '未命名',
@@ -484,7 +484,13 @@ export function libraryBookmarks(list = null) {
   const seen = new Map();
   for (const item of source) {
     if (!item || item.bookId === undefined || item.bookId === null) continue;
-    const key = [item.bookId, item.chapterIndex ?? 0, item.paragraphIndex ?? 0, item.textOffset ?? 0, item.quote || ''].join('|');
+    const key = [
+      item.bookId,
+      item.chapterIndex ?? 0,
+      item.paragraphIndex ?? 0,
+      item.textOffset ?? 0,
+      item.quote || '',
+    ].join('|');
     const prev = seen.get(key);
     if (!prev || Number(item.createdAt || 0) >= Number(prev.createdAt || 0)) seen.set(key, item);
   }
@@ -528,8 +534,12 @@ export function updateBookmark(id, patch = {}) {
     const merged = { ...item };
     if (patch.note !== undefined) merged.note = String(patch.note || '').slice(0, 400);
     if (patch.quote !== undefined) merged.quote = String(patch.quote || '').slice(0, 1400);
-    if (patch.style !== undefined && ['bookmark', 'highlight', 'note'].includes(patch.style)) merged.style = patch.style;
-    if (patch.category !== undefined) merged.category = String(patch.category || '').trim().slice(0, 30);
+    if (patch.style !== undefined && ['bookmark', 'highlight', 'note'].includes(patch.style))
+      merged.style = patch.style;
+    if (patch.category !== undefined)
+      merged.category = String(patch.category || '')
+        .trim()
+        .slice(0, 30);
     return merged;
   });
   writeJson(KEYS.bookmarks, next);
@@ -557,8 +567,7 @@ export const TOUCH_GRID = Object.freeze({
 const TOUCH_ORIENTATIONS = ['portrait', 'landscape'];
 
 const emptyHourly = () => new Array(24).fill(0);
-const emptyTouchGrid = () =>
-  new Array(TOUCH_GRID.cellCount).fill(0).map((v) => v);
+const emptyTouchGrid = () => new Array(TOUCH_GRID.cellCount).fill(0).map((v) => v);
 
 function statsDayKey(ms = Date.now()) {
   return new Date(ms).toISOString().slice(0, 10);
@@ -650,7 +659,8 @@ function normalizeTouchMap(raw) {
   return {
     version: 1,
     enabled: src.enabled !== false,
-    startedAt: Number(src.startedAt) > 0 ? Number(src.startedAt) : src.startedAt ? Date.parse(src.startedAt) || null : null,
+    startedAt:
+      Number(src.startedAt) > 0 ? Number(src.startedAt) : src.startedAt ? Date.parse(src.startedAt) || null : null,
     portrait: grid(src.portrait),
     landscape: grid(src.landscape),
   };
@@ -700,8 +710,7 @@ export function touchRecord(xRatio, yRatio, orientation = 'auto') {
   if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x >= 1 || y < 0 || y >= 1) return map;
   let target = orientation;
   if (!TOUCH_ORIENTATIONS.includes(target)) {
-    target =
-      typeof window !== 'undefined' && window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+    target = typeof window !== 'undefined' && window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
   }
   const { columns, rows } = TOUCH_GRID[target];
   const index = Math.floor(y * rows) * columns + Math.floor(x * columns);
@@ -841,8 +850,7 @@ export function recordReadingSeconds(bookId, seconds = 1) {
 
   const hourDay =
     s.hourlyByDay[day] && typeof s.hourlyByDay[day] === 'object' ? s.hourlyByDay[day] : (s.hourlyByDay[day] = {});
-  const hourBucket =
-    hourDay[hour] && typeof hourDay[hour] === 'object' ? hourDay[hour] : (hourDay[hour] = {});
+  const hourBucket = hourDay[hour] && typeof hourDay[hour] === 'object' ? hourDay[hour] : (hourDay[hour] = {});
   const hourKey = key || '_';
   hourBucket[hourKey] = (hourBucket[hourKey] || 0) + sec;
 
@@ -1051,9 +1059,7 @@ export function saveAppPrefs(patch = {}) {
       ? {
           ...cur.effects,
           ...patch.effects,
-          lowPerf: patch.effects.lowPerf
-            ? { ...cur.effects.lowPerf, ...patch.effects.lowPerf }
-            : cur.effects.lowPerf,
+          lowPerf: patch.effects.lowPerf ? { ...cur.effects.lowPerf, ...patch.effects.lowPerf } : cur.effects.lowPerf,
         }
       : cur.effects,
   };
@@ -1085,7 +1091,8 @@ export function getCollectionPrefs() {
     shelf: { ...DEFAULT_COLLECTION_PREFS.shelf, ...(saved?.shelf || {}) },
     local: { ...DEFAULT_COLLECTION_PREFS.local, ...(saved?.local || {}) },
     categories: Array.isArray(saved?.categories) ? saved.categories : [],
-    bookCategories: saved?.bookCategories && typeof saved.bookCategories === 'object' ? { ...saved.bookCategories } : {},
+    bookCategories:
+      saved?.bookCategories && typeof saved.bookCategories === 'object' ? { ...saved.bookCategories } : {},
   };
 }
 
@@ -1111,7 +1118,9 @@ export function getCategories() {
 }
 
 export function createCategory(name) {
-  const clean = String(name || '').trim().slice(0, 24);
+  const clean = String(name || '')
+    .trim()
+    .slice(0, 24);
   if (!clean) return null;
   const cur = getCollectionPrefs();
   if (cur.categories.some((c) => c.name === clean)) return cur.categories.find((c) => c.name === clean);
@@ -1121,7 +1130,9 @@ export function createCategory(name) {
 }
 
 export function renameCategory(catId, newName) {
-  const clean = String(newName || '').trim().slice(0, 24);
+  const clean = String(newName || '')
+    .trim()
+    .slice(0, 24);
   if (!clean) return false;
   const cur = getCollectionPrefs();
   const next = cur.categories.map((c) => (c.id === catId ? { ...c, name: clean } : c));
@@ -1166,7 +1177,10 @@ export function autoCategorizeByAuthor(books = []) {
     if (!author || author === '佚名') continue;
     let cat = nextCats.find((c) => c.name === author);
     if (!cat) {
-      cat = { id: 'cat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5), name: author.slice(0, 24) };
+      cat = {
+        id: 'cat_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+        name: author.slice(0, 24),
+      };
       nextCats.push(cat);
       added += 1;
     }
@@ -1210,7 +1224,10 @@ export function getStatsRange() {
 export function saveStatsRange(patch = {}) {
   const cur = getStatsRange();
   const next = {
-    period: patch.period !== undefined && STATS_RANGE_PERIODS.includes(Number(patch.period)) ? Number(patch.period) : cur.period,
+    period:
+      patch.period !== undefined && STATS_RANGE_PERIODS.includes(Number(patch.period))
+        ? Number(patch.period)
+        : cur.period,
     from: patch.from !== undefined ? (dayKeyValid(patch.from) ? patch.from : null) : cur.from,
     until: patch.until !== undefined ? (dayKeyValid(patch.until) ? patch.until : null) : cur.until,
   };
@@ -1242,7 +1259,15 @@ export function saveStatsView(patch = {}) {
   return next;
 }
 
-export const REPORT_MODULES = Object.freeze(['rhythm', 'days', 'calendar', 'books', 'progress', 'collection', 'excerpts']);
+export const REPORT_MODULES = Object.freeze([
+  'rhythm',
+  'days',
+  'calendar',
+  'books',
+  'progress',
+  'collection',
+  'excerpts',
+]);
 export const REPORT_PALETTES = Object.freeze(['pine', 'vermilion', 'blue', 'plum']);
 export const REPORT_BOOK_LIMITS = Object.freeze([3, 5, 10, 20]);
 export const REPORT_TEMPLATES = Object.freeze([
@@ -1313,7 +1338,8 @@ export function saveReportOptions(patch = {}) {
   const next = { ...cur };
   if (patch.template !== undefined && REPORT_TEMPLATES.includes(patch.template)) next.template = patch.template;
   if (patch.palette !== undefined && REPORT_PALETTES.includes(patch.palette)) next.palette = patch.palette;
-  if (patch.period !== undefined && STATS_RANGE_PERIODS.includes(Number(patch.period))) next.period = Number(patch.period);
+  if (patch.period !== undefined && STATS_RANGE_PERIODS.includes(Number(patch.period)))
+    next.period = Number(patch.period);
   if (patch.from !== undefined) next.from = dayKeyValid(patch.from) ? patch.from : null;
   if (patch.until !== undefined) next.until = dayKeyValid(patch.until) ? patch.until : null;
   if (patch.clearDates) {
@@ -1411,7 +1437,9 @@ export function saveReadingMoments(state) {
     version: 1,
     startedAt: Number(state?.startedAt) > 0 ? Number(state.startedAt) : cur.startedAt,
     moments: state?.moments && typeof state.moments === 'object' ? state.moments : cur.moments,
-    presented: Array.isArray(state?.presented) ? [...new Set(state.presented.filter((id) => typeof id === 'string'))] : cur.presented,
+    presented: Array.isArray(state?.presented)
+      ? [...new Set(state.presented.filter((id) => typeof id === 'string'))]
+      : cur.presented,
     prefs: { ...cur.prefs, ...(state?.prefs || {}) },
   };
   writeJson(KEYS.readingMoments, next);

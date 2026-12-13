@@ -24,7 +24,7 @@ import {
 } from './store.js';
 
 const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const wkCode = (id) => 'WK-' + String(id).replace(/-/g, '').slice(0, 5).toUpperCase();
 
 /* ---------------- 面板下拉关闭手势（3.3.2-3：整面可拖 / 420ms 回弹 / >550px*s^-1 或 >24% 高） ---------------- */
@@ -64,9 +64,7 @@ function animateSheetPanel(panel, fromY, durationMs, { curve = SHEET_MOTION.ente
     frames = [{ transform: make(0) }, { transform: make(1) }];
   }
   const anim = panel.animate(frames, { duration: durationMs, easing: curve, fill: 'both' });
-  anim.finished
-    .then(() => anim.cancel())
-    .catch(() => {});
+  anim.finished.then(() => anim.cancel()).catch(() => {});
   return anim;
 }
 
@@ -182,7 +180,14 @@ const SHEET_OPEN_GUARD_MS = 360;
 // 当前存活的抽屉（同一时刻只保留一个，避免关闭动画期间叠层、按钮引用过期）
 const liveSheets = new Set();
 
-export function showJellySheet({ code = 'ARCHIVE / SHEET', title = '', heightFactor = 0.72, headerExtraHtml = '', renderBody, onClose }) {
+export function showJellySheet({
+  code = 'ARCHIVE / SHEET',
+  title = '',
+  heightFactor = 0.72,
+  headerExtraHtml = '',
+  renderBody,
+  onClose,
+}) {
   // 幂等清理：任何已打开/正在关闭的同类抽屉先立即移除，保证 body 里最多一个遮罩，
   // 也保证后续 document.querySelector('.wk-sheet-backdrop') 永远拿到当前抽屉。
   for (const prev of [...liveSheets]) {
@@ -260,12 +265,15 @@ export function showJellySheet({ code = 'ARCHIVE / SHEET', title = '', heightFac
       ...(window.__wkSheetMotion || {}),
       lastClose: { at: performance.now(), durationMs: sheetReducedMotion() ? 0 : SHEET_MOTION.closeMs },
     };
-    closeTimer = setTimeout(() => {
-      closeTimer = 0;
-      backdrop.remove();
-      liveSheets.delete(handle);
-      onClose?.();
-    }, sheetReducedMotion() ? 40 : SHEET_MOTION.closeMs + 20);
+    closeTimer = setTimeout(
+      () => {
+        closeTimer = 0;
+        backdrop.remove();
+        liveSheets.delete(handle);
+        onClose?.();
+      },
+      sheetReducedMotion() ? 40 : SHEET_MOTION.closeMs + 20
+    );
   };
   const handle = { close };
 
@@ -667,10 +675,7 @@ const VIEW_MODES_COMMON = [
   { id: 'shelfGrid', label: '立体书架 + 宫格' },
   { id: 'grid', label: '纯宫格' },
 ];
-const VIEW_MODES_DISCOVER = [
-  { id: 'shelf', label: '立体书架（默认）' },
-  ...VIEW_MODES_COMMON,
-];
+const VIEW_MODES_DISCOVER = [{ id: 'shelf', label: '立体书架（默认）' }, ...VIEW_MODES_COMMON];
 const GRID_DENSITIES = [
   { id: 'auto', label: '自动' },
   { id: 'compact', label: '紧凑 (4列)' },
@@ -857,14 +862,16 @@ export function openRegionFilterSheet({ scope = 'shelf', region = 'list', onChan
           <div class="wk-sheet-subhead">阅读范围</div>
           <div class="wk-choice-group" style="${following ? 'opacity:0.5;pointer-events:none;' : ''}">
             ${STATUS_OPTS.map(
-              (o) => `<button class="wk-choice-chip${curStatus === o.id ? ' is-on' : ''}" data-st="${o.id}">${o.label}</button>`
+              (o) =>
+                `<button class="wk-choice-chip${curStatus === o.id ? ' is-on' : ''}" data-st="${o.id}">${o.label}</button>`
             ).join('')}
           </div>
           <div class="wk-sheet-divider"></div>
           <div class="wk-sheet-subhead">排序方式</div>
           <div class="wk-choice-group" style="${following ? 'opacity:0.5;pointer-events:none;' : ''}">
             ${SORT_OPTS.map(
-              (o) => `<button class="wk-choice-chip${curSort === o.id ? ' is-on' : ''}" data-sort="${o.id}">${o.label}</button>`
+              (o) =>
+                `<button class="wk-choice-chip${curSort === o.id ? ' is-on' : ''}" data-sort="${o.id}">${o.label}</button>`
             ).join('')}
           </div>
         `;
@@ -1037,8 +1044,7 @@ export function openBookOrganizeSheet({
   onDeleteBook,
 }) {
   if (!book) return;
-  const detectedVolumes =
-    Array.isArray(suggestedVolumes) && suggestedVolumes.length > 1 ? suggestedVolumes : [];
+  const detectedVolumes = Array.isArray(suggestedVolumes) && suggestedVolumes.length > 1 ? suggestedVolumes : [];
   showJellySheet({
     code: scope === 'local' ? 'LOCAL / ORGANIZE' : 'SHELF / ORGANIZE',
     title: book.title,
@@ -1069,7 +1075,8 @@ export function openBookOrganizeSheet({
             <button class="wk-choice-chip${curCat === 'uncategorized' ? ' is-on' : ''}" data-movecat="uncategorized">未分类</button>
             ${cats
               .map(
-                (c) => `<button class="wk-choice-chip${curCat === c.id ? ' is-on' : ''}" data-movecat="${c.id}">${esc(c.name)}</button>`
+                (c) =>
+                  `<button class="wk-choice-chip${curCat === c.id ? ' is-on' : ''}" data-movecat="${c.id}">${esc(c.name)}</button>`
               )
               .join('')}
             <button class="wk-choice-chip" id="orgNewCatBtn">＋ 新建分类</button>
@@ -1195,7 +1202,10 @@ export function openBookOrganizeSheet({
 
         body.querySelector('#orgMergeBtn')?.addEventListener('click', () => {
           close();
-          onStartMergeSelect?.(book.id, detectedVolumes.map((v) => v.id));
+          onStartMergeSelect?.(
+            book.id,
+            detectedVolumes.map((v) => v.id)
+          );
         });
 
         body.querySelector('#orgDeleteBtn')?.addEventListener('click', async () => {
@@ -1450,7 +1460,7 @@ function cnNumber(raw = '') {
     } else if (ch === '十' || ch === '百' || ch === '千' || ch === '万' || ch === '萬') {
       const unit = { 十: 10, 百: 100, 千: 1000, 万: 10000, 萬: 10000 }[ch];
       if (unit === 10000) {
-        total = (total + (section + digit) * unit) || unit;
+        total = total + (section + digit) * unit || unit;
         section = 0;
         digit = 0;
       } else {
@@ -1514,7 +1524,13 @@ const TXT_PREVIEW_LIMIT = 6;
  * TXT 导入前的「章节识别」步骤：自定义正则、实时命中数与前几条标题预览。
  * onConfirm 只收表达式字符串；取消/关闭返回 null。
  */
-export function openTxtChapterSheet({ fileName = '', lines = [], defaultRule = TXT_DEFAULT_CHAPTER_RULE, volumeRule = TXT_DEFAULT_VOLUME_RULE, truncated = false } = {}) {
+export function openTxtChapterSheet({
+  fileName = '',
+  lines = [],
+  defaultRule = TXT_DEFAULT_CHAPTER_RULE,
+  volumeRule = TXT_DEFAULT_VOLUME_RULE,
+  truncated = false,
+} = {}) {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value) => {

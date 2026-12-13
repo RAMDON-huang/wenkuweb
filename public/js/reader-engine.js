@@ -413,12 +413,16 @@ export class ReaderEngine {
     this.host.innerHTML = '';
     this.scroller = document.createElement('div');
     this.scroller.className = 'r-scroller';
-    this.scroller.addEventListener('scroll', () => {
-      if (this.settings?.flow === 'paginated' && this.settings?.writingMode !== 'vertical') {
-        if (this.scroller.scrollLeft !== 0) this.scroller.scrollLeft = 0;
-        if (this.scroller.scrollTop !== 0) this.scroller.scrollTop = 0;
-      }
-    }, { passive: true });
+    this.scroller.addEventListener(
+      'scroll',
+      () => {
+        if (this.settings?.flow === 'paginated' && this.settings?.writingMode !== 'vertical') {
+          if (this.scroller.scrollLeft !== 0) this.scroller.scrollLeft = 0;
+          if (this.scroller.scrollTop !== 0) this.scroller.scrollTop = 0;
+        }
+      },
+      { passive: true }
+    );
     this.flow = document.createElement('div');
     this.flow.className = 'r-flow';
     this.scroller.appendChild(this.flow);
@@ -458,7 +462,6 @@ export class ReaderEngine {
     if (!data?.notes?.length) return null;
     return data.notes.find((n) => n.id === id || n.href === `#${id}`) || null;
   }
-
 
   async loadBook(arrayBuffer) {
     this.destroyUrls();
@@ -572,13 +575,7 @@ export class ReaderEngine {
         );
       } else {
         const tag =
-          b.type === 'h'
-            ? /^h[1-6]$/.test(b.tag || '')
-              ? b.tag
-              : 'h2'
-            : b.type === 'quote'
-              ? 'blockquote'
-              : 'p';
+          b.type === 'h' ? (/^h[1-6]$/.test(b.tag || '') ? b.tag : 'h2') : b.type === 'quote' ? 'blockquote' : 'p';
         const inner = b.html ? b.html : escText(b.text || '');
         if (inner) out.push(`<${tag}>${inner}</${tag}>`);
       }
@@ -676,9 +673,7 @@ export class ReaderEngine {
       const source = ch && typeof ch === 'object' ? ch : { text: String(ch || '') };
       const title = String(source.title || source.chapterTitle || source.label || '').trim() || `第 ${idx + 1} 章`;
       const sourceBookId =
-        kind === 'series'
-          ? String(source.bookId || '')
-          : String(source.bookId || payloadBookId || '');
+        kind === 'series' ? String(source.bookId || '') : String(source.bookId || payloadBookId || '');
       return {
         index: idx,
         id: `local-${kind}-${idx + 1}`,
@@ -812,7 +807,11 @@ export class ReaderEngine {
     const zip = epub?.book?.archive?.zip;
     if (!zip) return '';
     const opfDir = String(epub.book?.path?.directory || '').replace(/^\/+|\/+$/g, '');
-    const clean = decodeURIComponent(String(href || '').split('#')[0].split('?')[0]).replace(/^\/+/, '');
+    const clean = decodeURIComponent(
+      String(href || '')
+        .split('#')[0]
+        .split('?')[0]
+    ).replace(/^\/+/, '');
     const candidates = [clean];
     if (opfDir) candidates.push(this._resolveZipPath(opfDir, clean));
     const files = Object.keys(zip.files || {});
@@ -938,7 +937,9 @@ export class ReaderEngine {
         targetDoc.getElementById(rawId) ||
         [...targetDoc.querySelectorAll('[id]')].find((el) => el.getAttribute('id') === rawId);
       if (!target) continue;
-      const text = String(target.textContent || '').replace(/\s+/g, ' ').trim();
+      const text = String(target.textContent || '')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (!text) continue;
       let noteId = rawId;
       if (doc.getElementById(noteId)) noteId = `${rawId}-x${inlined + 1}`;
@@ -974,9 +975,7 @@ export class ReaderEngine {
         }
       }
       // resources.replacementUrls 可能与 archive.urlCache 指向同一批 URL；只补不在其中的。
-      const replacementUrls = Array.isArray(book.resources?.replacementUrls)
-        ? book.resources.replacementUrls
-        : [];
+      const replacementUrls = Array.isArray(book.resources?.replacementUrls) ? book.resources.replacementUrls : [];
       for (const url of replacementUrls) {
         if (typeof url !== 'string' || !url.startsWith('blob:') || archiveUrls.has(url)) continue;
         try {
@@ -1004,7 +1003,9 @@ export class ReaderEngine {
 
   destroyUrls() {
     for (const u of this.blobUrls) {
-      try { URL.revokeObjectURL(u); } catch {}
+      try {
+        URL.revokeObjectURL(u);
+      } catch {}
     }
     this.blobUrls.clear();
     this.imageUrlCache?.clear();
@@ -1177,7 +1178,15 @@ export class ReaderEngine {
         progress: new ReaderSourceProgress([empty]),
         rubies: [],
         notes: [],
-        stats: { styleKept: 0, blockCount: 1, rubyCount: 0, noteCount: 0, ruleCount: 0, indentDisabled: 0, breakCount: 0 },
+        stats: {
+          styleKept: 0,
+          blockCount: 1,
+          rubyCount: 0,
+          noteCount: 0,
+          ruleCount: 0,
+          indentDisabled: 0,
+          breakCount: 0,
+        },
         headingDuplicate: false,
       };
     }
@@ -1232,7 +1241,7 @@ export class ReaderEngine {
 
     // 解析内嵌图片（含 <img> 及 <svg><image xlink:href/href>）成 Blob URL
     // 纯文本降级（local 且无原始 EPUB）没有 zip 上下文，跳过图片解析。
-    const imgs = (ch.isStructured || (ch.isLocal && !localEpub)) ? [] : [...doc.querySelectorAll('img, image')];
+    const imgs = ch.isStructured || (ch.isLocal && !localEpub) ? [] : [...doc.querySelectorAll('img, image')];
     let blobImageCount = 0;
     for (const img of imgs) {
       const isSvgImg = img.tagName.toLowerCase() === 'image';
@@ -1278,13 +1287,19 @@ export class ReaderEngine {
     }
 
     // ---- spec 4.2-1：保留原书布局 CSS（57 项白名单），不再粗暴删除 ----
-    const externalCss = ch.isStructured ? [] : await this._loadLinkedStylesheets(doc, baseDir, localEpub?.book || null, localEpub?.bookId || '');
+    const externalCss = ch.isStructured
+      ? []
+      : await this._loadLinkedStylesheets(doc, baseDir, localEpub?.book || null, localEpub?.bookId || '');
     const rules = collectStyleRules(doc, externalCss);
     const inlineStats = filterInlineStyles(doc.body || doc.documentElement);
     const ruleStats = applyStyleRules(doc.body || doc.documentElement, rules);
     // 作者内联声明重新写回，保证 inline > 样式表（与浏览器级联一致）
     const reapplied = reapplyAuthorInlineStyles(doc.body || doc.documentElement);
-    doc.querySelectorAll('script, style, link, iframe, object, embed, frame, frameset, base, meta, form, input, button, textarea, select, noscript, template').forEach((n) => n.remove());
+    doc
+      .querySelectorAll(
+        'script, style, link, iframe, object, embed, frame, frameset, base, meta, form, input, button, textarea, select, noscript, template'
+      )
+      .forEach((n) => n.remove());
     const rootNode = doc.body || doc.documentElement;
     if (rootNode) {
       for (const el of [rootNode, ...rootNode.querySelectorAll('*')]) {
@@ -1294,8 +1309,17 @@ export class ReaderEngine {
             el.removeAttribute(attr.name);
             continue;
           }
-          if (name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action' || name === 'poster' || name === 'data') {
-            const val = String(attr.value || '').replace(/[\u0000-\u001F\u007F\s]+/g, '').toLowerCase();
+          if (
+            name === 'href' ||
+            name === 'src' ||
+            name === 'xlink:href' ||
+            name === 'action' ||
+            name === 'poster' ||
+            name === 'data'
+          ) {
+            const val = String(attr.value || '')
+              .replace(/[\u0000-\u001F\u007F\s]+/g, '')
+              .toLowerCase();
             if (val.startsWith('javascript:') || val.startsWith('vbscript:') || val.startsWith('data:text/html')) {
               el.removeAttribute(attr.name);
             }
@@ -1347,7 +1371,9 @@ export class ReaderEngine {
 
   /** 本机书纯文本 → 段落 HTML（local-db 用空行分隔段落；段内单行用 <br> 保留）。 */
   _localTextToHtml(text = '') {
-    const clean = String(text || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
+    const clean = String(text || '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/\u00a0/g, ' ');
     const paras = clean
       .split(/\n{2,}/)
       .map((part) => part.trim())
@@ -1664,10 +1690,7 @@ export class ReaderEngine {
     this.scroller.style.setProperty('--wk-spread-bleed-r', `${spreadActive ? spreadBleedR : 0}px`);
     // 装订线画在“屏幕坐标系”的 scroller 上：.r-flow 每翻一屏会平移 pageAdvance，
     // 若把背景挂在 flow 上，平移后其绘制盒会移出视口（实测第 2 屏起分隔线消失）。
-    this.scroller.style.setProperty(
-      '--wk-gutter-center-screen',
-      `${spreadActive ? spreadGutterCenter : 0}px`
-    );
+    this.scroller.style.setProperty('--wk-gutter-center-screen', `${spreadActive ? spreadGutterCenter : 0}px`);
 
     this._measurePages();
   }
@@ -1734,7 +1757,8 @@ export class ReaderEngine {
       this.flow.style.transform = `translate3d(${-Math.round(this.pageIndex * this.pageAdvance)}px, 0, 0)`;
     } else {
       const totalW = this.flow.scrollWidth;
-      const padX = parseFloat(getComputedStyle(this.flow).paddingLeft) + parseFloat(getComputedStyle(this.flow).paddingRight);
+      const padX =
+        parseFloat(getComputedStyle(this.flow).paddingLeft) + parseFloat(getComputedStyle(this.flow).paddingRight);
       const contentSpan = Math.max(this.pageAdvance, totalW - padX);
       const pages = Math.max(1, Math.ceil((contentSpan - 2) / Math.max(1, this.pageAdvance)));
       this.totalPages = pages;
@@ -1748,10 +1772,7 @@ export class ReaderEngine {
   /** P0-08：书脊竖线只在真正双页（spread 且 totalPages>1）时开启。 */
   _syncSpreadClass() {
     if (!this.scroller) return;
-    const on =
-      this._spreadActive === true &&
-      this.settings?.flow === 'paginated' &&
-      Number(this.totalPages) > 1;
+    const on = this._spreadActive === true && this.settings?.flow === 'paginated' && Number(this.totalPages) > 1;
     this.scroller.classList.toggle('is-spread', on);
   }
 
@@ -1841,9 +1862,7 @@ export class ReaderEngine {
     if (!this.localSource) return;
     const root = this._activeRoot?.() || this.flow;
     if (!root) return;
-    const imgs = [...root.querySelectorAll('img[src^="blob:"]')].filter(
-      (img) => !img.complete || !img.naturalWidth
-    );
+    const imgs = [...root.querySelectorAll('img[src^="blob:"]')].filter((img) => !img.complete || !img.naturalWidth);
     if (!imgs.length) return;
     let pending = imgs.length;
     let settled = false;
@@ -1898,7 +1917,7 @@ export class ReaderEngine {
     };
   }
 
-  /** 章节头：智能去重（目录标题与正文首段重合时不再重复渲染大标题，正文原样保留） */  _chapterHeadHtml(safeIdx, data) {
+  /** 章节头：智能去重（目录标题与正文首段重合时不再重复渲染大标题，正文原样保留） */ _chapterHeadHtml(safeIdx, data) {
     if (this.settings.flow !== 'scrolled') return '';
     const ch = this.chapters[safeIdx];
     const code = `CH.${String(safeIdx + 1).padStart(3, '0')} / TEXT`;
@@ -2480,7 +2499,9 @@ export class ReaderEngine {
     // 优先用 caretRangeFromPoint 采样内容视口首文字节点（桌面端居中 .r-scroller 须以 viewRect 为准）
     const sampleX = isVert
       ? viewRect.right - 16
-      : (isPaginated ? viewRect.left + 16 : Math.max(viewRect.left + 16, hostRect.left + padL + 12));
+      : isPaginated
+        ? viewRect.left + 16
+        : Math.max(viewRect.left + 16, hostRect.left + padL + 12);
     const sampleY = Math.max(viewRect.top + 16, hostRect.top + padT + 14);
     let hitBlock = null;
 
@@ -2492,9 +2513,10 @@ export class ReaderEngine {
       } catch {}
     }
     if (range?.startContainer) {
-      const parentBlock = range.startContainer.nodeType === 3
-        ? range.startContainer.parentElement?.closest('[data-pidx]')
-        : range.startContainer.closest?.('[data-pidx]');
+      const parentBlock =
+        range.startContainer.nodeType === 3
+          ? range.startContainer.parentElement?.closest('[data-pidx]')
+          : range.startContainer.closest?.('[data-pidx]');
       if (parentBlock && root.contains(parentBlock)) {
         hitBlock = parentBlock;
         paragraphIndex = Number(parentBlock.dataset.pidx);
@@ -2509,7 +2531,10 @@ export class ReaderEngine {
         const visible = isVert
           ? r.left <= viewRect.right - 2 && r.right >= viewRect.left + 2
           : isPaginated
-            ? r.right > viewRect.left + 2 && r.left < viewRect.right - 2 && r.bottom > viewRect.top + 2 && r.top < viewRect.bottom - 2
+            ? r.right > viewRect.left + 2 &&
+              r.left < viewRect.right - 2 &&
+              r.bottom > viewRect.top + 2 &&
+              r.top < viewRect.bottom - 2
             : r.bottom >= viewRect.top + padT && r.top <= viewRect.bottom;
         if (visible) {
           hitBlock = b;
@@ -2703,6 +2728,9 @@ export class ReaderEngine {
   }
 
   _esc(s = '') {
-    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return String(s).replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+    );
   }
 }

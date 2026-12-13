@@ -72,7 +72,9 @@ function safeDecode(value) {
 }
 
 function stripBrackets(host) {
-  return String(host || '').replace(/^\[/, '').replace(/\]$/, '');
+  return String(host || '')
+    .replace(/^\[/, '')
+    .replace(/\]$/, '');
 }
 
 function localName(name) {
@@ -84,12 +86,7 @@ function localName(name) {
 // SSRF gate
 // ---------------------------------------------------------------------------
 
-const METADATA_HOSTS = new Set([
-  'metadata',
-  'metadata.google.internal',
-  'metadata.goog',
-  'instance-data',
-]);
+const METADATA_HOSTS = new Set(['metadata', 'metadata.google.internal', 'metadata.goog', 'instance-data']);
 // Cloud metadata endpoints that must stay blocked even for allowPrivate.
 const METADATA_IPS = new Set([
   '169.254.169.254', // AWS / GCP / Azure IMDS (the one in the spec)
@@ -146,9 +143,7 @@ function ipv6Words(input) {
     if (cut < 0) return null;
     const v4 = ipv4ToInt(ip.slice(cut + 1));
     if (v4 === null) return null;
-    ip =
-      ip.slice(0, cut + 1) +
-      `${((v4 >>> 16) & 0xffff).toString(16)}:${(v4 & 0xffff).toString(16)}`;
+    ip = ip.slice(0, cut + 1) + `${((v4 >>> 16) & 0xffff).toString(16)}:${(v4 & 0xffff).toString(16)}`;
   }
   const halves = ip.split('::');
   if (halves.length > 2) return null;
@@ -158,9 +153,7 @@ function ipv6Words(input) {
   if (fill < 0) return null;
   const groups = [...head, ...Array(fill).fill('0'), ...tail];
   if (groups.length !== 8) return null;
-  const words = groups.map((group) =>
-    /^[0-9a-f]{1,4}$/.test(group) ? Number.parseInt(group, 16) : null
-  );
+  const words = groups.map((group) => (/^[0-9a-f]{1,4}$/.test(group) ? Number.parseInt(group, 16) : null));
   return words.some((word) => word === null) ? null : words;
 }
 
@@ -177,8 +170,7 @@ function isPrivateIp(raw) {
   if ((words[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
   if ((words[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link local
   if ((words[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 site local
-  const embeddedV4 = (high, low) =>
-    `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
+  const embeddedV4 = (high, low) => `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
   // ::ffff:0:0/96 IPv4-mapped
   if (words.slice(0, 5).every((word) => word === 0) && words[5] === 0xffff) {
     return isPrivateV4(embeddedV4(words[6], words[7]));
@@ -264,7 +256,9 @@ async function validateTargetUrl(rawUrl, { allowPrivate = false, lookup = dnsLoo
 // ---------------------------------------------------------------------------
 
 function normalizePinnedHost(value) {
-  return String(value ?? '').toLowerCase().replace(/\.$/, '');
+  return String(value ?? '')
+    .toLowerCase()
+    .replace(/\.$/, '');
 }
 
 function makePinnedLookup(pinned) {
@@ -481,9 +475,10 @@ function decodeEntities(value) {
     if (entity === 'gt') return '>';
     if (entity === 'quot') return '"';
     if (entity === 'apos') return "'";
-    const code = entity[1] === 'x' || entity[1] === 'X'
-      ? Number.parseInt(entity.slice(2), 16)
-      : Number.parseInt(entity.slice(1), 10);
+    const code =
+      entity[1] === 'x' || entity[1] === 'X'
+        ? Number.parseInt(entity.slice(2), 16)
+        : Number.parseInt(entity.slice(1), 10);
     if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return match;
     try {
       return String.fromCodePoint(code);
@@ -620,9 +615,7 @@ function selectedProp(responseNode) {
 
 function parseDavEntries(xmlText, baseUrl) {
   const document = parseXml(xmlText);
-  const root = document.children.find(
-    (child) => child.name && localName(child.name) === 'multistatus'
-  );
+  const root = document.children.find((child) => child.name && localName(child.name) === 'multistatus');
   if (!root) throw new CloudError('该地址不是 WebDAV 服务（未返回 multistatus）', 502);
   const base = baseUrl instanceof URL ? baseUrl : new URL(baseUrl);
   const parentPath = base.pathname.endsWith('/') ? base.pathname : `${base.pathname}/`;
@@ -655,9 +648,7 @@ function parseDavEntries(xmlText, baseUrl) {
     const displayName = childElements(prop, 'displayname')
       .map((node) => nodeText(node).trim())
       .find((value) => value.length > 0);
-    const isDir = [...walkElements(prop)].some(
-      (node) => localName(node.name) === 'collection'
-    );
+    const isDir = [...walkElements(prop)].some((node) => localName(node.name) === 'collection');
     const sizeText = childElements(prop, 'getcontentlength')
       .map((node) => nodeText(node).trim())
       .find(Boolean);
@@ -958,9 +949,7 @@ function signS3Request({
     headers[String(name).toLowerCase()] = normalizeHeaderValue(value);
   }
   const names = Object.keys(headers).sort();
-  const canonicalHeaders = `${names
-    .map((name) => `${name}:${normalizeHeaderValue(headers[name])}`)
-    .join('\n')}\n`;
+  const canonicalHeaders = `${names.map((name) => `${name}:${normalizeHeaderValue(headers[name])}`).join('\n')}\n`;
   const signedHeaders = names.join(';');
   const canonicalRequest = [
     method,
@@ -971,12 +960,7 @@ function signS3Request({
     payloadHash,
   ].join('\n');
   const scope = `${date}/${region}/s3/aws4_request`;
-  const stringToSign = [
-    'AWS4-HMAC-SHA256',
-    amzDate,
-    scope,
-    sha256Hex(canonicalRequest),
-  ].join('\n');
+  const stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256Hex(canonicalRequest)].join('\n');
   const signature = crypto
     .createHmac('sha256', signingKey(secretKey, date, region))
     .update(stringToSign)
@@ -1032,11 +1016,7 @@ function s3ObjectUrl(config, key) {
     .filter(Boolean)
     .map((segment) => safeDecode(segment));
   const keySegments = key === '' ? [] : String(key).split('/');
-  const pathSegments = [
-    ...baseSegments,
-    ...(config.pathStyle ? [config.bucket] : []),
-    ...keySegments,
-  ];
+  const pathSegments = [...baseSegments, ...(config.pathStyle ? [config.bucket] : []), ...keySegments];
   const canonicalPath = `/${pathSegments.map((segment) => s3Encode(segment)).join('/')}`;
   const host = config.pathStyle ? base.host : `${config.bucket}.${base.host}`;
   return { url: new URL(`${base.protocol}//${host}${canonicalPath}`), canonicalPath };
@@ -1195,24 +1175,22 @@ async function s3Failure(response, action) {
   const codeMatch = /<Code>([^<]{1,100})<\/Code>/.exec(text);
   const code = codeMatch ? `，${codeMatch[1]}` : '';
   const auth = status === 401 || status === 403;
-  const message = auth
-    ? `S3 鉴权失败或没有权限（HTTP ${status}${code}）`
-    : `S3 ${action}失败（HTTP ${status}${code}）`;
+  const message = auth ? `S3 鉴权失败或没有权限（HTTP ${status}${code}）` : `S3 ${action}失败（HTTP ${status}${code}）`;
   throw new CloudError(message, status === 404 ? 404 : 502);
 }
 
 function s3ChildElements(node, name) {
   const wanted = String(name).toLowerCase();
   if (!node || !Array.isArray(node.children)) return [];
-  return node.children.filter(
-    (child) => child.name && localName(child.name).toLowerCase() === wanted
-  );
+  return node.children.filter((child) => child.name && localName(child.name).toLowerCase() === wanted);
 }
 
 function s3ChildText(node, name) {
-  return s3ChildElements(node, name)
-    .map((child) => nodeText(child).trim())
-    .find((value) => value.length > 0) || '';
+  return (
+    s3ChildElements(node, name)
+      .map((child) => nodeText(child).trim())
+      .find((value) => value.length > 0) || ''
+  );
 }
 
 /**
@@ -1483,11 +1461,7 @@ async function handleS3Restore(body, ctx) {
   const result = { ok: true, key: config.key, size: raw.length };
   if (body.apply === true) {
     const dataDir = resolveDataDir(ctx);
-    await atomicWrite(
-      path.join(dataDir, 'library.json'),
-      JSON.stringify(backup.library, null, 2),
-      'utf8'
-    );
+    await atomicWrite(path.join(dataDir, 'library.json'), JSON.stringify(backup.library, null, 2), 'utf8');
     // server.js keeps the library in memory; a running process needs a reload
     // or restart before its next save can overwrite this restored file.
     return { ...result, applied: true, books: backup.library.length, restartRequired: true };

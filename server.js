@@ -173,10 +173,7 @@ async function storeBook({ title, author, summary, series, volume, tags, buffer,
 function warmParsedEndpoints(bookId) {
   if (!WARM_ON_IMPORT) return;
   const host = HOST === '::' || HOST === '0.0.0.0' ? '127.0.0.1' : HOST;
-  const paths = [
-    `/api/books/${encodeURIComponent(bookId)}/structure`,
-    `/api/books/${encodeURIComponent(bookId)}/ch/0`,
-  ];
+  const paths = [`/api/books/${encodeURIComponent(bookId)}/structure`, `/api/books/${encodeURIComponent(bookId)}/ch/0`];
   if (WARM_INCLUDE_FILE) paths.push(`/api/books/${encodeURIComponent(bookId)}/file`);
   for (const reqPath of paths) {
     try {
@@ -198,7 +195,7 @@ async function parseBookNow(book, epubBuffer = null) {
   if (!book?.id || pendingParseIds.has(book.id)) return false;
   pendingParseIds.add(book.id);
   try {
-    const buf = epubBuffer || await fsp.readFile(path.join(EPUB_DIR, `${book.id}.epub`));
+    const buf = epubBuffer || (await fsp.readFile(path.join(EPUB_DIR, `${book.id}.epub`)));
     const res = await parseEpubToDisk({
       bookId: book.id,
       epubBuffer: buf,
@@ -446,7 +443,9 @@ const adminService = createAdminService({
   progressDir: PROGRESS_DIR,
   inboxDir: INBOX_DIR,
   getLibrary: () => library,
-  setLibrary: (next) => { library = next; },
+  setLibrary: (next) => {
+    library = next;
+  },
   saveLibrary,
   storeBook,
   deleteBookById,
@@ -614,9 +613,7 @@ function decodeEntities(text) {
   return String(text || '').replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/g, (whole, body) => {
     if (body.charCodeAt(0) === 35 /* # */) {
       const code =
-        body[1] === 'x' || body[1] === 'X'
-          ? Number.parseInt(body.slice(2), 16)
-          : Number.parseInt(body.slice(1), 10);
+        body[1] === 'x' || body[1] === 'X' ? Number.parseInt(body.slice(2), 16) : Number.parseInt(body.slice(1), 10);
       return Number.isSafeInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     }
     const known = NAMED_ENTITIES[body.toLowerCase()];
@@ -632,7 +629,9 @@ function plainText(fragment) {
 
 /** 把 EPUB 内部相对 href 归一成 zip 根路径（与前端 parseBookChapters 一致）。 */
 function resolveZipPath(baseDir, href) {
-  let clean = String(href || '').split('#')[0].trim();
+  let clean = String(href || '')
+    .split('#')[0]
+    .trim();
   if (!clean) return '';
   try {
     clean = decodeURIComponent(clean);
@@ -941,9 +940,7 @@ const server = http.createServer(async (req, res) => {
       if (!siteConfig.requireAccess(req, res)) return;
       const readerId = ensureReader(req, res);
       const progress = await loadProgress(readerId);
-      const books = library
-        .filter((b) => b.hidden !== true)
-        .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+      const books = library.filter((b) => b.hidden !== true).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
       return json(res, 200, { books: withProgress(books, progress), reader: readerId });
     }
 
@@ -1109,9 +1106,18 @@ const server = http.createServer(async (req, res) => {
           const meta = extractEpubMeta(body, book.title);
           if (meta.ok) {
             if (refreshMeta) {
-              if (meta.title) { book.title = meta.title; metaUpdated = true; }
-              if (meta.author) { book.author = meta.author; metaUpdated = true; }
-              if (meta.summary) { book.summary = meta.summary; metaUpdated = true; }
+              if (meta.title) {
+                book.title = meta.title;
+                metaUpdated = true;
+              }
+              if (meta.author) {
+                book.author = meta.author;
+                metaUpdated = true;
+              }
+              if (meta.summary) {
+                book.summary = meta.summary;
+                metaUpdated = true;
+              }
             }
             if (refreshCover && meta.coverBuffer) {
               await writeCover(book.id, meta.coverBuffer);
@@ -1252,9 +1258,16 @@ const server = http.createServer(async (req, res) => {
             console.error('[cover-thumb]', id, error?.message || error);
             return null;
           });
-          if (thumb) return await sendFile(res, thumb, { cache: bookCacheControl(book, 'public, max-age=86400'), type: 'image/webp' });
+          if (thumb)
+            return await sendFile(res, thumb, {
+              cache: bookCacheControl(book, 'public, max-age=86400'),
+              type: 'image/webp',
+            });
         }
-        return await sendFile(res, file, { cache: bookCacheControl(book, 'public, max-age=86400'), type: 'image/jpeg' });
+        return await sendFile(res, file, {
+          cache: bookCacheControl(book, 'public, max-age=86400'),
+          type: 'image/jpeg',
+        });
       }
     }
 
@@ -1274,7 +1287,10 @@ const server = http.createServer(async (req, res) => {
         const knownUpdatedAt = Number(body.knownUpdatedAt || 0);
         const force = body.force === true;
         if (!cfi) return json(res, 400, { error: 'cfi required' });
-        const result = await saveProgress(readerId, id, cfi, Number.isFinite(percent) ? percent : 0, { knownUpdatedAt, force });
+        const result = await saveProgress(readerId, id, cfi, Number.isFinite(percent) ? percent : 0, {
+          knownUpdatedAt,
+          force,
+        });
         if (result?.stale) return json(res, 200, { ok: false, stale: true, progress: result.progress });
         return json(res, 200, { ok: true, updatedAt: result?.progress?.updatedAt || Date.now() });
       }
@@ -1284,9 +1300,8 @@ const server = http.createServer(async (req, res) => {
     if (await handleOptionalModules(req, res, url)) return;
 
     // static
-    let rel = pathname === '/' ? '/index.html'
-      : (pathname === '/admin' || pathname === '/admin/') ? '/admin.html'
-      : pathname;
+    let rel =
+      pathname === '/' ? '/index.html' : pathname === '/admin' || pathname === '/admin/' ? '/admin.html' : pathname;
     const file = path.normalize(path.join(PUB, rel));
     if (!file.startsWith(PUB + path.sep) && file !== PUB) return json(res, 403, { error: 'forbidden' });
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return json(res, 404, { error: 'not found' });
@@ -1297,7 +1312,7 @@ const server = http.createServer(async (req, res) => {
         'Content-Type': 'text/javascript; charset=utf-8',
         'Cache-Control': 'no-cache, no-store, must-revalidate',
         'CDN-Cache-Control': 'no-store',
-        'Pragma': 'no-cache',
+        Pragma: 'no-cache',
       });
       return res.end(src);
     }
@@ -1308,7 +1323,7 @@ const server = http.createServer(async (req, res) => {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-cache, no-store, must-revalidate',
         'CDN-Cache-Control': 'no-store',
-        'Pragma': 'no-cache',
+        Pragma: 'no-cache',
       });
       return res.end(html);
     }
@@ -1331,9 +1346,7 @@ function announce(host) {
   console.log(
     `\n  轻小说文库 · WEB\n  http://${shown}:${PORT}${extra}\n  data: ${DATA}\n  fonts: ${
       fontService.catalog.length
-    } 款目录\n  admin: ${
-      auth.tokenConfigured ? 'ADMIN_TOKEN 已启用' : '未设置 ADMIN_TOKEN（仅本机可写）'
-    }\n`
+    } 款目录\n  admin: ${auth.tokenConfigured ? 'ADMIN_TOKEN 已启用' : '未设置 ADMIN_TOKEN（仅本机可写）'}\n`
   );
 }
 

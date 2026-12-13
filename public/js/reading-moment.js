@@ -30,14 +30,78 @@ export const MOMENT_REVEAL_MS = 960;
 
 /** 8 套纪念主题（取色对齐 reading_export_theme.dart）。 */
 export const MOMENT_THEMES = Object.freeze([
-  { id: 'archive', label: '阅读档案', art: 'char_cover.webp', bg: '#f4f3ef', fg: '#24312e', muted: '#697670', accent: '#2a8178' },
-  { id: 'shelf', label: '雾港书页', art: 'scene_mist_harbor.webp', bg: '#141e26', fg: '#e5ece9', muted: '#a5b5ba', accent: '#8db9b0' },
-  { id: 'editorial', label: '四季手帐', art: 'char_season_spring.webp', bg: '#f2efe8', fg: '#373831', muted: '#817c6d', accent: '#7b8d62' },
-  { id: 'constellation', label: '夜读之城', art: 'char_night_desk.webp', bg: '#0e1116', fg: '#ece5d4', muted: '#969c9f', accent: '#d9b66f' },
-  { id: 'signal', label: '纸上回声', art: 'char_papercut.webp', bg: '#272727', fg: '#f2efe7', muted: '#b4b3aa', accent: '#dad5c7' },
-  { id: 'score', label: '三幕放映', art: 'char_pv_open.webp', bg: '#0b0c0e', fg: '#eee4ce', muted: '#8d939a', accent: '#b99a6b' },
-  { id: 'ink', label: '远山晨光', art: 'scene_mountain_dawn.webp', bg: '#f5f0e6', fg: '#303b34', muted: '#6e796e', accent: '#9d704d' },
-  { id: 'festival', label: '晴空来信', art: 'char_pv_train.webp', bg: '#eff1e9', fg: '#273e47', muted: '#697776', accent: '#b96f44' },
+  {
+    id: 'archive',
+    label: '阅读档案',
+    art: 'char_cover.webp',
+    bg: '#f4f3ef',
+    fg: '#24312e',
+    muted: '#697670',
+    accent: '#2a8178',
+  },
+  {
+    id: 'shelf',
+    label: '雾港书页',
+    art: 'scene_mist_harbor.webp',
+    bg: '#141e26',
+    fg: '#e5ece9',
+    muted: '#a5b5ba',
+    accent: '#8db9b0',
+  },
+  {
+    id: 'editorial',
+    label: '四季手帐',
+    art: 'char_season_spring.webp',
+    bg: '#f2efe8',
+    fg: '#373831',
+    muted: '#817c6d',
+    accent: '#7b8d62',
+  },
+  {
+    id: 'constellation',
+    label: '夜读之城',
+    art: 'char_night_desk.webp',
+    bg: '#0e1116',
+    fg: '#ece5d4',
+    muted: '#969c9f',
+    accent: '#d9b66f',
+  },
+  {
+    id: 'signal',
+    label: '纸上回声',
+    art: 'char_papercut.webp',
+    bg: '#272727',
+    fg: '#f2efe7',
+    muted: '#b4b3aa',
+    accent: '#dad5c7',
+  },
+  {
+    id: 'score',
+    label: '三幕放映',
+    art: 'char_pv_open.webp',
+    bg: '#0b0c0e',
+    fg: '#eee4ce',
+    muted: '#8d939a',
+    accent: '#b99a6b',
+  },
+  {
+    id: 'ink',
+    label: '远山晨光',
+    art: 'scene_mountain_dawn.webp',
+    bg: '#f5f0e6',
+    fg: '#303b34',
+    muted: '#6e796e',
+    accent: '#9d704d',
+  },
+  {
+    id: 'festival',
+    label: '晴空来信',
+    art: 'char_pv_train.webp',
+    bg: '#eff1e9',
+    fg: '#273e47',
+    muted: '#697776',
+    accent: '#b96f44',
+  },
 ]);
 
 export function getMomentTheme(id) {
@@ -136,7 +200,10 @@ function resolveMomentBooks(books) {
 }
 
 const esc = (value) =>
-  String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  String(value == null ? '' : value).replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]
+  );
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const dayKey = (ms) => {
@@ -173,13 +240,19 @@ export function buildMomentLedger({ stats = null, books = [], now = new Date() }
   const s = stats || getStats();
   const daily = s.daily && typeof s.daily === 'object' ? s.daily : null;
   const secondsOf = (key) => {
-    if (daily && daily[key] && typeof daily[key] === 'object') return Math.max(0, Math.round(Number(daily[key].seconds) || 0));
+    if (daily && daily[key] && typeof daily[key] === 'object')
+      return Math.max(0, Math.round(Number(daily[key].seconds) || 0));
     return Math.max(0, Math.round(Number(s.dailySeconds?.[key]) || 0));
   };
   const keys = new Set();
   Object.keys(daily || {}).forEach((key) => keys.add(key));
   Object.keys(s.dailySeconds || {}).forEach((key) => keys.add(key));
-  const days = [...keys].sort().map((key) => ({ key, ms: dayMs(key), seconds: secondsOf(key), valid: secondsOf(key) >= MOMENT_QUALIFYING_SECONDS }));
+  const days = [...keys].sort().map((key) => ({
+    key,
+    ms: dayMs(key),
+    seconds: secondsOf(key),
+    valid: secondsOf(key) >= MOMENT_QUALIFYING_SECONDS,
+  }));
 
   let totalSeconds = days.reduce((sum, day) => sum + day.seconds, 0);
   const hasDaily = days.some((day) => day.seconds > 0);
@@ -294,7 +367,10 @@ export function evaluateMoments({ books = [], now = new Date(), presentHistory =
       run = day.valid ? run + 1 : 0;
       if (!day.valid) return;
       MOMENT_STREAK_MILESTONES.forEach((threshold) => {
-        if (run >= threshold && earnIfMissing(moments, `streak:${threshold}`, 'streak', day.ms + 12 * 3600000, threshold)) {
+        if (
+          run >= threshold &&
+          earnIfMissing(moments, `streak:${threshold}`, 'streak', day.ms + 12 * 3600000, threshold)
+        ) {
           added += 1;
         }
       });
@@ -495,7 +571,14 @@ export async function buildKeepsakeCanvas(moment, { themeId = 'archive', scale =
     facts.push(['作者', moment.completion.author]);
     facts.push(['阅读时长', durationText(moment.completion.verifiedSeconds)]);
   } else {
-    facts.push(['里程碑', moment.kind === 'duration' ? `${moment.value} 小时` : moment.kind === 'streak' ? `${moment.value} 天` : '初次阅读']);
+    facts.push([
+      '里程碑',
+      moment.kind === 'duration'
+        ? `${moment.value} 小时`
+        : moment.kind === 'streak'
+          ? `${moment.value} 天`
+          : '初次阅读',
+    ]);
   }
   facts.forEach(([label, value], index) => {
     const y = afterTitle + 86 + index * 46;
@@ -509,7 +592,14 @@ export async function buildKeepsakeCanvas(moment, { themeId = 'archive', scale =
 
   ctx.fillStyle = theme.accent;
   ctx.font = `700 44px ${FONT.sans}`;
-  const big = moment.kind === 'completion' ? '✓' : moment.kind === 'streak' ? `${moment.value}` : moment.kind === 'duration' ? `${moment.value}h` : '01';
+  const big =
+    moment.kind === 'completion'
+      ? '✓'
+      : moment.kind === 'streak'
+        ? `${moment.value}`
+        : moment.kind === 'duration'
+          ? `${moment.value}h`
+          : '01';
   ctx.fillText(String(big), W - 52 - ctx.measureText(String(big)).width, 560);
 
   ctx.fillStyle = theme.muted;
@@ -599,10 +689,7 @@ export function renderMomentDialogHtml(moment, { themeId = 'archive', confetti =
             <p class="wk-moment-sub">${esc(momentSubtitle(moment))}</p>
             <div class="wk-moment-stats">
               ${facts
-                .map(
-                  ([label, value]) =>
-                    `<span class="wk-moment-stat">${esc(label)} <b>${esc(value)}</b></span>`
-                )
+                .map(([label, value]) => `<span class="wk-moment-stat">${esc(label)} <b>${esc(value)}</b></span>`)
                 .join('')}
             </div>
             ${completion ? `<p class="wk-moment-sub" style="margin-top:12px;">《${esc(completion.title)}》 · ${esc(completion.author)} · ${esc(dateText(completion.completedAt))}</p>` : ''}
@@ -747,7 +834,10 @@ export async function showMomentDialog(moment, options = {}) {
       button.disabled = true;
       try {
         const canvas = await buildKeepsakeCanvas(moment, { themeId: currentTheme, scale: 2 });
-        const blob = await downloadCanvas(canvas, `阅读纪念-${getMomentTheme(currentTheme).label}-${dateText(moment.earnedAt).replace(/\./g, '')}.png`);
+        const blob = await downloadCanvas(
+          canvas,
+          `阅读纪念-${getMomentTheme(currentTheme).label}-${dateText(moment.earnedAt).replace(/\./g, '')}.png`
+        );
         window.__wkMomentExport = {
           bytes: blob.size,
           width: canvas.width,
@@ -984,7 +1074,11 @@ export function showMomentsSettings({ books = [], now = new Date() } = {}) {
     }
     if (event.target.closest('[data-moment-sheet="preview"]')) {
       const nextState = getReadingMoments();
-      showMomentDialog(previewMoment(ledger, now), { preview: true, themeId: nextState.prefs.themeId, confetti: nextState.prefs.confetti });
+      showMomentDialog(previewMoment(ledger, now), {
+        preview: true,
+        themeId: nextState.prefs.themeId,
+        confetti: nextState.prefs.confetti,
+      });
       return;
     }
     const pick = event.target.closest('[data-moment-theme-pick]');
@@ -1003,9 +1097,13 @@ export function showMomentsSettings({ books = [], now = new Date() } = {}) {
       window.__wkMomentSheet = { ...(window.__wkMomentSheet || {}), prefs };
       if (key === 'enabled') {
         const disabled = !next;
-        sheet.querySelectorAll('[data-moment-pref="milestones"],[data-moment-pref="completions"],[data-moment-pref="confetti"]').forEach((btn) => {
-          btn.disabled = disabled;
-        });
+        sheet
+          .querySelectorAll(
+            '[data-moment-pref="milestones"],[data-moment-pref="completions"],[data-moment-pref="confetti"]'
+          )
+          .forEach((btn) => {
+            btn.disabled = disabled;
+          });
       }
     }
   });

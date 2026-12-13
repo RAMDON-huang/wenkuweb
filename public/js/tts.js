@@ -109,7 +109,9 @@
     return Math.min(max, Math.max(min, n));
   }
   function delay(ms) {
-    return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
   }
   function engine() {
     return window.__wk && window.__wk.engine ? window.__wk.engine : null;
@@ -142,12 +144,16 @@
   function fetchWithTimeout(url, options, timeoutMs) {
     var ctrl = new AbortController();
     var timer = setTimeout(function () {
-      try { ctrl.abort(); } catch (e) {}
+      try {
+        ctrl.abort();
+      } catch (e) {}
     }, timeoutMs);
     var opts = {};
     for (var key in options) if (Object.prototype.hasOwnProperty.call(options, key)) opts[key] = options[key];
     opts.signal = ctrl.signal;
-    return fetch(url, opts).finally(function () { clearTimeout(timer); });
+    return fetch(url, opts).finally(function () {
+      clearTimeout(timer);
+    });
   }
   function chapterData(index) {
     var eng = engine();
@@ -173,7 +179,9 @@
   var HANGUL_RE = /[\uac00-\ud7a3\u1100-\u11ff]/;
 
   function baseLanguage(value) {
-    var tag = String(value == null ? '' : value).trim().replace(/_/g, '-');
+    var tag = String(value == null ? '' : value)
+      .trim()
+      .replace(/_/g, '-');
     if (!tag) return '';
     var first = tag.split('-')[0].toLowerCase();
     if (first === 'chi' || first === 'zho') return 'zh';
@@ -190,11 +198,15 @@
       var el = blockEl(paragraphIndex);
       var holder = el && el.closest ? el.closest('[lang]') : null;
       if (holder && holder !== document.documentElement) tag = holder.getAttribute('lang') || '';
-    } catch (e) { tag = ''; }
+    } catch (e) {
+      tag = '';
+    }
     var explicit = baseLanguage(tag);
     if (explicit && explicit !== 'und') return explicit;
     var value = String(text == null ? '' : text);
-    var kana = 0, han = 0, h;
+    var kana = 0,
+      han = 0,
+      h;
     for (var i = 0; i < value.length; i += 1) {
       h = value.charAt(i);
       if (KANA_RE.test(h)) kana += 1;
@@ -209,7 +221,9 @@
     var code = baseLanguage(language) || 'zh';
     var override = state.voiceOverrides && state.voiceOverrides[code];
     var known = function (id) {
-      return state.voices.some(function (voice) { return voice && voice.id === id; });
+      return state.voices.some(function (voice) {
+        return voice && voice.id === id;
+      });
     };
     // 自定义覆盖优先：即使音色列表尚未加载完，也按用户选择分派；服务端会做最终校验。
     if (override) return override;
@@ -218,7 +232,10 @@
     for (var i = 0; i < state.voices.length; i += 1) {
       var voice = state.voices[i];
       if (!voice || !voice.id) continue;
-      if (baseLanguage(voice.locale) === code) { fallback = voice.id; break; }
+      if (baseLanguage(voice.locale) === code) {
+        fallback = voice.id;
+        break;
+      }
     }
     return fallback || state.voiceId;
   }
@@ -320,7 +337,12 @@
       var value = normText(para.text);
       if (!value) continue;
       if (value === target) return i;
-      if (loose < 0 && target.length > 8 && (value.indexOf(target) === 0 || target.indexOf(value) === 0) && Math.abs(value.length - target.length) <= 16) {
+      if (
+        loose < 0 &&
+        target.length > 8 &&
+        (value.indexOf(target) === 0 || target.indexOf(value) === 0) &&
+        Math.abs(value.length - target.length) <= 16
+      ) {
         loose = i;
       }
     }
@@ -357,7 +379,9 @@
       var full = String(el.textContent || '');
       var idx = full.indexOf(String(sentenceText).trim().slice(0, 24));
       return idx > 0 ? idx : 0;
-    } catch (e) { return 0; }
+    } catch (e) {
+      return 0;
+    }
   }
 
   function highlightParagraph(paragraphIndex) {
@@ -393,10 +417,13 @@
         var data = chapterData(eng.chapterIndex);
         var fraction = 0;
         try {
-          fraction = data && data.progress && typeof data.progress.fraction === 'function'
-            ? data.progress.fraction(paragraphIndex, offset)
-            : 0;
-        } catch (e) { fraction = 0; }
+          fraction =
+            data && data.progress && typeof data.progress.fraction === 'function'
+              ? data.progress.fraction(paragraphIndex, offset)
+              : 0;
+        } catch (e) {
+          fraction = 0;
+        }
         var result = eng.restoreAnchor({
           paragraphIndex: paragraphIndex,
           textOffset: offset,
@@ -506,11 +533,18 @@
         var data = chapterData(eng.chapterIndex);
         var fraction = 0;
         try {
-          fraction = data && data.progress && typeof data.progress.fraction === 'function'
-            ? data.progress.fraction(state.paragraphIndex, 0)
-            : 0;
-        } catch (e) { fraction = 0; }
-        var result = eng.restoreAnchor({ paragraphIndex: state.paragraphIndex, textOffset: 0, sourceFraction: fraction });
+          fraction =
+            data && data.progress && typeof data.progress.fraction === 'function'
+              ? data.progress.fraction(state.paragraphIndex, 0)
+              : 0;
+        } catch (e) {
+          fraction = 0;
+        }
+        var result = eng.restoreAnchor({
+          paragraphIndex: state.paragraphIndex,
+          textOffset: 0,
+          sourceFraction: fraction,
+        });
         if (result && typeof result.catch === 'function') result.catch(function () {});
       } else {
         var scroller = eng.scroller;
@@ -540,18 +574,22 @@
       Object.defineProperty(scroller, '__wkTtsFollowWatch', { value: true });
     } catch (e) {}
     var scheduled = false;
-    scroller.addEventListener('scroll', function () {
-      if (scheduled) return;
-      scheduled = true;
-      requestAnimationFrame(function () {
-        scheduled = false;
-        if (state.phase !== 'playing' && state.phase !== 'loading') return;
-        if (!state.follow) return;
-        if (Date.now() - state.programmaticScrollAt < 800) return;
-        if (isCurrentVisible()) hideFollowDock();
-        else showFollowDock();
-      });
-    }, { passive: true });
+    scroller.addEventListener(
+      'scroll',
+      function () {
+        if (scheduled) return;
+        scheduled = true;
+        requestAnimationFrame(function () {
+          scheduled = false;
+          if (state.phase !== 'playing' && state.phase !== 'loading') return;
+          if (!state.follow) return;
+          if (Date.now() - state.programmaticScrollAt < 800) return;
+          if (isCurrentVisible()) hideFollowDock();
+          else showFollowDock();
+        });
+      },
+      { passive: true }
+    );
   }
 
   function setFollow(value) {
@@ -661,14 +699,23 @@
   function stopAudio() {
     state.suppressAudioError = true;
     if (audioEl) {
-      try { audioEl.pause(); } catch (e) {}
-      try { audioEl.removeAttribute('src'); audioEl.load(); } catch (e) {}
+      try {
+        audioEl.pause();
+      } catch (e) {}
+      try {
+        audioEl.removeAttribute('src');
+        audioEl.load();
+      } catch (e) {}
     }
     if (activeUrl) {
-      try { URL.revokeObjectURL(activeUrl); } catch (e) {}
+      try {
+        URL.revokeObjectURL(activeUrl);
+      } catch (e) {}
       activeUrl = '';
     }
-    setTimeout(function () { state.suppressAudioError = false; }, 0);
+    setTimeout(function () {
+      state.suppressAudioError = false;
+    }, 0);
   }
 
   function clearPrefetch() {
@@ -722,24 +769,40 @@
   }
 
   function responseError(res, label) {
-    return res.text().catch(function () { return ''; }).then(function (body) {
-      var detail = '';
-      try {
-        var data = JSON.parse(body);
-        if (data && data.error) detail = String(data.error);
-      } catch (e) {
-        detail = String(body || '').slice(0, 80);
-      }
-      var error = new Error(label + ' ' + res.status + (detail ? ' · ' + detail : ''));
-      error.status = res.status;
-      throw error;
-    });
+    return res
+      .text()
+      .catch(function () {
+        return '';
+      })
+      .then(function (body) {
+        var detail = '';
+        try {
+          var data = JSON.parse(body);
+          if (data && data.error) detail = String(data.error);
+        } catch (e) {
+          detail = String(body || '').slice(0, 80);
+        }
+        var error = new Error(label + ' ' + res.status + (detail ? ' · ' + detail : ''));
+        error.status = res.status;
+        throw error;
+      });
   }
 
   function readAudioResponse(res, label) {
-    var type = String(res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    var type = String(res.headers.get('content-type') || '')
+      .split(';')[0]
+      .trim()
+      .toLowerCase();
     if (type && type.indexOf('audio/') !== 0 && type !== 'application/octet-stream' && type !== 'binary/octet-stream') {
-      return responseError({ status: res.status, text: function () { return res.text(); } }, label + '返回了非音频内容');
+      return responseError(
+        {
+          status: res.status,
+          text: function () {
+            return res.text();
+          },
+        },
+        label + '返回了非音频内容'
+      );
     }
     return res.arrayBuffer().then(function (buffer) {
       if (!buffer || buffer.byteLength < 128) throw new Error(label + '返回空音频');
@@ -750,7 +813,9 @@
   function fetchAudio(item) {
     var ctrl = new AbortController();
     var timer = setTimeout(function () {
-      try { ctrl.abort(); } catch (e) {}
+      try {
+        ctrl.abort();
+      } catch (e) {}
     }, TTS_TIMEOUT);
     var custom = state.mode === 'custom';
     var url = custom ? '/api/tts/custom' : '/api/tts';
@@ -762,12 +827,14 @@
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
       signal: ctrl.signal,
-    }).then(function (res) {
-      if (!res.ok) return responseError(res, custom ? '自定义音源' : '在线音源');
-      return readAudioResponse(res, custom ? '自定义音源' : '在线音源');
-    }).finally(function () {
-      clearTimeout(timer);
-    });
+    })
+      .then(function (res) {
+        if (!res.ok) return responseError(res, custom ? '自定义音源' : '在线音源');
+        return readAudioResponse(res, custom ? '自定义音源' : '在线音源');
+      })
+      .finally(function () {
+        clearTimeout(timer);
+      });
   }
 
   function prefetchIndex(index) {
@@ -780,11 +847,13 @@
     if (hit && hit.key === key && hit.gen === gen) return;
     var record = { key: key, gen: gen, audio: null, promise: null, error: null };
     prefetchCache.set(index, record);
-    record.promise = fetchAudio(item).then(function (audio) {
-      if (record.gen === state.generation && record.key === key) record.audio = audio;
-    }).catch(function (error) {
-      record.error = error;
-    });
+    record.promise = fetchAudio(item)
+      .then(function (audio) {
+        if (record.gen === state.generation && record.key === key) record.audio = audio;
+      })
+      .catch(function (error) {
+        record.error = error;
+      });
   }
 
   function takeAudio(index) {
@@ -815,17 +884,27 @@
     var now = Date.now();
     if (now - systemVoiceCache.at < 4000 && systemVoiceCache.code === code) return systemVoiceCache.voice;
     var voices = [];
-    try { voices = synth.getVoices() || []; } catch (e) { voices = []; }
-    var matcher = {
-      zh: /^(zh|cmn)(-|$)/i,
-      ja: /^ja(-|$)/i,
-      ko: /^ko(-|$)/i,
-      en: /^en(-|$)/i,
-    }[code] || new RegExp('^' + code + '(-|$)', 'i');
-    var matched = voices.filter(function (voice) { return matcher.test(String(voice.lang || '')); });
+    try {
+      voices = synth.getVoices() || [];
+    } catch (e) {
+      voices = [];
+    }
+    var matcher =
+      {
+        zh: /^(zh|cmn)(-|$)/i,
+        ja: /^ja(-|$)/i,
+        ko: /^ko(-|$)/i,
+        en: /^en(-|$)/i,
+      }[code] || new RegExp('^' + code + '(-|$)', 'i');
+    var matched = voices.filter(function (voice) {
+      return matcher.test(String(voice.lang || ''));
+    });
     var chosen = null;
     for (var i = 0; i < matched.length; i += 1) {
-      if (matched[i].localService) { chosen = matched[i]; break; }
+      if (matched[i].localService) {
+        chosen = matched[i];
+        break;
+      }
     }
     if (!chosen) chosen = matched[0] || null;
     systemVoiceCache = { at: now, voice: chosen, code: code };
@@ -836,7 +915,9 @@
     var synth = window.speechSynthesis;
     if (!synth) return;
     state.internalCancel = true;
-    try { synth.cancel(); } catch (e) {}
+    try {
+      synth.cancel();
+    } catch (e) {}
     state.internalCancel = false;
     state.currentUtterance = null;
   }
@@ -876,7 +957,10 @@
       state.currentUtterance = null;
       if (state.phase === 'paused') return;
       state.systemErrors = 0;
-      if (sleepDue()) { sleepFadeStop(); return; }
+      if (sleepDue()) {
+        sleepFadeStop();
+        return;
+      }
       advanceFromItem();
     };
     utter.onerror = function (event) {
@@ -918,7 +1002,9 @@
     var synth = window.speechSynthesis;
     if (!synth || synth.__wkTtsVoicesBound) return;
     try {
-      synth.addEventListener('voiceschanged', function () { systemVoiceCache.at = 0; });
+      synth.addEventListener('voiceschanged', function () {
+        systemVoiceCache.at = 0;
+      });
       Object.defineProperty(synth, '__wkTtsVoicesBound', { value: true });
     } catch (e) {}
   }
@@ -1003,15 +1089,24 @@
   function playIndex(index) {
     var eng = engine();
     if (!eng) return;
-    if (index >= state.queue.length) { onQueueEnd(); return; }
+    if (index >= state.queue.length) {
+      onQueueEnd();
+      return;
+    }
     if (eng.chapterIndex !== state.chapterIndex) {
       resyncChapter();
-      if (!state.queue.length) { onQueueEnd(); return; }
+      if (!state.queue.length) {
+        onQueueEnd();
+        return;
+      }
       index = 0;
     }
     state.qi = index;
     var item = state.queue[index];
-    if (!item) { onQueueEnd(); return; }
+    if (!item) {
+      onQueueEnd();
+      return;
+    }
     state.paragraphIndex = item.p;
     state.language = baseLanguage(item.language) || 'zh';
     highlightParagraph(item.p);
@@ -1022,7 +1117,10 @@
     ensureVisible(item.p, itemOffset);
     prunePrefetch();
     updateUI();
-    if (sleepDue()) { sleepFadeStop(); return; }
+    if (sleepDue()) {
+      sleepFadeStop();
+      return;
+    }
     if (state.mode === 'system') {
       speakSystem(item, index);
       return;
@@ -1035,61 +1133,71 @@
     var token = ++state.token;
     state.phase = 'loading';
     updateUI();
-    takeAudio(index).then(function (audio) {
-      if (run !== state.runId || token !== state.token) return;
-      var el = ensureAudio();
-      ensureAudioGraph();
-      resumeAudioContext();
-      var url = URL.createObjectURL(new Blob([audio.buffer], { type: audio.type || 'audio/mpeg' }));
-      if (activeUrl) {
-        try { URL.revokeObjectURL(activeUrl); } catch (e) {}
-      }
-      activeUrl = url;
-      el.src = url;
-      // HTMLMediaElement 在换源/load 时会把 playbackRate 重置为 defaultPlaybackRate，
-      // 所以换源之后（而不是之前）同时写两个值，2.0× 才能在下一段继续生效。
-      el.defaultPlaybackRate = clamp(state.speed, SPEED_MIN, SPEED_MAX);
-      el.playbackRate = clamp(state.speed, SPEED_MIN, SPEED_MAX);
-      if ('preservesPitch' in el) el.preservesPitch = true;
-      el.volume = state.sleepFading ? 0 : 1;
-      var playing;
-      try {
-        playing = el.play();
-      } catch (error) {
-        fallbackFromOnline(item, index, modeLabel() + '播放失败');
-        return;
-      }
-      return Promise.resolve(playing).then(function () {
-        if (run !== state.runId || token !== state.token) {
-          try { el.pause(); } catch (e) {}
-          return;
-        }
-        if (state.phase === 'paused') {
-          try { el.pause(); } catch (e) {}
-          return;
-        }
-        state.phase = 'playing';
-        state.error = '';
-        state.notice = '';
-        state.systemErrors = 0;
-        updateUI();
-        prefetchIndex(index + 1);
-        prefetchIndex(index + 2);
-      }).catch(function (error) {
+    takeAudio(index)
+      .then(function (audio) {
         if (run !== state.runId || token !== state.token) return;
-        if (error && error.name === 'NotAllowedError') {
-          state.phase = 'paused';
-          state.error = '浏览器未允许自动播放，请再点一次继续';
-          updateUI();
+        var el = ensureAudio();
+        ensureAudioGraph();
+        resumeAudioContext();
+        var url = URL.createObjectURL(new Blob([audio.buffer], { type: audio.type || 'audio/mpeg' }));
+        if (activeUrl) {
+          try {
+            URL.revokeObjectURL(activeUrl);
+          } catch (e) {}
+        }
+        activeUrl = url;
+        el.src = url;
+        // HTMLMediaElement 在换源/load 时会把 playbackRate 重置为 defaultPlaybackRate，
+        // 所以换源之后（而不是之前）同时写两个值，2.0× 才能在下一段继续生效。
+        el.defaultPlaybackRate = clamp(state.speed, SPEED_MIN, SPEED_MAX);
+        el.playbackRate = clamp(state.speed, SPEED_MIN, SPEED_MAX);
+        if ('preservesPitch' in el) el.preservesPitch = true;
+        el.volume = state.sleepFading ? 0 : 1;
+        var playing;
+        try {
+          playing = el.play();
+        } catch (error) {
+          fallbackFromOnline(item, index, modeLabel() + '播放失败');
           return;
         }
-        fallbackFromOnline(item, index, '在线音频播放失败');
+        return Promise.resolve(playing)
+          .then(function () {
+            if (run !== state.runId || token !== state.token) {
+              try {
+                el.pause();
+              } catch (e) {}
+              return;
+            }
+            if (state.phase === 'paused') {
+              try {
+                el.pause();
+              } catch (e) {}
+              return;
+            }
+            state.phase = 'playing';
+            state.error = '';
+            state.notice = '';
+            state.systemErrors = 0;
+            updateUI();
+            prefetchIndex(index + 1);
+            prefetchIndex(index + 2);
+          })
+          .catch(function (error) {
+            if (run !== state.runId || token !== state.token) return;
+            if (error && error.name === 'NotAllowedError') {
+              state.phase = 'paused';
+              state.error = '浏览器未允许自动播放，请再点一次继续';
+              updateUI();
+              return;
+            }
+            fallbackFromOnline(item, index, '在线音频播放失败');
+          });
+      })
+      .catch(function (error) {
+        if (run !== state.runId || token !== state.token) return;
+        if (error && error.name === 'AbortError') return;
+        fallbackFromOnline(item, index, error && error.message ? error.message : '在线音源不可用');
       });
-    }).catch(function (error) {
-      if (run !== state.runId || token !== state.token) return;
-      if (error && error.name === 'AbortError') return;
-      fallbackFromOnline(item, index, error && error.message ? error.message : '在线音源不可用');
-    });
   }
 
   function resyncChapter() {
@@ -1105,9 +1213,15 @@
   function onQueueEnd(depth) {
     depth = depth || 0;
     var eng = engine();
-    if (!eng) { stopInternal('end'); return; }
+    if (!eng) {
+      stopInternal('end');
+      return;
+    }
     if (eng.chapterIndex !== state.chapterIndex) {
-      if (resyncChapter()) { playIndex(0); return; }
+      if (resyncChapter()) {
+        playIndex(0);
+        return;
+      }
     }
     if (state.sleepAfterChapter) {
       state.sleepAfterChapter = false;
@@ -1149,7 +1263,11 @@
           clearPrefetch();
           if (!state.queue.length) {
             if (depth < 4) onQueueEnd(depth + 1);
-            else { stopInternal('end'); state.notice = '后续章节没有可朗读的文本'; updateUI(); }
+            else {
+              stopInternal('end');
+              state.notice = '后续章节没有可朗读的文本';
+              updateUI();
+            }
             return;
           }
           playIndex(0);
@@ -1164,8 +1282,15 @@
       var attempts = 0;
       function tryTurn() {
         if (run !== state.runId) return;
-        if (eng.chapterIndex !== oldChapter) { moved = true; finishAdvance(); return; }
-        if (attempts >= 3) { openNext(); return; }
+        if (eng.chapterIndex !== oldChapter) {
+          moved = true;
+          finishAdvance();
+          return;
+        }
+        if (attempts >= 3) {
+          openNext();
+          return;
+        }
         attempts += 1;
         Promise.resolve()
           .then(function () {
@@ -1175,13 +1300,19 @@
           .catch(function () {})
           .then(function () {
             if (run !== state.runId) return;
-            if (eng.chapterIndex !== oldChapter) { moved = true; finishAdvance(); return; }
+            if (eng.chapterIndex !== oldChapter) {
+              moved = true;
+              finishAdvance();
+              return;
+            }
             setTimeout(tryTurn, 260);
           });
       }
       function openNext() {
         Promise.resolve()
-          .then(function () { return eng.openChapter(Math.min(oldChapter + 1, eng.chapters.length - 1), 0); })
+          .then(function () {
+            return eng.openChapter(Math.min(oldChapter + 1, eng.chapters.length - 1), 0);
+          })
           .catch(function () {})
           .then(function () {
             moved = eng.chapterIndex !== oldChapter;
@@ -1193,7 +1324,9 @@
     }
 
     Promise.resolve()
-      .then(function () { return eng.openChapter(Math.min(oldChapter + 1, eng.chapters.length - 1), 0); })
+      .then(function () {
+        return eng.openChapter(Math.min(oldChapter + 1, eng.chapters.length - 1), 0);
+      })
       .catch(function () {})
       .then(function () {
         moved = eng.chapterIndex !== oldChapter;
@@ -1248,11 +1381,12 @@
     var chips = ui.sleepChips ? ui.sleepChips.querySelectorAll('button[data-min]') : [];
     for (var i = 0; i < chips.length; i += 1) {
       var minutes = Number(chips[i].getAttribute('data-min'));
-      var on = minutes === 0
-        ? !state.sleepAt && !state.sleepAfterChapter
-        : minutes === -1
-          ? state.sleepAfterChapter
-          : (state.sleepAt > 0 && state.sleepChoice === minutes);
+      var on =
+        minutes === 0
+          ? !state.sleepAt && !state.sleepAfterChapter
+          : minutes === -1
+            ? state.sleepAfterChapter
+            : state.sleepAt > 0 && state.sleepChoice === minutes;
       chips[i].classList.toggle('is-on', on);
     }
   }
@@ -1334,13 +1468,17 @@
       if (!Number.isFinite(from) || from <= 0) from = 1;
       state.fadeTimer = setInterval(function () {
         var t = Math.min(1, (Date.now() - started) / 1200);
-        try { audioEl.volume = Math.max(0, from * (1 - t)); } catch (e) {}
+        try {
+          audioEl.volume = Math.max(0, from * (1 - t));
+        } catch (e) {}
         if (t >= 1) finishSleepStop();
       }, 60);
     } else {
       var utter = state.currentUtterance;
       if (utter) {
-        try { utter.volume = 0.2; } catch (e) {}
+        try {
+          utter.volume = 0.2;
+        } catch (e) {}
       }
       state.sleepStopTimer = setTimeout(finishSleepStop, 700);
     }
@@ -1380,7 +1518,9 @@
     clearHighlight();
     clearSleep(false);
     if (audioEl) {
-      try { audioEl.volume = 1; } catch (e) {}
+      try {
+        audioEl.volume = 1;
+      } catch (e) {}
     }
     if (reason === 'sleep') state.notice = '睡眠定时已停止播放';
     else state.notice = '';
@@ -1397,10 +1537,15 @@
     if (state.mode === 'system') {
       var synth = window.speechSynthesis;
       if (synth && typeof synth.pause === 'function') {
-        try { synth.pause(); state.systemPaused = true; } catch (e) {}
+        try {
+          synth.pause();
+          state.systemPaused = true;
+        } catch (e) {}
       }
     } else if (audioEl) {
-      try { audioEl.pause(); } catch (e) {}
+      try {
+        audioEl.pause();
+      } catch (e) {}
     }
     state.phase = 'paused';
     state.notice = '';
@@ -1414,7 +1559,9 @@
       if (state.mode === 'system') {
         var synth = window.speechSynthesis;
         if (state.systemPaused && synth && synth.paused) {
-          try { synth.resume(); } catch (e) {}
+          try {
+            synth.resume();
+          } catch (e) {}
           state.systemPaused = false;
           state.phase = 'playing';
           updateUI();
@@ -1498,63 +1645,67 @@
       afterChapter = Promise.resolve(eng.openChapter(chapterIndex, 0)).catch(function () {});
     }
 
-    return afterChapter.then(function () {
-      if (run !== state.runId) return false;
-      state.chapterIndex = eng.chapterIndex;
-      var from = options.paragraphIndex;
-      if (from === undefined || from === null) {
-        if (options.text) {
-          var found = findParagraphByText(options.text);
-          if (found >= 0) from = found;
-        }
-      }
-      if (from === undefined || from === null) {
-        try {
-          var anchor = eng.captureAnchor ? eng.captureAnchor() : null;
-          from = anchor && Number(anchor.paragraphIndex) || 0;
-        } catch (e) {
-          from = 0;
-        }
-      }
-      from = Math.max(0, Math.floor(Number(from) || 0));
-      state.queue = buildQueue(state.chapterIndex, from);
-
-      var guard = 0;
-      function fillForward() {
-        if (state.queue.length) return Promise.resolve();
-        if (guard >= 3) return Promise.resolve();
-        if (state.chapterIndex >= eng.chapters.length - 1) return Promise.resolve();
-        guard += 1;
-        return Promise.resolve(eng.openChapter(state.chapterIndex + 1, 0)).catch(function () {}).then(function () {
-          if (run !== state.runId) return;
-          state.chapterIndex = eng.chapterIndex;
-          state.queue = buildQueue(state.chapterIndex, 0);
-          return fillForward();
-        });
-      }
-
-      return fillForward().then(function () {
+    return afterChapter
+      .then(function () {
         if (run !== state.runId) return false;
-        if (!state.queue.length) {
-          state.phase = 'error';
-          state.error = '本章没有可朗读的文本';
-          updateUI();
-          return false;
+        state.chapterIndex = eng.chapterIndex;
+        var from = options.paragraphIndex;
+        if (from === undefined || from === null) {
+          if (options.text) {
+            var found = findParagraphByText(options.text);
+            if (found >= 0) from = found;
+          }
         }
-        state.qi = 0;
-        state.paragraphIndex = state.queue[0].p;
-        state.phase = 'loading';
+        if (from === undefined || from === null) {
+          try {
+            var anchor = eng.captureAnchor ? eng.captureAnchor() : null;
+            from = (anchor && Number(anchor.paragraphIndex)) || 0;
+          } catch (e) {
+            from = 0;
+          }
+        }
+        from = Math.max(0, Math.floor(Number(from) || 0));
+        state.queue = buildQueue(state.chapterIndex, from);
+
+        var guard = 0;
+        function fillForward() {
+          if (state.queue.length) return Promise.resolve();
+          if (guard >= 3) return Promise.resolve();
+          if (state.chapterIndex >= eng.chapters.length - 1) return Promise.resolve();
+          guard += 1;
+          return Promise.resolve(eng.openChapter(state.chapterIndex + 1, 0))
+            .catch(function () {})
+            .then(function () {
+              if (run !== state.runId) return;
+              state.chapterIndex = eng.chapterIndex;
+              state.queue = buildQueue(state.chapterIndex, 0);
+              return fillForward();
+            });
+        }
+
+        return fillForward().then(function () {
+          if (run !== state.runId) return false;
+          if (!state.queue.length) {
+            state.phase = 'error';
+            state.error = '本章没有可朗读的文本';
+            updateUI();
+            return false;
+          }
+          state.qi = 0;
+          state.paragraphIndex = state.queue[0].p;
+          state.phase = 'loading';
+          updateUI();
+          playIndex(0);
+          return true;
+        });
+      })
+      .catch(function (error) {
+        if (run !== state.runId) return false;
+        state.phase = 'error';
+        state.error = error && error.message ? error.message : '听书启动失败';
         updateUI();
-        playIndex(0);
-        return true;
+        return false;
       });
-    }).catch(function (error) {
-      if (run !== state.runId) return false;
-      state.phase = 'error';
-      state.error = error && error.message ? error.message : '听书启动失败';
-      updateUI();
-      return false;
-    });
   }
 
   function setSpeed(value) {
@@ -1625,7 +1776,9 @@
       updateUI();
       return;
     }
-    var known = state.voices.some(function (voice) { return voice.id === id; });
+    var known = state.voices.some(function (voice) {
+      return voice.id === id;
+    });
     if (!known && state.voices.length) return;
     if (!id) return;
     state.voiceId = id;
@@ -1653,32 +1806,37 @@
   function normalizeCustomConfig(raw) {
     if (!raw || typeof raw !== 'object') return null;
     // 兼容设置页旧结构（endpoint / apiKey / apiKeyHeader / format）。
-    var url = String(raw.url == null ? raw.endpoint == null ? '' : raw.endpoint : raw.url).trim();
+    var url = String(raw.url == null ? (raw.endpoint == null ? '' : raw.endpoint) : raw.url).trim();
     if (!/^https?:\/\/[^\s]+$/i.test(url) || url.length > 2048 || /[\r\n]/.test(url)) {
       throw new Error('自定义接口 URL 需要以 http:// 或 https:// 开头');
     }
-    var voice = String(raw.voice == null ? '' : raw.voice).trim().slice(0, 80);
-    var textField = raw.textField === 'input'
-      ? 'input'
-      : raw.textField === 'text'
-        ? 'text'
-        : raw.format === 'json'
-          ? 'input'
-          : 'text';
+    var voice = String(raw.voice == null ? '' : raw.voice)
+      .trim()
+      .slice(0, 80);
+    var textField =
+      raw.textField === 'input'
+        ? 'input'
+        : raw.textField === 'text'
+          ? 'text'
+          : raw.format === 'json'
+            ? 'input'
+            : 'text';
     var params = {};
     if (raw.params && typeof raw.params === 'object' && !Array.isArray(raw.params)) {
-      Object.keys(raw.params).slice(0, 16).forEach(function (key) {
-        if (!/^[A-Za-z0-9_.-]{1,40}$/.test(key)) throw new Error('自定义参数名不合法：' + key);
-        var value = raw.params[key];
-        if (typeof value === 'number' && Number.isFinite(value)) params[key] = value;
-        else if (typeof value === 'boolean') params[key] = value;
-        else if (typeof value === 'string' && value.length <= 256) params[key] = value;
-        else throw new Error('自定义参数 ' + key + ' 的值无效');
-      });
+      Object.keys(raw.params)
+        .slice(0, 16)
+        .forEach(function (key) {
+          if (!/^[A-Za-z0-9_.-]{1,40}$/.test(key)) throw new Error('自定义参数名不合法：' + key);
+          var value = raw.params[key];
+          if (typeof value === 'number' && Number.isFinite(value)) params[key] = value;
+          else if (typeof value === 'boolean') params[key] = value;
+          else if (typeof value === 'string' && value.length <= 256) params[key] = value;
+          else throw new Error('自定义参数 ' + key + ' 的值无效');
+        });
     }
-    var authorization = String(
-      raw.authorization == null ? (raw.apiKey == null ? '' : raw.apiKey) : raw.authorization
-    ).trim().slice(0, 4096);
+    var authorization = String(raw.authorization == null ? (raw.apiKey == null ? '' : raw.apiKey) : raw.authorization)
+      .trim()
+      .slice(0, 4096);
     if (/[\r\n]/.test(authorization)) throw new Error('Authorization 不能包含换行');
     if (authorization && !/^[A-Za-z]+\s/.test(authorization)) authorization = 'Bearer ' + authorization;
     return {
@@ -1901,7 +2059,12 @@
     ui.customMask.hidden = !open;
     if (open) {
       var first = ui.customMask.querySelector('input[type="url"]');
-      if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 30);
+      if (first)
+        setTimeout(function () {
+          try {
+            first.focus({ preventScroll: true });
+          } catch (e) {}
+        }, 30);
     }
   }
 
@@ -1939,7 +2102,8 @@
 
   function currentChapterLabel() {
     var eng = engine();
-    if (!eng || !eng.chapters || !eng.chapters[state.chapterIndex]) return state.chapterIndex >= 0 ? '第 ' + (state.chapterIndex + 1) + ' 章' : '';
+    if (!eng || !eng.chapters || !eng.chapters[state.chapterIndex])
+      return state.chapterIndex >= 0 ? '第 ' + (state.chapterIndex + 1) + ' 章' : '';
     var label = String(eng.chapters[state.chapterIndex].label || '').trim();
     if (!label) return '第 ' + (state.chapterIndex + 1) + ' 章';
     return label.length > 16 ? label.slice(0, 16) + '…' : label;
@@ -1960,7 +2124,9 @@
     } else {
       options.push('<option value="' + escText(DEFAULT_VOICE) + '">晓晓 · 中文女声</option>');
     }
-    options.push('<option value="' + CUSTOM_VOICE + '">' + (state.custom ? '自定义接口 · 已配置' : '自定义语音接口…') + '</option>');
+    options.push(
+      '<option value="' + CUSTOM_VOICE + '">' + (state.custom ? '自定义接口 · 已配置' : '自定义语音接口…') + '</option>'
+    );
     options.push('<option value="' + SYSTEM_VOICE + '">系统语音（本机）</option>');
     ui.voice.innerHTML = options.join('');
     var value = state.mode === 'custom' ? CUSTOM_VOICE : state.mode === 'system' ? SYSTEM_VOICE : state.voiceId;
@@ -1976,12 +2142,17 @@
         return res.json();
       })
       .then(function (data) {
-        var list = data && Array.isArray(data.voices) ? data.voices.filter(function (voice) {
-          return voice && typeof voice.id === 'string' && voice.id;
-        }) : [];
+        var list =
+          data && Array.isArray(data.voices)
+            ? data.voices.filter(function (voice) {
+                return voice && typeof voice.id === 'string' && voice.id;
+              })
+            : [];
         if (list.length) {
           state.voices = list;
-          var known = list.some(function (voice) { return voice.id === state.voiceId; });
+          var known = list.some(function (voice) {
+            return voice.id === state.voiceId;
+          });
           if (!known) state.voiceId = list[0].id;
           state.voicesError = '';
         } else {
@@ -2004,7 +2175,9 @@
     }
     state.healthCheckedAt = Date.now();
     return fetchWithTimeout('/api/tts/health', { cache: 'no-store' }, HEALTH_TIMEOUT)
-      .then(function (res) { return res.json(); })
+      .then(function (res) {
+        return res.json();
+      })
       .then(function (data) {
         state.health = data;
         var ok = !!(data && data.ok !== false && data.upstream !== false);
@@ -2059,7 +2232,11 @@
       }
       updateUI();
       setTimeout(function () {
-        if (state.notice === '正在检测在线音源…' || state.notice === '已切回在线音色' || state.notice === '在线音源仍不可用') {
+        if (
+          state.notice === '正在检测在线音源…' ||
+          state.notice === '已切回在线音色' ||
+          state.notice === '在线音源仍不可用'
+        ) {
           state.notice = '';
           updateUI();
         }
@@ -2075,15 +2252,18 @@
   function savePrefs() {
     try {
       // 自定义接口正文只写 wk.ttsCustomV1（single source of truth）；这里只存听书通用偏好。
-      localStorage.setItem(PREF_KEY, JSON.stringify({
-        voiceId: state.voiceId,
-        voiceOverrides: state.voiceOverrides,
-        speed: state.speed,
-        gapMs: state.gapMs,
-        follow: state.follow,
-        enhance: state.enhance,
-        mode: state.mode === 'system' ? 'system' : state.mode === 'custom' ? 'custom' : 'online',
-      }));
+      localStorage.setItem(
+        PREF_KEY,
+        JSON.stringify({
+          voiceId: state.voiceId,
+          voiceOverrides: state.voiceOverrides,
+          speed: state.speed,
+          gapMs: state.gapMs,
+          follow: state.follow,
+          enhance: state.enhance,
+          mode: state.mode === 'system' ? 'system' : state.mode === 'custom' ? 'custom' : 'online',
+        })
+      );
     } catch (e) {}
   }
 
@@ -2096,10 +2276,12 @@
         if (prefs && typeof prefs.voiceId === 'string' && prefs.voiceId) state.voiceId = prefs.voiceId;
         if (prefs && prefs.voiceOverrides && typeof prefs.voiceOverrides === 'object') {
           state.voiceOverrides = {};
-          Object.keys(prefs.voiceOverrides).slice(0, 12).forEach(function (key) {
-            var id = prefs.voiceOverrides[key];
-            if (typeof id === 'string' && id.length <= 120) state.voiceOverrides[key] = id;
-          });
+          Object.keys(prefs.voiceOverrides)
+            .slice(0, 12)
+            .forEach(function (key) {
+              var id = prefs.voiceOverrides[key];
+              if (typeof id === 'string' && id.length <= 120) state.voiceOverrides[key] = id;
+            });
         }
         if (prefs && Number.isFinite(Number(prefs.speed))) state.speed = normalizeSpeed(prefs.speed);
         if (prefs && Number.isFinite(Number(prefs.gapMs))) state.gapMs = normalizeGap(prefs.gapMs);
@@ -2132,7 +2314,10 @@
     var label = modeLabel();
     if (state.phase === 'loading') return label + ' · 缓冲中…';
     if (state.phase === 'paused') return label + ' · 已暂停';
-    if (state.phase === 'playing') return label + (state.language && state.language !== 'zh' ? ' · ' + state.language.toUpperCase() : '') + ' · 朗读中';
+    if (state.phase === 'playing')
+      return (
+        label + (state.language && state.language !== 'zh' ? ' · ' + state.language.toUpperCase() : '') + ' · 朗读中'
+      );
     return label;
   }
 
@@ -2175,7 +2360,8 @@
     if (!ui.panel) return;
     var status = statusText();
     ui.status.textContent = status;
-    ui.status.className = 'wktts-status' +
+    ui.status.className =
+      'wktts-status' +
       (state.degraded ? ' is-degraded' : '') +
       (state.error ? ' is-error' : '') +
       (state.phase === 'playing' || state.phase === 'loading' ? ' is-live' : '');
@@ -2212,7 +2398,10 @@
     updateSleepStat();
     var playing = state.phase === 'playing' || state.phase === 'loading';
     if (ui.fab) {
-      ui.fab.setAttribute('aria-label', state.panelOpen ? '收起听书面板' : (playing ? '展开听书面板（播放中）' : '展开听书面板'));
+      ui.fab.setAttribute(
+        'aria-label',
+        state.panelOpen ? '收起听书面板' : playing ? '展开听书面板（播放中）' : '展开听书面板'
+      );
       ui.fab.setAttribute('aria-expanded', String(state.panelOpen));
       ui.fab.title = status;
     }
@@ -2228,9 +2417,13 @@
     if (next) {
       if (!state.voices.length && !state.voicesLoading) loadVoices();
       updateUI();
-      try { ui.close.focus({ preventScroll: true }); } catch (e) {}
+      try {
+        ui.close.focus({ preventScroll: true });
+      } catch (e) {}
     } else if (ui.fab) {
-      try { ui.fab.focus({ preventScroll: true }); } catch (e) {}
+      try {
+        ui.fab.focus({ preventScroll: true });
+      } catch (e) {}
     }
   }
 
@@ -2360,21 +2553,41 @@
     ui.enhance = document.getElementById('wkttsEnhance');
     ui.customCfg = document.getElementById('wkttsCustomCfg');
 
-    ui.close.addEventListener('click', function () { togglePanel(false); });
+    ui.close.addEventListener('click', function () {
+      togglePanel(false);
+    });
     ui.play.addEventListener('click', function () {
       if (state.phase === 'playing' || state.phase === 'loading') pause();
       else if (state.phase === 'paused') resume();
       else start();
     });
-    ui.stop.addEventListener('click', function () { stop(); });
-    ui.retry.addEventListener('click', function () { retryOnline(); });
-    ui.rate.addEventListener('input', function () { setSpeed(ui.rate.value); });
-    ui.rate.addEventListener('change', function () { applySpeedChange(ui.rate.value); });
-    ui.voice.addEventListener('change', function () { setVoice(ui.voice.value); });
-    ui.gap.addEventListener('input', function () { setGap(Number(ui.gap.value) * 1000); });
-    ui.follow.addEventListener('change', function () { setFollow(ui.follow.checked); });
-    ui.enhance.addEventListener('change', function () { setEnhance(ui.enhance.checked); });
-    ui.customCfg.addEventListener('click', function () { openCustomVoicePanel(); });
+    ui.stop.addEventListener('click', function () {
+      stop();
+    });
+    ui.retry.addEventListener('click', function () {
+      retryOnline();
+    });
+    ui.rate.addEventListener('input', function () {
+      setSpeed(ui.rate.value);
+    });
+    ui.rate.addEventListener('change', function () {
+      applySpeedChange(ui.rate.value);
+    });
+    ui.voice.addEventListener('change', function () {
+      setVoice(ui.voice.value);
+    });
+    ui.gap.addEventListener('input', function () {
+      setGap(Number(ui.gap.value) * 1000);
+    });
+    ui.follow.addEventListener('change', function () {
+      setFollow(ui.follow.checked);
+    });
+    ui.enhance.addEventListener('change', function () {
+      setEnhance(ui.enhance.checked);
+    });
+    ui.customCfg.addEventListener('click', function () {
+      openCustomVoicePanel();
+    });
     ui.sleepChips.addEventListener('click', function (event) {
       var button = event.target && event.target.closest ? event.target.closest('button[data-min]') : null;
       if (!button) return;
@@ -2422,26 +2635,30 @@
   }
 
   function installGestures() {
-    document.addEventListener('dblclick', function (event) {
-      if (!state.ready) return;
-      var target = event.target;
-      if (target && target.closest && target.closest('#wkttsPanel, #wktts-root, #wkttsCustomMask')) return;
-      var block = target && target.closest ? target.closest('[data-pidx]') : null;
-      if (!block) return;
-      if (performance.now() - state.lastLegacyAt < 700) return;
-      var paragraph = Number(block.getAttribute('data-pidx'));
-      if (!Number.isFinite(paragraph)) return;
-      // 双击当前段暂停/继续，双击其它段立即切段播放（受 ReaderTapSurface 防闪烁保护）。
-      if (paragraph === state.paragraphIndex && (state.phase === 'playing' || state.phase === 'loading')) {
-        pause();
-        return;
-      }
-      if (paragraph === state.paragraphIndex && state.phase === 'paused') {
-        resume();
-        return;
-      }
-      start({ paragraphIndex: paragraph }).catch(function () {});
-    }, true);
+    document.addEventListener(
+      'dblclick',
+      function (event) {
+        if (!state.ready) return;
+        var target = event.target;
+        if (target && target.closest && target.closest('#wkttsPanel, #wktts-root, #wkttsCustomMask')) return;
+        var block = target && target.closest ? target.closest('[data-pidx]') : null;
+        if (!block) return;
+        if (performance.now() - state.lastLegacyAt < 700) return;
+        var paragraph = Number(block.getAttribute('data-pidx'));
+        if (!Number.isFinite(paragraph)) return;
+        // 双击当前段暂停/继续，双击其它段立即切段播放（受 ReaderTapSurface 防闪烁保护）。
+        if (paragraph === state.paragraphIndex && (state.phase === 'playing' || state.phase === 'loading')) {
+          pause();
+          return;
+        }
+        if (paragraph === state.paragraphIndex && state.phase === 'paused') {
+          resume();
+          return;
+        }
+        start({ paragraphIndex: paragraph }).catch(function () {});
+      },
+      true
+    );
 
     document.addEventListener('visibilitychange', function () {
       if (docVisibility() === 'hidden') {
@@ -2470,19 +2687,31 @@
       name: 'tts',
       version: '1.1.0',
       setFollow: setFollow,
-      getFollow: function () { return !!state.follow; },
+      getFollow: function () {
+        return !!state.follow;
+      },
       setSpeed: setSpeed,
-      getSpeed: function () { return state.speed; },
-      isPlaying: function () { return state.phase === 'playing' || state.phase === 'loading'; },
-      isPaused: function () { return state.phase === 'paused'; },
+      getSpeed: function () {
+        return state.speed;
+      },
+      isPlaying: function () {
+        return state.phase === 'playing' || state.phase === 'loading';
+      },
+      isPaused: function () {
+        return state.phase === 'paused';
+      },
       getState: snapshot,
       state: snapshot,
       start: start,
       pause: pause,
       resume: resume,
       stop: stop,
-      customEnabled: function () { return !!state.customEnabled; },
-      custom: function () { return state.custom ? JSON.parse(JSON.stringify(state.custom)) : null; },
+      customEnabled: function () {
+        return !!state.customEnabled;
+      },
+      custom: function () {
+        return state.custom ? JSON.parse(JSON.stringify(state.custom)) : null;
+      },
     };
   }
 
@@ -2499,8 +2728,12 @@
   }
 
   // 阅读器 ready / 手动改配置 / 其他标签页改配置 → 立即跟随（单一权威 store）。
-  window.addEventListener('wk-reader-ready', function () { registerReaderHooks(); });
-  window.addEventListener('wk:voice-config-change', function () { reloadCustomFromStore(false); });
+  window.addEventListener('wk-reader-ready', function () {
+    registerReaderHooks();
+  });
+  window.addEventListener('wk:voice-config-change', function () {
+    reloadCustomFromStore(false);
+  });
   window.addEventListener('storage', function (event) {
     if (event && event.key === CUSTOM_KEY) reloadCustomFromStore(false);
   });
@@ -2516,22 +2749,24 @@
 
   function boot() {
     if (state.installed) return;
-    waitForReader().then(function () {
-      if (state.installed) return;
-      state.installed = true;
-      state.ready = true;
-      installStyles();
-      installUI();
-      loadPrefs();
-      ensureAudio();
-      bindSystemVoices();
-      installSpeechPatch();
-      installGestures();
-      registerReaderHooks();
-      updateUI();
-      loadVoices();
-      checkHealth();
-    }).catch(function () {});
+    waitForReader()
+      .then(function () {
+        if (state.installed) return;
+        state.installed = true;
+        state.ready = true;
+        installStyles();
+        installUI();
+        loadPrefs();
+        ensureAudio();
+        bindSystemVoices();
+        installSpeechPatch();
+        installGestures();
+        registerReaderHooks();
+        updateUI();
+        loadVoices();
+        checkHealth();
+      })
+      .catch(function () {});
   }
 
   if (document.readyState === 'loading') {
@@ -2544,15 +2779,43 @@
      对外 API
      ────────────────────────────────────────────────────────────── */
 
-  var stateGetter = function () { return snapshot(); };
+  var stateGetter = function () {
+    return snapshot();
+  };
   [
-    'phase', 'playing', 'paused', 'loading', 'mode', 'source', 'degraded', 'voiceId', 'speed',
-    'gapMs', 'follow', 'followAway', 'enhance', 'language', 'sleepAfterChapter', 'customConfigured',
-    'chapterIndex', 'paragraphIndex', 'queueIndex', 'queueLength', 'sleepAt', 'sleepRemaining',
-    'error', 'notice', 'panelOpen',
+    'phase',
+    'playing',
+    'paused',
+    'loading',
+    'mode',
+    'source',
+    'degraded',
+    'voiceId',
+    'speed',
+    'gapMs',
+    'follow',
+    'followAway',
+    'enhance',
+    'language',
+    'sleepAfterChapter',
+    'customConfigured',
+    'chapterIndex',
+    'paragraphIndex',
+    'queueIndex',
+    'queueLength',
+    'sleepAt',
+    'sleepRemaining',
+    'error',
+    'notice',
+    'panelOpen',
   ].forEach(function (key) {
     try {
-      Object.defineProperty(stateGetter, key, { enumerable: true, get: function () { return snapshot()[key]; } });
+      Object.defineProperty(stateGetter, key, {
+        enumerable: true,
+        get: function () {
+          return snapshot()[key];
+        },
+      });
     } catch (e) {}
   });
 
@@ -2570,22 +2833,44 @@
     setEnhance: setEnhance,
     setSleepMinutes: setSleepMinutes,
     setSleep: setSleepMinutes,
-    setSleepAfterChapter: function (enable) { setSleepMinutes(enable ? -1 : 0); },
+    setSleepAfterChapter: function (enable) {
+      setSleepMinutes(enable ? -1 : 0);
+    },
     setCustomVoice: setCustomVoice,
-    getCustomVoice: function () { return state.custom ? JSON.parse(JSON.stringify(state.custom)) : null; },
-    getCustomStore: function () { return loadCustomFromStore(); },
-    reloadCustomVoice: function () { return reloadCustomFromStore(true); },
+    getCustomVoice: function () {
+      return state.custom ? JSON.parse(JSON.stringify(state.custom)) : null;
+    },
+    getCustomStore: function () {
+      return loadCustomFromStore();
+    },
+    reloadCustomVoice: function () {
+      return reloadCustomFromStore(true);
+    },
     openCustomPanel: openCustomVoicePanel,
     retryOnline: retryOnline,
     returnToCurrent: returnToCurrent,
     panel: togglePanel,
     state: stateGetter,
     _debug: {
-      queue: function () { return state.queue.slice(); },
-      prefetch: function () { return Array.from(prefetchCache.keys()); },
-      audio: function () { return audioEl; },
-      systemVoices: function () { return systemVoiceCache; },
-      audioGraph: function () { return { enabled: !!state.audioSource, compressor: !!state.compressor, state: state.audioContext ? state.audioContext.state : null }; },
+      queue: function () {
+        return state.queue.slice();
+      },
+      prefetch: function () {
+        return Array.from(prefetchCache.keys());
+      },
+      audio: function () {
+        return audioEl;
+      },
+      systemVoices: function () {
+        return systemVoiceCache;
+      },
+      audioGraph: function () {
+        return {
+          enabled: !!state.audioSource,
+          compressor: !!state.compressor,
+          state: state.audioContext ? state.audioContext.state : null,
+        };
+      },
       voiceForLanguage: languageVoiceId,
       modeLabel: modeLabel,
       showFollowDock: showFollowDock,
@@ -2615,7 +2900,9 @@
         FOLLOW_DURATION: FOLLOW_DURATION,
       },
       delay: delay,
-      setVoiceOverrideForTest: function (lang, id) { return setVoiceOverride(lang, id); },
+      setVoiceOverrideForTest: function (lang, id) {
+        return setVoiceOverride(lang, id);
+      },
     },
   };
   window.wkTTS = api;

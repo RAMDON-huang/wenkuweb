@@ -34,13 +34,9 @@ if (!fs.existsSync(SAMPLES_INDEX)) {
 
 function deterministicUuid(key) {
   const hex = crypto.createHash('sha256').update(`wenkuweb-sample:${key}`).digest('hex');
-  return [
-    hex.slice(0, 8),
-    hex.slice(8, 12),
-    `4${hex.slice(13, 16)}`,
-    `8${hex.slice(17, 20)}`,
-    hex.slice(20, 32),
-  ].join('-');
+  return [hex.slice(0, 8), hex.slice(8, 12), `4${hex.slice(13, 16)}`, `8${hex.slice(17, 20)}`, hex.slice(20, 32)].join(
+    '-'
+  );
 }
 
 const rawIndex = JSON.parse(await fsp.readFile(SAMPLES_INDEX, 'utf8'));

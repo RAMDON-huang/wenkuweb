@@ -7,14 +7,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { atomicWrite } from './atomic.js';
 import { signToken, timingSafeEqualText, verifyToken } from './auth.js';
-import {
-  appendSetCookie,
-  getCookie,
-  isSecureRequest,
-  json,
-  readJsonBody,
-  serializedCookie,
-} from './http-util.js';
+import { appendSetCookie, getCookie, isSecureRequest, json, readJsonBody, serializedCookie } from './http-util.js';
 
 export const INVITE_COOKIE = 'wk_invite';
 const INVITE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -29,7 +22,9 @@ function cleanCodes(list) {
   const seen = new Set();
   const out = [];
   for (const item of list) {
-    const s = String(item || '').trim().slice(0, 64);
+    const s = String(item || '')
+      .trim()
+      .slice(0, 64);
     if (!s || seen.has(s)) continue;
     seen.add(s);
     out.push(s);

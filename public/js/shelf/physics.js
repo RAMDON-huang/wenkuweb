@@ -69,14 +69,9 @@ export function computeReleaseVelocity(samples, nowMs) {
 /** 松手前停顿渐进清零：<=80ms 不衰减；80→100ms 线性归零；>=100ms 恒为 0。 */
 export function decayReleaseVelocity(velocity, pauseMs) {
   if (!Number.isFinite(pauseMs) || pauseMs <= PAUSE_DECAY_START_MS) return velocity;
-  const k = clamp(
-    1 - (pauseMs - PAUSE_DECAY_START_MS) / (PAUSE_DECAY_END_MS - PAUSE_DECAY_START_MS),
-    0,
-    1
-  );
+  const k = clamp(1 - (pauseMs - PAUSE_DECAY_START_MS) / (PAUSE_DECAY_END_MS - PAUSE_DECAY_START_MS), 0, 1);
   return velocity * k;
 }
-
 
 export function createShelfSimulation({ position, velocity, pitch, count = 2, repeatFill = true }) {
   const posPx = position * pitch;
@@ -100,17 +95,13 @@ export function createShelfSimulation({ position, velocity, pitch, count = 2, re
   const targetFocus = destPx / pitch;
 
   const handoffSpeed = pitch * 4;
-  const coastDuration =
-    directional && speed > handoffSpeed ? Math.log(speed / handoffSpeed) / DRAG_RATE : 0;
+  const coastDuration = directional && speed > handoffSpeed ? Math.log(speed / handoffSpeed) / DRAG_RATE : 0;
   const coastExp = Math.exp(-DRAG_RATE * coastDuration);
   const handoffPos = posPx + (release / DRAG_RATE) * (1 - coastExp);
   const handoffVel = release * coastExp;
 
   // 3.2-1：严格 3*(dest-handoffPos)/handoffVel，不做 [0.06,0.6] 钳制。
-  let landingDuration =
-    directional && Math.abs(handoffVel) > 1e-6
-      ? (3 * (destPx - handoffPos)) / handoffVel
-      : 0;
+  let landingDuration = directional && Math.abs(handoffVel) > 1e-6 ? (3 * (destPx - handoffPos)) / handoffVel : 0;
   const directionalDistanceOk =
     directional &&
     Math.abs(handoffVel) > 1e-6 &&
@@ -196,8 +187,7 @@ export function createShelfSimulation({ position, velocity, pitch, count = 2, re
     const env = Math.exp(-OMEGA * tau);
     let x = destPx + (a + b * tau) * env;
     let v = (b - OMEGA * (a + b * tau)) * env;
-    const settled =
-      Math.abs(x - destPx) <= SPRING_DISTANCE_EPS && Math.abs(v) <= SPRING_VELOCITY_EPS;
+    const settled = Math.abs(x - destPx) <= SPRING_DISTANCE_EPS && Math.abs(v) <= SPRING_VELOCITY_EPS;
     if (settled) {
       x = destPx;
       v = 0;
@@ -248,4 +238,3 @@ export function createShelfSimulation({ position, velocity, pitch, count = 2, re
     },
   };
 }
-

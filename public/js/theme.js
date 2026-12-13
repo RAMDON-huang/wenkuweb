@@ -5,16 +5,45 @@
 import { getAppPrefs, getThemeState, saveAppPrefs, saveThemeState } from './store.js';
 
 const LEGACY_MONET_KEYS = [
-  '--wk-primary', '--wk-on-primary', '--wk-primary-container', '--wk-on-primary-container',
-  '--wk-secondary', '--wk-secondary-container', '--wk-on-secondary-container',
-  '--wk-surface', '--wk-surface-dim', '--wk-surface-container-low', '--wk-surface-container',
-  '--wk-surface-container-high', '--wk-surface-container-highest',
-  '--wk-on-surface', '--wk-on-surface-variant', '--wk-outline', '--wk-outline-variant',
-  '--wk-page-start', '--wk-page-end', '--wk-surface-top', '--wk-surface-bottom',
-  '--wk-ink', '--wk-ink-secondary', '--wk-ink-muted', '--wk-ink-subtle',
-  '--wk-border', '--wk-border-soft', '--wk-border-hair', '--wk-accent', '--wk-accent-soft',
-  '--wk-glass-tint-rgb', '--wk-glass-bg', '--wk-glass-bg-strong', '--wk-glass-border',
-  '--wk-dock-bg', '--wk-dark-tint-rgb', '--wk-switch-track-off', '--wk-switch-track-on', '--wk-switch-thumb',
+  '--wk-primary',
+  '--wk-on-primary',
+  '--wk-primary-container',
+  '--wk-on-primary-container',
+  '--wk-secondary',
+  '--wk-secondary-container',
+  '--wk-on-secondary-container',
+  '--wk-surface',
+  '--wk-surface-dim',
+  '--wk-surface-container-low',
+  '--wk-surface-container',
+  '--wk-surface-container-high',
+  '--wk-surface-container-highest',
+  '--wk-on-surface',
+  '--wk-on-surface-variant',
+  '--wk-outline',
+  '--wk-outline-variant',
+  '--wk-page-start',
+  '--wk-page-end',
+  '--wk-surface-top',
+  '--wk-surface-bottom',
+  '--wk-ink',
+  '--wk-ink-secondary',
+  '--wk-ink-muted',
+  '--wk-ink-subtle',
+  '--wk-border',
+  '--wk-border-soft',
+  '--wk-border-hair',
+  '--wk-accent',
+  '--wk-accent-soft',
+  '--wk-glass-tint-rgb',
+  '--wk-glass-bg',
+  '--wk-glass-bg-strong',
+  '--wk-glass-border',
+  '--wk-dock-bg',
+  '--wk-dark-tint-rgb',
+  '--wk-switch-track-off',
+  '--wk-switch-track-on',
+  '--wk-switch-thumb',
 ];
 
 export function getSeed() {
@@ -157,7 +186,10 @@ function mountQuickSheet() {
     sheet.inert = true;
   });
   sheet.addEventListener('click', (e) => {
-    if (e.target === sheet) { sheet.hidden = true; sheet.inert = true; }
+    if (e.target === sheet) {
+      sheet.hidden = true;
+      sheet.inert = true;
+    }
   });
 }
 
@@ -165,7 +197,10 @@ applyThemeState();
 mountQuickSheet();
 if (new URLSearchParams(location.search).has('theme')) {
   const sheet = document.getElementById('themeSheet');
-  if (sheet) { sheet.hidden = false; sheet.inert = false; }
+  if (sheet) {
+    sheet.hidden = false;
+    sheet.inert = false;
+  }
 }
 
 window.wkTheme = {

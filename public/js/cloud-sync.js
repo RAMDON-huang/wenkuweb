@@ -53,13 +53,19 @@ function isPlainObject(value) {
 }
 
 function extensionOf(name) {
-  const base = String(name || '').replace(/\\/g, '/').split('/').pop() || '';
+  const base =
+    String(name || '')
+      .replace(/\\/g, '/')
+      .split('/')
+      .pop() || '';
   const index = base.lastIndexOf('.');
   return index > 0 ? base.slice(index + 1).toLowerCase() : '';
 }
 
 function filenameOf(value) {
-  const raw = String(value || '').split('?')[0].split('#')[0];
+  const raw = String(value || '')
+    .split('?')[0]
+    .split('#')[0];
   const base = raw.replace(/\\/g, '/').split('/').pop() || '';
   try {
     return decodeURIComponent(base);
@@ -144,8 +150,7 @@ export class CloudSync extends EventTarget {
     super();
     this._fetch = typeof options.fetch === 'function' ? options.fetch : (...args) => globalThis.fetch(...args);
     const interval = Number(options.progressIntervalMs);
-    this._progressIntervalMs =
-      Number.isFinite(interval) && interval >= 0 ? interval : DEFAULT_PROGRESS_INTERVAL_MS;
+    this._progressIntervalMs = Number.isFinite(interval) && interval >= 0 ? interval : DEFAULT_PROGRESS_INTERVAL_MS;
     /** @type {{admin:boolean, via:string|null, tokenConfigured:boolean}|null} */
     this._admin = null;
   }
@@ -246,10 +251,7 @@ export class CloudSync extends EventTarget {
 
   /** 服务端失败错误：文案取 {error}，带上 retry-after；401/403 时把管理员缓存打回未登录。 */
   _httpError(status, data, operation, headers) {
-    const message =
-      isPlainObject(data) && typeof data.error === 'string' && data.error
-        ? data.error
-        : `HTTP ${status}`;
+    const message = isPlainObject(data) && typeof data.error === 'string' && data.error ? data.error : `HTTP ${status}`;
     const error = this._error(message, status, data);
     const retryHeader = headers && typeof headers.get === 'function' ? headers.get('retry-after') : null;
     const retryAfter = Number(retryHeader);
@@ -262,11 +264,8 @@ export class CloudSync extends EventTarget {
   }
 
   async _networkError(cause, operation) {
-    const aborted =
-      cause?.name === 'AbortError' || cause?.code === 'ABORT_ERR' || cause?.name === 'TimeoutError';
-    const message = aborted
-      ? '请求已取消或超时'
-      : `无法连接服务端：${cause?.message || cause}`;
+    const aborted = cause?.name === 'AbortError' || cause?.code === 'ABORT_ERR' || cause?.name === 'TimeoutError';
+    const message = aborted ? '请求已取消或超时' : `无法连接服务端：${cause?.message || cause}`;
     const error = this._error(message, 0, null, cause);
     this._emitError(error, { operation });
     return error;
@@ -345,11 +344,7 @@ export class CloudSync extends EventTarget {
   async ensureAdmin(operation = 'write') {
     const status = await this.adminStatus();
     if (status.admin) return status;
-    const error = this._error(
-      '需要管理员登录：请先调用 wkCloud.adminLogin(token)',
-      401,
-      { error: '需要管理员登录' }
-    );
+    const error = this._error('需要管理员登录：请先调用 wkCloud.adminLogin(token)', 401, { error: '需要管理员登录' });
     this._emitError(error, { operation });
     throw error;
   }
@@ -596,10 +591,7 @@ export class CloudSync extends EventTarget {
 
     const { data } = await readBodySafely(response);
     if (!response.ok) throw this._httpError(response.status, data, 'importFromWebdav', response.headers);
-    progress(
-      { stage: 'done', loaded: file.size, total: file.size, name, book: data },
-      { force: true }
-    );
+    progress({ stage: 'done', loaded: file.size, total: file.size, name, book: data }, { force: true });
     return data;
   }
 
@@ -619,10 +611,7 @@ export class CloudSync extends EventTarget {
       throw this._error('缺少要导入的文件地址', 400, { error: '缺少要导入的文件地址' });
     }
     const href = resolveAgainstBase(rawHref || entry.name, base);
-    const name =
-      typeof entry.name === 'string' && entry.name.trim()
-        ? entry.name.trim()
-        : filenameOf(href || rawHref);
+    const name = typeof entry.name === 'string' && entry.name.trim() ? entry.name.trim() : filenameOf(href || rawHref);
     return { href, name };
   }
 

@@ -1,11 +1,5 @@
 // HTTP route handler for /api/profile/* endpoints.
-import {
-  appendSetCookie,
-  clearCookie,
-  isSecureRequest,
-  json,
-  readJsonBody,
-} from '../http-util.js';
+import { appendSetCookie, clearCookie, isSecureRequest, json, readJsonBody } from '../http-util.js';
 import { PROFILE_COOKIE } from '../auth.js';
 import {
   MAX_JSON_BODY,
@@ -65,10 +59,7 @@ export function createProfileHttpHandler({ create, claim, requireProfile, save }
 
       if (pathname === '/api/profile/logout') {
         if (req.method !== 'POST') return methodNotAllowed(res, 'POST');
-        appendSetCookie(
-          res,
-          clearCookie(PROFILE_COOKIE, { secure: isSecureRequest(req) })
-        );
+        appendSetCookie(res, clearCookie(PROFILE_COOKIE, { secure: isSecureRequest(req) }));
         return json(res, 200, { ok: true });
       }
 

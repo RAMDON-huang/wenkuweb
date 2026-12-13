@@ -40,7 +40,10 @@ import { hydrateArchiveIcons } from './archive-icons.js';
 import { haptics } from './haptics.js';
 
 const esc = (value = '') =>
-  String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  String(value).replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]
+  );
 
 const STYLE_ID = 'wk-local-ui-style';
 
@@ -384,11 +387,7 @@ export function mountLocalUI(host, ctx = {}) {
       state.series = seriesForLocalBooks(seriesList, localBooks)
         .map((series) => normalizeSeriesDefinition(series))
         .filter(Boolean);
-      state.publicBooks = Array.isArray(ctx.publicBooks)
-        ? ctx.publicBooks
-        : Array.isArray(ctx.books)
-          ? ctx.books
-          : [];
+      state.publicBooks = Array.isArray(ctx.publicBooks) ? ctx.publicBooks : Array.isArray(ctx.books) ? ctx.books : [];
       state.error = '';
     } finally {
       state.loading = false;
@@ -435,7 +434,10 @@ export function mountLocalUI(host, ctx = {}) {
       return copy;
     }
     if (state.sort === 'read') {
-      copy.sort((a, b) => Number(b.lastReadAt || b.progress?.updatedAt || 0) - Number(a.lastReadAt || a.progress?.updatedAt || 0));
+      copy.sort(
+        (a, b) =>
+          Number(b.lastReadAt || b.progress?.updatedAt || 0) - Number(a.lastReadAt || a.progress?.updatedAt || 0)
+      );
       return copy;
     }
     copy.sort((a, b) => Number(b.addedAt || 0) - Number(a.addedAt || 0));
@@ -486,7 +488,9 @@ export function mountLocalUI(host, ctx = {}) {
                   : ''
               }
               <span class="wkl-cover">${
-                cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : `<span class="wkl-cover__letter">${esc(String(book.title || '书')[0] || '书')}</span>`
+                cover
+                  ? `<img src="${esc(cover)}" alt="" loading="lazy">`
+                  : `<span class="wkl-cover__letter">${esc(String(book.title || '书')[0] || '书')}</span>`
               }</span>
               <div class="wkl-row__copy">
                 <div class="wkl-row__title">
@@ -848,7 +852,6 @@ export function mountLocalUI(host, ctx = {}) {
 
   /* ---------------------------- 菜单 / 导入 ---------------------------- */
 
-
   function openBatchOrganizePage() {
     document.querySelectorAll('.wkl-batch-page').forEach((n) => n.remove());
     const overlay = document.createElement('div');
@@ -911,7 +914,9 @@ export function mountLocalUI(host, ctx = {}) {
         const next = overlay.querySelector('#wklBatchSearch');
         if (next) {
           next.focus();
-          try { next.setSelectionRange(q.length, q.length); } catch {}
+          try {
+            next.setSelectionRange(q.length, q.length);
+          } catch {}
         }
       });
       overlay.querySelectorAll('[data-bact]').forEach((btn) => {
@@ -1061,9 +1066,7 @@ export function mountLocalUI(host, ctx = {}) {
         });
         const okCount = result?.added?.length || 0;
         const failCount = result?.failures?.length || 0;
-        const msg = failCount
-          ? `已导入 ${okCount} 本，失败 ${failCount} 个`
-          : `已导入 ${okCount} 本书籍`;
+        const msg = failCount ? `已导入 ${okCount} 本，失败 ${failCount} 个` : `已导入 ${okCount} 本书籍`;
         showToast(ctx, msg);
       } catch (error) {
         showToast(ctx, '导入失败：' + (error?.message || String(error)));
@@ -1142,7 +1145,11 @@ export function mountLocalUI(host, ctx = {}) {
         if (!value('s3Ak')) missing.push('AccessKey');
         if (!value('s3Sk')) missing.push('SecretKey');
         if (missing.length) {
-          showToast(ctx, `S3 尚未配置（缺 ${missing.join(' / ')}）：请在 云同步 → S3 对象存储 填写后点「浏览对象」`, 5200);
+          showToast(
+            ctx,
+            `S3 尚未配置（缺 ${missing.join(' / ')}）：请在 云同步 → S3 对象存储 填写后点「浏览对象」`,
+            5200
+          );
           return;
         }
         const listBtn = panel.querySelector('[data-cloud-action="s3-list"]');
@@ -1194,11 +1201,17 @@ export function mountLocalUI(host, ctx = {}) {
     lastReview = { ...result, at: Date.now() };
     const suggestions = mergeSuggestions(result.added || []);
     const failureHtml = (result.failures || [])
-      .map((failure) => `<div class="wkl-issue"><span class="wkl-issue__code">FAIL</span><div class="wkl-issue__msg"><b>${esc(failure.name)}</b><br>${esc(failure.error)}</div></div>`)
+      .map(
+        (failure) =>
+          `<div class="wkl-issue"><span class="wkl-issue__code">FAIL</span><div class="wkl-issue__msg"><b>${esc(failure.name)}</b><br>${esc(failure.error)}</div></div>`
+      )
       .join('');
     const notices = (result.notices || []).slice(0, 12);
     const noticeHtml = notices
-      .map((notice) => `<div class="wkl-issue"><span class="wkl-issue__code">${esc(notice.code || 'NOTE')}</span><div class="wkl-issue__msg">${esc(notice.message)}${notice.fileName ? `<br><span style="color:var(--wkl-muted)">${esc(notice.fileName)}</span>` : ''}</div></div>`)
+      .map(
+        (notice) =>
+          `<div class="wkl-issue"><span class="wkl-issue__code">${esc(notice.code || 'NOTE')}</span><div class="wkl-issue__msg">${esc(notice.message)}${notice.fileName ? `<br><span style="color:var(--wkl-muted)">${esc(notice.fileName)}</span>` : ''}</div></div>`
+      )
       .join('');
     const body = `
       <p class="wkl-row__meta">成功导入 <b>${result.added?.length || 0}</b> 本 · 失败 <b>${result.failures?.length || 0}</b> 个 · 提示 <b>${notices.length}</b> 条</p>
@@ -1225,7 +1238,9 @@ export function mountLocalUI(host, ctx = {}) {
       body,
       onMount: (sheet) => {
         sheet.querySelector('[data-act="apply-suggestions"]')?.addEventListener('click', async () => {
-          const checked = [...sheet.querySelectorAll('[data-suggestion]:checked')].map((el) => suggestions[Number(el.dataset.suggestion)]);
+          const checked = [...sheet.querySelectorAll('[data-suggestion]:checked')].map(
+            (el) => suggestions[Number(el.dataset.suggestion)]
+          );
           if (!checked.length) {
             showToast(ctx, '请先勾选要合并的分卷');
             return;
@@ -1236,7 +1251,11 @@ export function mountLocalUI(host, ctx = {}) {
             const definition = createSeriesDefinition({
               name: group.title,
               bookIds: group.books.map((book) => book.id),
-              volumes: group.books.map((book, index) => ({ bookId: book.id, title: book.volumeLabel || book.title, order: index })),
+              volumes: group.books.map((book, index) => ({
+                bookId: book.id,
+                title: book.volumeLabel || book.title,
+                order: index,
+              })),
             });
             if (definition) seriesList.push(definition);
             for (const book of group.books) {
@@ -1327,7 +1346,9 @@ export function mountLocalUI(host, ctx = {}) {
         const paintTags = () => {
           const host = sheet.querySelector('#wklEditTags');
           if (!host) return;
-          host.innerHTML = tags.map((tag) => `<button class="wkl-chip is-on" data-tag="${esc(tag)}">${esc(tag)} ×</button>`).join('');
+          host.innerHTML = tags
+            .map((tag) => `<button class="wkl-chip is-on" data-tag="${esc(tag)}">${esc(tag)} ×</button>`)
+            .join('');
           host.querySelectorAll('[data-tag]').forEach((btn) => {
             btn.addEventListener('click', () => {
               tags = tags.filter((tag) => tag !== btn.dataset.tag);
@@ -1492,8 +1513,7 @@ export function mountLocalUI(host, ctx = {}) {
       showToast(ctx, '请至少选择 2 本');
       return;
     }
-    const suggestedName =
-      parseVolume(books[0].title).matched ? parseVolume(books[0].title).prefix : books[0].title;
+    const suggestedName = parseVolume(books[0].title).matched ? parseVolume(books[0].title).prefix : books[0].title;
     const body = `
       <label class="wkl-field"><span>合订本书名</span><input class="wkl-input" id="wklSeriesName" value="${esc(suggestedName)}" maxlength="120"></label>
       <div class="wkl-section"><span>阅读顺序 / VOLUMES</span><i></i></div>
@@ -1602,7 +1622,8 @@ export function mountLocalUI(host, ctx = {}) {
       <p class="wkl-row__meta">选择要与《${esc(book.title)}》合并的分卷：</p>
       ${candidates
         .map(
-          (item) => `<label class="wkl-checkrow"><input type="checkbox" data-candidate="${esc(item.id)}"><div><b>${esc(item.title)}</b><small>${esc(item.author)} · ${item.chapterCount || 0} 章</small></div></label>`
+          (item) =>
+            `<label class="wkl-checkrow"><input type="checkbox" data-candidate="${esc(item.id)}"><div><b>${esc(item.title)}</b><small>${esc(item.author)} · ${item.chapterCount || 0} 章</small></div></label>`
         )
         .join('')}
     `;
@@ -1614,7 +1635,10 @@ export function mountLocalUI(host, ctx = {}) {
       onMount: (sheet) => {
         sheet.querySelector('[data-act="cancel"]')?.addEventListener('click', () => closeModal());
         sheet.querySelector('[data-act="next"]')?.addEventListener('click', () => {
-          const ids = [book.id, ...[...sheet.querySelectorAll('[data-candidate]:checked')].map((el) => el.dataset.candidate)];
+          const ids = [
+            book.id,
+            ...[...sheet.querySelectorAll('[data-candidate]:checked')].map((el) => el.dataset.candidate),
+          ];
           if (ids.length < 2) {
             showToast(ctx, '请至少勾选 1 个分卷');
             return;
@@ -1715,7 +1739,8 @@ export function mountLocalUI(host, ctx = {}) {
           ? `<div class="wkl-section"><span>追加分卷 / ADD</span><i></i></div>
              ${candidates
                .map(
-                 (book) => `<label class="wkl-checkrow"><input type="checkbox" data-add-vol="${esc(book.id)}"><div><b>${esc(book.title)}</b><small>${esc(book.author)} · ${book.chapterCount || 0} 章</small></div></label>`
+                 (book) =>
+                   `<label class="wkl-checkrow"><input type="checkbox" data-add-vol="${esc(book.id)}"><div><b>${esc(book.title)}</b><small>${esc(book.author)} · ${book.chapterCount || 0} 章</small></div></label>`
                )
                .join('')}`
           : ''
@@ -1808,7 +1833,9 @@ export function mountLocalUI(host, ctx = {}) {
     const bundle = stitchSeriesChapters(series, booksWithChapters);
     const items = [];
     for (const volume of bundle.volumes) {
-      items.push(`<div class="wkl-toc__vol">${esc(volume.title)} · ${volume.chapterCount} 章 · ${volume.chars} 字</div>`);
+      items.push(
+        `<div class="wkl-toc__vol">${esc(volume.title)} · ${volume.chapterCount} 章 · ${volume.chars} 字</div>`
+      );
       for (const chapter of bundle.chapters.slice(volume.chapterStart, volume.chapterEnd).slice(0, 200)) {
         items.push(
           `<div class="wkl-toc__item"><em>${chapter.globalIndex + 1}</em><span>${esc(chapter.title)}</span></div>`
@@ -1857,13 +1884,15 @@ export function mountLocalUI(host, ctx = {}) {
     const body = `
       <p class="wkl-row__meta">${esc(book.title)} · ${esc(book.author)} · ${chapters.length} 章 · ${book.chars || 0} 字</p>
       <div class="wkl-toc">
-        ${chapters
-          .slice(0, 400)
-          .map(
-            (chapter, index) =>
-              `<div class="wkl-toc__item"><em>${index + 1}</em><span>${esc(chapter.title || `第 ${index + 1} 章`)}</span></div>`
-          )
-          .join('') || '<p class="wkl-row__meta">这本书还没有可解析的章节（PDF 仅保存原件）。</p>'}
+        ${
+          chapters
+            .slice(0, 400)
+            .map(
+              (chapter, index) =>
+                `<div class="wkl-toc__item"><em>${index + 1}</em><span>${esc(chapter.title || `第 ${index + 1} 章`)}</span></div>`
+            )
+            .join('') || '<p class="wkl-row__meta">这本书还没有可解析的章节（PDF 仅保存原件）。</p>'
+        }
       </div>
       ${chapters.length > 400 ? `<p class="wkl-row__meta">仅显示前 400 章。</p>` : ''}
       <div class="wkl-section"><span>阅读入口 / READER</span><i></i></div>
@@ -1917,7 +1946,10 @@ export function mountLocalUI(host, ctx = {}) {
             ['UTF-16LE', 'UTF-16 LE'],
             ['UTF-16BE', 'UTF-16 BE'],
           ]
-            .map(([value, label]) => `<option value="${value}"${options.encoding === value ? ' selected' : ''}>${label}</option>`)
+            .map(
+              ([value, label]) =>
+                `<option value="${value}"${options.encoding === value ? ' selected' : ''}>${label}</option>`
+            )
             .join('')}
         </select>
       </label>
@@ -2010,19 +2042,23 @@ export function mountLocalUI(host, ctx = {}) {
           }
           const list = sheet.querySelector('#wklPreviewList');
           if (list) {
-            list.innerHTML = preview.items
-              .map(
-                (item) =>
-                  `<div class="wkl-toc__item"><em>${item.volume ? '卷' : '章'}</em><span>${esc(item.volume ? `${item.volume} / ${item.title}` : item.title)}</span></div>`
-              )
-              .join('') || '<p class="wkl-row__meta">没有识别出目录，请检查规则或原文。</p>';
+            list.innerHTML =
+              preview.items
+                .map(
+                  (item) =>
+                    `<div class="wkl-toc__item"><em>${item.volume ? '卷' : '章'}</em><span>${esc(item.volume ? `${item.volume} / ${item.title}` : item.title)}</span></div>`
+                )
+                .join('') || '<p class="wkl-row__meta">没有识别出目录，请检查规则或原文。</p>';
           }
         });
         sheet.querySelector('[data-act="cancel"]')?.addEventListener('click', () => closeModal());
         sheet.querySelector('[data-act="save"]')?.addEventListener('click', () => {
           const next = saveImportOptions(readDraft());
           closeModal();
-          showToast(ctx, `导入设置已保存（${next.encoding} · ${next.tocMode === 'custom' ? '自定义目录' : '自动目录'}）`);
+          showToast(
+            ctx,
+            `导入设置已保存（${next.encoding} · ${next.tocMode === 'custom' ? '自定义目录' : '自动目录'}）`
+          );
         });
       },
     });
@@ -2110,9 +2146,13 @@ export function mountLocalUI(host, ctx = {}) {
           const lines = [];
           try {
             if (tasks.orphan) {
-              if (progressEl) progressEl.innerHTML = '<div class="wkl-busy"><span class="wkl-spinner"></span><span>清理孤立碎片…</span></div>';
+              if (progressEl)
+                progressEl.innerHTML =
+                  '<div class="wkl-busy"><span class="wkl-spinner"></span><span>清理孤立碎片…</span></div>';
               const swept = await localDB.sweepOrphans();
-              lines.push(`孤立碎片：文件 ${swept.orphanFiles} · 封面 ${swept.orphanCovers} · 正文 ${swept.orphanContents}，释放 ${formatBytes(swept.freed)}`);
+              lines.push(
+                `孤立碎片：文件 ${swept.orphanFiles} · 封面 ${swept.orphanCovers} · 正文 ${swept.orphanContents}，释放 ${formatBytes(swept.freed)}`
+              );
             }
             if (tasks.reindex) {
               const results = await localDB.reindexBooks((detail) => {

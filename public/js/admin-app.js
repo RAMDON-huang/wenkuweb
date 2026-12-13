@@ -57,7 +57,9 @@ function showToast(msg, ms = 2800) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.hidden = true; }, ms);
+  showToast._t = setTimeout(() => {
+    el.hidden = true;
+  }, ms);
 }
 
 function fmtBytes(n) {
@@ -108,7 +110,9 @@ async function api(url, opts = {}) {
   const res = await fetch(url, { credentials: 'same-origin', ...opts });
   const text = await res.text();
   let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch {}
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {}
   if (!res.ok) {
     const err = new Error(data?.error || data?.message || `HTTP ${res.status}`);
     err.status = res.status;
@@ -127,7 +131,9 @@ function syncThemeLabel() {
 function toggleTheme() {
   const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('wk.admin.theme', next); } catch {}
+  try {
+    localStorage.setItem('wk.admin.theme', next);
+  } catch {}
   syncThemeLabel();
 }
 
@@ -154,7 +160,9 @@ function openDialog({ code = 'ACTION', title = '确认操作', bodyHtml = '', bu
     };
     document.addEventListener('keydown', onKey);
     $('dialog-close').onclick = () => close(null);
-    wrap.onclick = (e) => { if (e.target === wrap) close(null); };
+    wrap.onclick = (e) => {
+      if (e.target === wrap) close(null);
+    };
 
     buttons.forEach((b) => {
       const btn = document.createElement('button');
@@ -191,7 +199,15 @@ async function confirmDialog({ title, message, confirmLabel = '确定', danger =
   return res === true;
 }
 
-async function promptDialog({ code = 'INPUT', title, message = '', placeholder = '', defaultValue = '', datalistId = '', confirmLabel = '确定' }) {
+async function promptDialog({
+  code = 'INPUT',
+  title,
+  message = '',
+  placeholder = '',
+  defaultValue = '',
+  datalistId = '',
+  confirmLabel = '确定',
+}) {
   const listAttr = datalistId ? ` list="${esc(datalistId)}"` : '';
   const res = await openDialog({
     code,
@@ -243,12 +259,22 @@ function switchTab(name, { updateHash = true } = {}) {
   }
   updateBulkBar();
 
-  if (valid === 'overview') { loadStatus(); loadLogs(); }
+  if (valid === 'overview') {
+    loadStatus();
+    loadLogs();
+  }
   if (valid === 'books') loadBooks();
   if (valid === 'ingest') loadInbox();
   if (valid === 'inspect') loadInspect();
-  if (valid === 'users') { loadConfig(); loadProfiles(); }
-  if (valid === 'ops') { renderPasswordCard(); loadLogs(); renderAgentApiCards(); }
+  if (valid === 'users') {
+    loadConfig();
+    loadProfiles();
+  }
+  if (valid === 'ops') {
+    renderPasswordCard();
+    loadLogs();
+    renderAgentApiCards();
+  }
 }
 
 /* ---------------- Overview & Status ---------------- */
@@ -260,9 +286,15 @@ async function loadStatus() {
     if ($('sidebar-meta')) $('sidebar-meta').textContent = `v${st.version} · ${st.books.total} 本书`;
 
     const navBooks = $('nav-books-count');
-    if (navBooks) { navBooks.textContent = String(st.books.total); navBooks.hidden = false; }
+    if (navBooks) {
+      navBooks.textContent = String(st.books.total);
+      navBooks.hidden = false;
+    }
     const navUsers = $('nav-users-count');
-    if (navUsers) { navUsers.textContent = String(st.profiles.total); navUsers.hidden = false; }
+    if (navUsers) {
+      navUsers.textContent = String(st.profiles.total);
+      navUsers.hidden = false;
+    }
 
     const inboxBadge = $('inbox-badge');
     if (inboxBadge) {
@@ -303,7 +335,10 @@ async function loadStatus() {
     const epubPct = ((st.disk.epubBytes || 0) / total) * 100;
     const coverPct = ((st.disk.coverBytes || 0) / total) * 100;
     const cachePct = ((st.disk.cacheBytes || 0) / total) * 100;
-    const otherBytes = Math.max(0, total - (st.disk.epubBytes || 0) - (st.disk.coverBytes || 0) - (st.disk.cacheBytes || 0));
+    const otherBytes = Math.max(
+      0,
+      total - (st.disk.epubBytes || 0) - (st.disk.coverBytes || 0) - (st.disk.cacheBytes || 0)
+    );
     const otherPct = (otherBytes / total) * 100;
     $('status-disk-bar').innerHTML = `
       <div class="disk-bar">
@@ -326,12 +361,21 @@ async function loadStatus() {
       ['已运行时长', fmtUptime(st.uptimeSeconds)],
       ['NAS 收件箱路径', st.inbox.dir],
       ['进度与用户档案占用', fmtBytes((st.disk.progressBytes || 0) + (st.disk.profilesBytes || 0))],
-    ].map(([k, v]) => `<div class="kv-row"><span class="kv-k">${esc(k)}</span><span class="kv-v">${esc(v)}</span></div>`).join('');
+    ]
+      .map(
+        ([k, v]) => `<div class="kv-row"><span class="kv-k">${esc(k)}</span><span class="kv-v">${esc(v)}</span></div>`
+      )
+      .join('');
 
     const errs = st.recentErrors || [];
     $('error-count-label').textContent = String(errs.length);
     $('status-errors').innerHTML = errs.length
-      ? errs.map((e) => `<div class="log-item"><strong>${esc(e.method)} ${esc(e.pathname)}</strong> · ${fmtTime(e.at)}<br>${esc(e.message)}</div>`).join('')
+      ? errs
+          .map(
+            (e) =>
+              `<div class="log-item"><strong>${esc(e.method)} ${esc(e.pathname)}</strong> · ${fmtTime(e.at)}<br>${esc(e.message)}</div>`
+          )
+          .join('')
       : '<div class="empty-state">暂无服务端错误记录，运行健康</div>';
   } catch (err) {
     showToast(`加载状态失败：${err.message}`);
@@ -367,7 +411,8 @@ function syncSeriesSelectAndDatalist() {
   const sel = $('book-filter-series');
   if (sel) {
     const prev = sel.value;
-    sel.innerHTML = `<option value="">全部系列 (${names.length})</option>` +
+    sel.innerHTML =
+      `<option value="">全部系列 (${names.length})</option>` +
       names.map((n) => `<option value="${esc(n)}">${esc(n)} (${counts.get(n)} 卷)</option>`).join('');
     if (prev && counts.has(prev)) sel.value = prev;
   }
@@ -375,9 +420,12 @@ function syncSeriesSelectAndDatalist() {
   const tagSel = $('book-filter-tag');
   if (tagSel) {
     const tagCounts = getAllLibraryTags();
-    const tagNames = [...tagCounts.keys()].sort((a, b) => (tagCounts.get(b) - tagCounts.get(a)) || a.localeCompare(b, 'zh-CN'));
+    const tagNames = [...tagCounts.keys()].sort(
+      (a, b) => tagCounts.get(b) - tagCounts.get(a) || a.localeCompare(b, 'zh-CN')
+    );
     const prevTag = tagSel.value;
-    tagSel.innerHTML = `<option value="">全部标签 (${tagNames.length})</option>` +
+    tagSel.innerHTML =
+      `<option value="">全部标签 (${tagNames.length})</option>` +
       tagNames.map((t) => `<option value="${esc(t)}">#${esc(t)} (${tagCounts.get(t)})</option>`).join('');
     if (prevTag && tagCounts.has(prevTag)) tagSel.value = prevTag;
   }
@@ -420,9 +468,7 @@ function bookRowHtml(b) {
     ? `<img class="book-thumb" src="${coverUrl(b.id)}" alt="" loading="lazy" />`
     : `<div class="book-thumb">NO IMG</div>`;
   const coverHtml = `<div class="book-thumb-wrap" data-edit="${esc(b.id)}" title="${b.hasCover ? '点击编辑书籍与封面' : '缺失封面，点击上传'}">${coverInner}</div>`;
-  const statusHtml = b.hidden
-    ? '<span class="tag tag-warn">已隐藏</span>'
-    : '<span class="tag tag-ok">公开</span>';
+  const statusHtml = b.hidden ? '<span class="tag tag-warn">已隐藏</span>' : '<span class="tag tag-ok">公开</span>';
   const seriesVolumeCount = Number(b.seriesVolumeCount) || 0;
   const showVolume = Boolean(b.volume) && seriesVolumeCount >= 2;
   const seriesText = b.series
@@ -430,7 +476,10 @@ function bookRowHtml(b) {
     : '<span class="muted">—</span>';
   const tags = Array.isArray(b.tags) ? b.tags.filter(Boolean) : [];
   const tagsHtml = tags.length
-    ? `<div class="book-tags-inline">${tags.slice(0, 3).map((t) => `<span class="book-tag-pill">#${esc(t)}</span>`).join('')}${tags.length > 3 ? `<span class="book-tag-pill">+${tags.length - 3}</span>` : ''}</div>`
+    ? `<div class="book-tags-inline">${tags
+        .slice(0, 3)
+        .map((t) => `<span class="book-tag-pill">#${esc(t)}</span>`)
+        .join('')}${tags.length > 3 ? `<span class="book-tag-pill">+${tags.length - 3}</span>` : ''}</div>`
     : '';
 
   return `
@@ -468,9 +517,11 @@ function renderBooksTable() {
 
   const hasFilter = Boolean(
     ($('book-search')?.value || '').trim() ||
-    ($('book-filter-status')?.value || 'all') !== 'all' ||
-    ($('book-filter-series')?.value || '') ||
-    ($('book-filter-tag')?.value || '')
+      ($('book-filter-status')?.value || 'all') !== 'all' ||
+      $('book-filter-series')?.value ||
+      '' ||
+      $('book-filter-tag')?.value ||
+      ''
   );
   if ($('btn-reset-filters')) $('btn-reset-filters').hidden = !hasFilter;
   if ($('books-summary-label')) {
@@ -488,9 +539,8 @@ function renderBooksTable() {
   const totalPages = booksPageSize > 0 ? Math.max(1, Math.ceil(filtered.length / booksPageSize)) : 1;
   if (booksPage > totalPages) booksPage = totalPages;
   if (booksPage < 1) booksPage = 1;
-  const pageItems = booksPageSize > 0
-    ? filtered.slice((booksPage - 1) * booksPageSize, booksPage * booksPageSize)
-    : filtered;
+  const pageItems =
+    booksPageSize > 0 ? filtered.slice((booksPage - 1) * booksPageSize, booksPage * booksPageSize) : filtered;
 
   if (booksViewMode === 'grouped') {
     const groups = new Map();
@@ -504,17 +554,20 @@ function renderBooksTable() {
       if (b === '未归类单卷') return -1;
       return a.localeCompare(b, 'zh-CN');
     });
-    tbody.innerHTML = keys.map((k) => {
-      const items = groups.get(k);
-      const allSeriesIds = k !== '未归类单卷'
-        ? allBooks.filter((x) => (x.series || '').trim() === k).map((x) => x.id)
-        : items.map((x) => x.id);
-      const idsAttr = esc(allSeriesIds.join(','));
-      const seriesActions = k !== '未归类单卷'
-        ? `<button type="button" class="btn btn-ghost btn-sm" data-organize-series="${esc(k)}" data-group-ids="${idsAttr}">整理分卷</button>
+    tbody.innerHTML = keys
+      .map((k) => {
+        const items = groups.get(k);
+        const allSeriesIds =
+          k !== '未归类单卷'
+            ? allBooks.filter((x) => (x.series || '').trim() === k).map((x) => x.id)
+            : items.map((x) => x.id);
+        const idsAttr = esc(allSeriesIds.join(','));
+        const seriesActions =
+          k !== '未归类单卷'
+            ? `<button type="button" class="btn btn-ghost btn-sm" data-organize-series="${esc(k)}" data-group-ids="${idsAttr}">整理分卷</button>
            <button type="button" class="btn btn-ghost btn-sm" data-rename-series="${esc(k)}" data-group-ids="${idsAttr}">重命名系列</button>`
-        : '';
-      return `
+            : '';
+        return `
         <tr class="series-group-row">
           <td></td>
           <td colspan="4">${esc(k)} <span class="tag tag-neutral" style="margin-left:6px;">${items.length} 卷</span></td>
@@ -527,7 +580,8 @@ function renderBooksTable() {
         </tr>
         ${items.map(bookRowHtml).join('')}
       `;
-    }).join('');
+      })
+      .join('');
   } else {
     tbody.innerHTML = pageItems.map(bookRowHtml).join('');
   }
@@ -546,11 +600,15 @@ function renderBooksTable() {
             <option value="100" ${booksPageSize === 100 ? 'selected' : ''}>100 本 / 页</option>
             <option value="0" ${booksPageSize === 0 ? 'selected' : ''}>显示全部</option>
           </select>
-          ${booksPageSize > 0 ? `
+          ${
+            booksPageSize > 0
+              ? `
             <button type="button" class="btn btn-ghost btn-sm" id="btn-page-prev" ${booksPage <= 1 ? 'disabled' : ''}>上一页</button>
             <span class="muted" style="font-family:var(--wk-mono);">${booksPage} / ${totalPages}</span>
             <button type="button" class="btn btn-ghost btn-sm" id="btn-page-next" ${booksPage >= totalPages ? 'disabled' : ''}>下一页</button>
-          ` : ''}
+          `
+              : ''
+          }
         </div>
       `;
     }
@@ -689,7 +747,8 @@ async function clearSystemCache() {
   const ok = await confirmDialog({
     code: 'CACHE / CLEAR',
     title: '清理缩略图与目录缓存',
-    message: '将清空服务端生成的所有封面缩略图与目录缓存（不影响原 EPUB 文件、原封面、书库元数据与读者进度），首次访问时会自动重建。确定清理？',
+    message:
+      '将清空服务端生成的所有封面缩略图与目录缓存（不影响原 EPUB 文件、原封面、书库元数据与读者进度），首次访问时会自动重建。确定清理？',
     confirmLabel: '立即清理',
   });
   if (!ok) return;
@@ -814,13 +873,17 @@ async function openOrganizeSeriesDialog(seriesName, ids) {
       <button type="button" class="btn btn-ghost btn-sm" id="dlg-auto-norm-vol">一键规范为 第01卷…</button>
     </div>
     <div class="vol-org-list">
-      ${items.map((b, i) => `
+      ${items
+        .map(
+          (b, i) => `
         <div class="vol-org-row">
           <span class="vol-org-idx">${String(i + 1).padStart(2, '0')}</span>
           <span class="vol-org-title" title="${esc(b.title)}">${esc(b.title)}</span>
           <input type="text" class="input vol-org-input" data-vol-id="${esc(b.id)}" value="${esc(b.volume || '')}" placeholder="第${String(i + 1).padStart(2, '0')}卷" />
         </div>
-      `).join('')}
+      `
+        )
+        .join('')}
     </div>
   `;
 
@@ -882,9 +945,11 @@ function renderDrawerPreview(book) {
   const safeName = `${(book.title || book.id).replace(/[\\/:*?"<>|]/g, '_')}.epub`;
   preview.innerHTML = `
     <div id="drawer-cover-box" class="drawer-cover-box ${book.hasCover ? 'has-cover' : ''}" role="button" tabindex="0" title="点击选择、拖拽图片或 Ctrl+V 粘贴更换封面">
-      ${book.hasCover
-        ? `<img src="${coverUrl(book.id)}" alt="" />`
-        : `<div class="drawer-cover-empty">NO IMG<br>点击上传</div>`}
+      ${
+        book.hasCover
+          ? `<img src="${coverUrl(book.id)}" alt="" />`
+          : `<div class="drawer-cover-empty">NO IMG<br>点击上传</div>`
+      }
       <div class="drawer-cover-overlay"><span>更换封面</span></div>
     </div>
     <div style="min-width:0;flex:1;">
@@ -907,9 +972,15 @@ function renderDrawerPreview(book) {
   if (box) {
     box.addEventListener('click', () => $('drawer-cover-input')?.click());
     box.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('drawer-cover-input')?.click(); }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        $('drawer-cover-input')?.click();
+      }
     });
-    box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('is-dragover'); });
+    box.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      box.classList.add('is-dragover');
+    });
     box.addEventListener('dragleave', () => box.classList.remove('is-dragover'));
     box.addEventListener('drop', (e) => {
       e.preventDefault();
@@ -931,25 +1002,32 @@ function renderDrawerPreview(book) {
 function renderDrawerTags() {
   const chipsEl = $('edit-tags-chips');
   if (chipsEl) {
-    chipsEl.innerHTML = drawerBookTags.map((t, idx) => `
+    chipsEl.innerHTML = drawerBookTags
+      .map(
+        (t, idx) => `
       <span class="tag-chip">${esc(t)}<button type="button" data-rm-tag="${idx}" aria-label="移除标签 ${esc(t)}">×</button></span>
-    `).join('');
+    `
+      )
+      .join('');
   }
   const suggestEl = $('edit-tags-suggest');
   if (suggestEl) {
     const tagCounts = getAllLibraryTags();
     const candidates = [...tagCounts.keys()]
       .filter((t) => !drawerBookTags.includes(t))
-      .sort((a, b) => (tagCounts.get(b) - tagCounts.get(a)) || a.localeCompare(b, 'zh-CN'))
+      .sort((a, b) => tagCounts.get(b) - tagCounts.get(a) || a.localeCompare(b, 'zh-CN'))
       .slice(0, 8);
-    suggestEl.innerHTML = candidates.map((t) =>
-      `<button type="button" class="tag-suggest-btn" data-add-tag="${esc(t)}">+ ${esc(t)}</button>`
-    ).join('');
+    suggestEl.innerHTML = candidates
+      .map((t) => `<button type="button" class="tag-suggest-btn" data-add-tag="${esc(t)}">+ ${esc(t)}</button>`)
+      .join('');
   }
 }
 
 function addDrawerTag(raw) {
-  const parts = String(raw || '').split(/[,，\n]/).map((s) => s.trim().slice(0, 40)).filter(Boolean);
+  const parts = String(raw || '')
+    .split(/[,，\n]/)
+    .map((s) => s.trim().slice(0, 40))
+    .filter(Boolean);
   let changed = false;
   for (const t of parts) {
     if (drawerBookTags.length >= 30) break;
@@ -1087,12 +1165,16 @@ function setPendingUploadFiles(fileList) {
     return;
   }
   queue.hidden = false;
-  queue.innerHTML = arr.map((f, idx) => `
+  queue.innerHTML = arr
+    .map(
+      (f, idx) => `
     <div class="queue-row" data-qidx="${idx}">
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(f.name)}</span>
       <span class="tag tag-neutral" data-qstatus="${idx}">${fmtBytes(f.size)} · 待上传</span>
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
 async function uploadSelectedBooks() {
@@ -1107,11 +1189,16 @@ async function uploadSelectedBooks() {
   btn.disabled = true;
   wrap.hidden = false;
 
-  let ok = 0, dup = 0, fail = 0;
+  let ok = 0,
+    dup = 0,
+    fail = 0;
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
     const badge = document.querySelector(`[data-qstatus="${i}"]`);
-    if (badge) { badge.className = 'tag tag-warn'; badge.textContent = '上传中…'; }
+    if (badge) {
+      badge.className = 'tag tag-warn';
+      badge.textContent = '上传中…';
+    }
     text.textContent = `正在上传 (${i + 1}/${files.length})：${file.name}`;
     bar.style.width = `${Math.round((i / files.length) * 100)}%`;
     try {
@@ -1123,14 +1210,23 @@ async function uploadSelectedBooks() {
       });
       if (res.duplicate) {
         dup += 1;
-        if (badge) { badge.className = 'tag tag-warn'; badge.textContent = '重复已跳过'; }
+        if (badge) {
+          badge.className = 'tag tag-warn';
+          badge.textContent = '重复已跳过';
+        }
       } else {
         ok += 1;
-        if (badge) { badge.className = 'tag tag-ok'; badge.textContent = '已入库'; }
+        if (badge) {
+          badge.className = 'tag tag-ok';
+          badge.textContent = '已入库';
+        }
       }
     } catch (err) {
       fail += 1;
-      if (badge) { badge.className = 'tag tag-danger'; badge.textContent = `失败: ${err.message}`; }
+      if (badge) {
+        badge.className = 'tag tag-danger';
+        badge.textContent = `失败: ${err.message}`;
+      }
     }
   }
   bar.style.width = '100%';
@@ -1155,17 +1251,22 @@ async function loadInbox() {
     }
     const tbody = $('inbox-tbody');
     if (!files.length) {
-      tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state">收件箱为空。将清洗好的 .epub 放入挂载目录后刷新即可一键入库。</div></td></tr>';
+      tbody.innerHTML =
+        '<tr><td colspan="4"><div class="empty-state">收件箱为空。将清洗好的 .epub 放入挂载目录后刷新即可一键入库。</div></td></tr>';
       return;
     }
-    tbody.innerHTML = files.map((f) => `
+    tbody.innerHTML = files
+      .map(
+        (f) => `
       <tr>
         <td><strong>${esc(f.name)}</strong><div class="book-id">SHA-256: ${esc(f.sha256.slice(0, 16))}…</div></td>
         <td style="font-family:var(--wk-mono);font-size:12px;">${fmtBytes(f.size)}</td>
         <td>${f.alreadyInLibrary ? '<span class="tag tag-warn">已在库中</span>' : '<span class="tag tag-ok">新书待入库</span>'}</td>
         <td style="font-family:var(--wk-mono);font-size:12px;">${fmtTime(f.mtimeMs)}</td>
       </tr>
-    `).join('');
+    `
+      )
+      .join('');
   } catch (err) {
     showToast(`读取收件箱失败：${err.message}`);
   }
@@ -1173,7 +1274,10 @@ async function loadInbox() {
 
 async function scanInbox() {
   const btn = $('btn-inbox-scan');
-  if (btn) { btn.disabled = true; btn.textContent = '扫描入库中…'; }
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '扫描入库中…';
+  }
   try {
     const res = await api('/api/admin/inbox/scan', {
       method: 'POST',
@@ -1195,7 +1299,10 @@ async function scanInbox() {
   } catch (err) {
     showToast(`扫描失败：${err.message}`);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '一键扫描入库'; }
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '一键扫描入库';
+    }
   }
 }
 
@@ -1240,7 +1347,8 @@ async function loadInspect() {
       `;
     }
     if (data.configured === false && !allInspectSeries.length) {
-      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">未配置外部巡检源（环境变量 INSPECT_CATALOG_URL），系列巡检默认关闭</div></td></tr>';
+      tbody.innerHTML =
+        '<tr><td colspan="6"><div class="empty-state">未配置外部巡检源（环境变量 INSPECT_CATALOG_URL），系列巡检默认关闭</div></td></tr>';
       return;
     }
     renderInspectTable();
@@ -1261,22 +1369,24 @@ function renderInspectTable() {
     tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">当前筛选下没有巡检记录</div></td></tr>';
     return;
   }
-  tbody.innerHTML = list.map((s) => {
-    const status = s.status === 'new'
-      ? '<span class="tag tag-warn">有新卷</span>'
-      : s.status === 'not_found'
-        ? '<span class="tag tag-neutral">未收录</span>'
-        : '<span class="tag tag-ok">已最新</span>';
-    const src = s.source || {};
-    let action = '<span class="muted">—</span>';
-    if (src.url) {
-      const label = src.type === 'external' || src.type === 'lanzou' ? '打开外部链接' : '打开来源';
-      action = `<a class="btn btn-ghost btn-sm" href="${esc(src.url)}" target="_blank" rel="noreferrer">${label}</a>`;
-      if (src.pwd) {
-        action += ` <button type="button" class="btn btn-ghost btn-sm" data-copy="${esc(src.pwd)}">复制密码</button>`;
+  tbody.innerHTML = list
+    .map((s) => {
+      const status =
+        s.status === 'new'
+          ? '<span class="tag tag-warn">有新卷</span>'
+          : s.status === 'not_found'
+            ? '<span class="tag tag-neutral">未收录</span>'
+            : '<span class="tag tag-ok">已最新</span>';
+      const src = s.source || {};
+      let action = '<span class="muted">—</span>';
+      if (src.url) {
+        const label = src.type === 'external' || src.type === 'lanzou' ? '打开外部链接' : '打开来源';
+        action = `<a class="btn btn-ghost btn-sm" href="${esc(src.url)}" target="_blank" rel="noreferrer">${label}</a>`;
+        if (src.pwd) {
+          action += ` <button type="button" class="btn btn-ghost btn-sm" data-copy="${esc(src.pwd)}">复制密码</button>`;
+        }
       }
-    }
-    return `<tr>
+      return `<tr>
       <td><strong>${esc(s.series)}</strong></td>
       <td>${s.ours != null ? `第 ${s.ours} 卷` : '—'}</td>
       <td>${esc(s.remoteVolume || '—')}</td>
@@ -1284,7 +1394,8 @@ function renderInspectTable() {
       <td>${status}</td>
       <td><div class="toolbar-actions">${action}</div></td>
     </tr>`;
-  }).join('');
+    })
+    .join('');
 }
 
 /* ---------------- Actionable Health Check ---------------- */
@@ -1307,33 +1418,64 @@ async function runHealthCheck() {
       hBadge.hidden = issueCount === 0;
     }
 
-    const renderBookActions = (id) => id
-      ? `<div class="toolbar-actions">
+    const renderBookActions = (id) =>
+      id
+        ? `<div class="toolbar-actions">
            <button type="button" class="btn btn-ghost btn-sm" data-health-edit="${esc(id)}">编辑</button>
            <button type="button" class="btn btn-danger-ghost btn-sm" data-health-del="${esc(id)}">删除</button>
          </div>`
-      : '';
+        : '';
 
     const groups = [
-      ['缺失 EPUB 文件', r.missingEpub || [], (x) => `<span><strong>${esc(x.title)}</strong> <span class="book-id">(${esc(x.id.slice(0, 8))})</span></span>${renderBookActions(x.id)}`],
-      ['损坏或空章节 EPUB', r.brokenEpub || [], (x) => `<span><strong>${esc(x.title)}</strong> — <span class="muted">${esc(x.error)}</span></span>${renderBookActions(x.id)}`],
-      ['缺失封面', r.missingCover || [], (x) => `<span><strong>${esc(x.title)}</strong> · ${esc(x.author || '佚名')}</span>${renderBookActions(x.id)}`],
-      ['SHA-256 完全重复', r.duplicateSha256 || [], (g) => `<span>${g.books.map((b) => `<strong>${esc(b.title)}</strong>`).join(' / ')} <span class="tag tag-warn">${g.books.length} 份</span></span>${renderBookActions(g.books[1]?.id)}`],
-      ['书名 + 作者疑似重复', r.duplicateTitle || [], (g) => `<span><strong>${esc(g.title)}</strong> · ${esc(g.author || '佚名')} <span class="tag tag-warn">${g.books.length} 份</span></span>${renderBookActions(g.books[1]?.id)}`],
+      [
+        '缺失 EPUB 文件',
+        r.missingEpub || [],
+        (x) =>
+          `<span><strong>${esc(x.title)}</strong> <span class="book-id">(${esc(x.id.slice(0, 8))})</span></span>${renderBookActions(x.id)}`,
+      ],
+      [
+        '损坏或空章节 EPUB',
+        r.brokenEpub || [],
+        (x) =>
+          `<span><strong>${esc(x.title)}</strong> — <span class="muted">${esc(x.error)}</span></span>${renderBookActions(x.id)}`,
+      ],
+      [
+        '缺失封面',
+        r.missingCover || [],
+        (x) => `<span><strong>${esc(x.title)}</strong> · ${esc(x.author || '佚名')}</span>${renderBookActions(x.id)}`,
+      ],
+      [
+        'SHA-256 完全重复',
+        r.duplicateSha256 || [],
+        (g) =>
+          `<span>${g.books.map((b) => `<strong>${esc(b.title)}</strong>`).join(' / ')} <span class="tag tag-warn">${g.books.length} 份</span></span>${renderBookActions(g.books[1]?.id)}`,
+      ],
+      [
+        '书名 + 作者疑似重复',
+        r.duplicateTitle || [],
+        (g) =>
+          `<span><strong>${esc(g.title)}</strong> · ${esc(g.author || '佚名')} <span class="tag tag-warn">${g.books.length} 份</span></span>${renderBookActions(g.books[1]?.id)}`,
+      ],
     ];
 
     $('health-output').innerHTML = `
       <div class="callout">已完成扫描：共检查 <strong>${r.totalBooks}</strong> 本书，发现 <strong>${issueCount}</strong> 项异常（${fmtTime(r.checkedAt)}）</div>
-      ${groups.map(([label, list, fmt]) => `
+      ${groups
+        .map(
+          ([label, list, fmt]) => `
         <div class="health-group">
           <div class="health-group-head">
             <h3>${esc(label)} <span class="tag ${list.length ? 'tag-warn' : 'tag-ok'}">${list.length}</span></h3>
           </div>
-          ${list.length
-            ? `<ul class="health-list">${list.map((item) => `<li class="health-item">${fmt(item)}</li>`).join('')}</ul>`
-            : '<div class="muted">全部正常</div>'}
+          ${
+            list.length
+              ? `<ul class="health-list">${list.map((item) => `<li class="health-item">${fmt(item)}</li>`).join('')}</ul>`
+              : '<div class="muted">全部正常</div>'
+          }
         </div>
-      `).join('')}
+      `
+        )
+        .join('')}
     `;
   } catch (err) {
     showToast(`体检失败：${err.message}`);
@@ -1361,13 +1503,17 @@ function renderConfig() {
   const list = $('invite-codes-list');
   const codes = currentConfig.inviteCodes || [];
   list.innerHTML = codes.length
-    ? codes.map((code) => `
+    ? codes
+        .map(
+          (code) => `
         <span class="code-chip">
           <span>${esc(code)}</span>
           <button type="button" data-copy-code="${esc(code)}" title="复制">复制</button>
           ${codes.length > 1 ? `<button type="button" data-del-code="${esc(code)}" title="删除">✕</button>` : ''}
         </span>
-      `).join('')
+      `
+        )
+        .join('')
     : '<span class="muted">暂无邀请码</span>';
 }
 
@@ -1399,7 +1545,15 @@ async function loadProfiles() {
 function renderProfilesTable() {
   const q = ($('profile-search')?.value || '').trim().toLowerCase();
   const list = q
-    ? allProfiles.filter((p) => String(p.nickname || '').toLowerCase().includes(q) || String(p.id || '').toLowerCase().includes(q))
+    ? allProfiles.filter(
+        (p) =>
+          String(p.nickname || '')
+            .toLowerCase()
+            .includes(q) ||
+          String(p.id || '')
+            .toLowerCase()
+            .includes(q)
+      )
     : allProfiles;
   $('profiles-count-label').textContent = `${list.length} / ${allProfiles.length} 位读者`;
   const tbody = $('profiles-tbody');
@@ -1407,7 +1561,9 @@ function renderProfilesTable() {
     tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">暂无匹配读者档案</div></td></tr>';
     return;
   }
-  tbody.innerHTML = list.map((p) => `
+  tbody.innerHTML = list
+    .map(
+      (p) => `
     <tr>
       <td><strong>${esc(p.nickname)}</strong><div class="book-id">${esc(p.id.slice(0, 8))} · v${p.tokenVersion || 0}</div></td>
       <td>${p.disabled ? '<span class="tag tag-danger">已禁用</span>' : '<span class="tag tag-ok">正常</span>'}</td>
@@ -1422,7 +1578,9 @@ function renderProfilesTable() {
         </div>
       </td>
     </tr>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
 /* ---------------- Activity Logs & Agent API Cards ---------------- */
@@ -1438,16 +1596,18 @@ async function loadLogs() {
 
 function logRowsHtml(items) {
   if (!items.length) return '<div class="empty-state">暂无活动记录</div>';
-  return items.map((item) => {
-    const label = LOG_TYPE_LABEL[item.type] || item.type || '日志';
-    const cls = item.type === 'delete' ? 'tag-danger' : item.type === 'inspect' ? 'tag-warn' : 'tag-neutral';
-    return `<div class="log-row">
+  return items
+    .map((item) => {
+      const label = LOG_TYPE_LABEL[item.type] || item.type || '日志';
+      const cls = item.type === 'delete' ? 'tag-danger' : item.type === 'inspect' ? 'tag-warn' : 'tag-neutral';
+      return `<div class="log-row">
       <span class="log-time">${fmtTime(item.at)}</span>
       <span class="tag ${cls}" style="justify-content:center;">${esc(label)}</span>
       <span class="log-title" title="${esc(item.title || '')}">${esc(item.title || '')}</span>
       <span class="log-detail" title="${esc(item.detail || '')}">${esc(item.detail || '')}</span>
     </div>`;
-  }).join('');
+    })
+    .join('');
 }
 
 function renderLogs() {
@@ -1498,7 +1658,9 @@ function renderAgentApiCards() {
   const host = $('agent-api-cards');
   if (!host) return;
   const snippets = getApiSnippets();
-  host.innerHTML = snippets.map((s, idx) => `
+  host.innerHTML = snippets
+    .map(
+      (s, idx) => `
     <div class="api-snippet">
       <div class="api-snippet__head">
         <span>${esc(s.label)}</span>
@@ -1506,7 +1668,9 @@ function renderAgentApiCards() {
       </div>
       <pre>${esc(s.cmd)}</pre>
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
 /* ---------------- Global Command Palette (⌘K / Ctrl+K) ---------------- */
@@ -1518,11 +1682,38 @@ function getCommandItems(q) {
       sub: m.code,
       run: () => switchTab(id),
     })),
-    { title: '执行：一键扫描 NAS 收件箱', sub: 'ACTION', run: () => { switchTab('ingest'); scanInbox(); } },
-    { title: '执行：运行全库健康体检', sub: 'ACTION', run: () => { switchTab('health'); runHealthCheck(); } },
+    {
+      title: '执行：一键扫描 NAS 收件箱',
+      sub: 'ACTION',
+      run: () => {
+        switchTab('ingest');
+        scanInbox();
+      },
+    },
+    {
+      title: '执行：运行全库健康体检',
+      sub: 'ACTION',
+      run: () => {
+        switchTab('health');
+        runHealthCheck();
+      },
+    },
     { title: '执行：全库自动归类系列', sub: 'ACTION', run: () => runBatchBooks('auto-series') },
-    { title: '执行：导出 JSON 快照', sub: 'BACKUP', run: () => { location.href = '/api/admin/snapshot'; } },
-    { title: '安全：修改管理员后台密码', sub: 'SECURITY', run: () => { switchTab('ops'); setTimeout(() => $('admin-pwd-new')?.focus(), 50); } },
+    {
+      title: '执行：导出 JSON 快照',
+      sub: 'BACKUP',
+      run: () => {
+        location.href = '/api/admin/snapshot';
+      },
+    },
+    {
+      title: '安全：修改管理员后台密码',
+      sub: 'SECURITY',
+      run: () => {
+        switchTab('ops');
+        setTimeout(() => $('admin-pwd-new')?.focus(), 50);
+      },
+    },
     { title: '界面：切换浅色 / 深色主题', sub: 'THEME', run: () => toggleTheme() },
   ];
 
@@ -1532,12 +1723,13 @@ function getCommandItems(q) {
     .map((b) => ({
       title: `编辑书籍：《${b.title}》`,
       sub: b.series || b.author || b.id.slice(0, 8),
-      run: () => { switchTab('books'); openBookDrawer(b.id); },
+      run: () => {
+        switchTab('books');
+        openBookDrawer(b.id);
+      },
     }));
 
-  const matchedBase = query
-    ? base.filter((x) => `${x.title} ${x.sub}`.toLowerCase().includes(query))
-    : base;
+  const matchedBase = query ? base.filter((x) => `${x.title} ${x.sub}`.toLowerCase().includes(query)) : base;
 
   return [...matchedBase, ...bookHits];
 }
@@ -1550,12 +1742,16 @@ function renderCmdResults() {
     host.innerHTML = '<div class="empty-state">没有匹配的命令或书籍</div>';
     return;
   }
-  host.innerHTML = items.map((item, i) => `
+  host.innerHTML = items
+    .map(
+      (item, i) => `
     <button type="button" class="cmd-item${i === cmdActiveIdx ? ' is-active' : ''}" data-cmd-idx="${i}">
       <span>${esc(item.title)}</span>
       <span class="cmd-item__sub">${esc(item.sub)}</span>
     </button>
-  `).join('');
+  `
+    )
+    .join('');
   host._items = items;
 }
 
@@ -1625,11 +1821,17 @@ $('admin-password-form')?.addEventListener('submit', async (e) => {
   const confirmPassword = $('admin-pwd-confirm')?.value || '';
 
   if (newPassword.length < 4 || newPassword.length > 128 || !newPassword.trim()) {
-    if (errEl) { errEl.textContent = '新密码长度需在 4 到 128 个字符之间，且不能全为空格'; errEl.hidden = false; }
+    if (errEl) {
+      errEl.textContent = '新密码长度需在 4 到 128 个字符之间，且不能全为空格';
+      errEl.hidden = false;
+    }
     return;
   }
   if (newPassword !== confirmPassword) {
-    if (errEl) { errEl.textContent = '两次输入的新密码不一致'; errEl.hidden = false; }
+    if (errEl) {
+      errEl.textContent = '两次输入的新密码不一致';
+      errEl.hidden = false;
+    }
     return;
   }
 
@@ -1653,7 +1855,10 @@ $('admin-password-form')?.addEventListener('submit', async (e) => {
     showToast('管理员密码已更新，其他设备的旧登录已自动失效');
     loadLogs();
   } catch (err) {
-    if (errEl) { errEl.textContent = err.message || '保存密码失败'; errEl.hidden = false; }
+    if (errEl) {
+      errEl.textContent = err.message || '保存密码失败';
+      errEl.hidden = false;
+    }
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -1763,10 +1968,19 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
 document.querySelectorAll('[data-quick]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const act = btn.dataset.quick;
-    if (act === 'ingest-upload') { switchTab('ingest'); $('batch-upload-input')?.click(); }
-    if (act === 'inbox-scan') { switchTab('ingest'); scanInbox(); }
+    if (act === 'ingest-upload') {
+      switchTab('ingest');
+      $('batch-upload-input')?.click();
+    }
+    if (act === 'inbox-scan') {
+      switchTab('ingest');
+      scanInbox();
+    }
     if (act === 'auto-series') runBatchBooks('auto-series');
-    if (act === 'run-health') { switchTab('health'); runHealthCheck(); }
+    if (act === 'run-health') {
+      switchTab('health');
+      runHealthCheck();
+    }
   });
 });
 
@@ -1775,7 +1989,9 @@ $('overview-log-tabs')?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-ov-log]');
   if (!btn) return;
   const mode = btn.dataset.ovLog;
-  $('overview-log-tabs').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  $('overview-log-tabs')
+    .querySelectorAll('.seg-btn')
+    .forEach((b) => b.classList.toggle('active', b === btn));
   $('overview-activity').hidden = mode !== 'activity';
   $('status-errors').hidden = mode !== 'errors';
 });
@@ -1785,9 +2001,18 @@ $('book-search').addEventListener('input', () => {
   clearTimeout(loadBooks._t);
   loadBooks._t = setTimeout(loadBooks, 180);
 });
-$('book-filter-status')?.addEventListener('change', () => { booksPage = 1; renderBooksTable(); });
-$('book-filter-series')?.addEventListener('change', () => { booksPage = 1; renderBooksTable(); });
-$('book-filter-tag')?.addEventListener('change', () => { booksPage = 1; renderBooksTable(); });
+$('book-filter-status')?.addEventListener('change', () => {
+  booksPage = 1;
+  renderBooksTable();
+});
+$('book-filter-series')?.addEventListener('change', () => {
+  booksPage = 1;
+  renderBooksTable();
+});
+$('book-filter-tag')?.addEventListener('change', () => {
+  booksPage = 1;
+  renderBooksTable();
+});
 $('book-sort')?.addEventListener('change', renderBooksTable);
 $('btn-reset-filters')?.addEventListener('click', () => {
   $('book-search').value = '';
@@ -1801,10 +2026,15 @@ $('books-view-toggle')?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-bview]');
   if (!btn) return;
   booksViewMode = btn.dataset.bview;
-  $('books-view-toggle').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  $('books-view-toggle')
+    .querySelectorAll('.seg-btn')
+    .forEach((b) => b.classList.toggle('active', b === btn));
   renderBooksTable();
 });
-$('btn-go-upload')?.addEventListener('click', () => { switchTab('ingest'); $('batch-upload-input')?.click(); });
+$('btn-go-upload')?.addEventListener('click', () => {
+  switchTab('ingest');
+  $('batch-upload-input')?.click();
+});
 
 $('books-check-all').addEventListener('change', (e) => {
   const on = e.target.checked;
@@ -1906,14 +2136,20 @@ $('btn-auto-series-all').addEventListener('click', () => runBatchBooks('auto-ser
 $('btn-batch-hide').addEventListener('click', () => runBatchBooks('hide'));
 $('btn-batch-unhide').addEventListener('click', () => runBatchBooks('unhide'));
 $('btn-batch-delete').addEventListener('click', () => runBatchBooks('delete'));
-$('btn-batch-clear').addEventListener('click', () => { selectedBookIds.clear(); renderBooksTable(); });
+$('btn-batch-clear').addEventListener('click', () => {
+  selectedBookIds.clear();
+  renderBooksTable();
+});
 $('btn-batch-unseries').addEventListener('click', () => runBatchBooks('update', { patch: { series: '' } }));
 
 $('btn-batch-series').addEventListener('click', async () => {
   if (selectedBookIds.size < 2) return showToast('请至少勾选 2 本同系列书籍再整合');
   const picked = allBooks.filter((b) => selectedBookIds.has(b.id));
-  const guess = picked.find((b) => b.series)?.series ||
-    (picked[0]?.title || '').replace(/[\s\-_·]*?(第?[0-9一二三四五六七八九十百]+[卷册部话集]|vol\.?\s*\d+|\d+)\s*$/i, '').trim();
+  const guess =
+    picked.find((b) => b.series)?.series ||
+    (picked[0]?.title || '')
+      .replace(/[\s\-_·]*?(第?[0-9一二三四五六七八九十百]+[卷册部话集]|vol\.?\s*\d+|\d+)\s*$/i, '')
+      .trim();
   const series = await promptDialog({
     code: 'BATCH / SERIES',
     title: `整合 ${selectedBookIds.size} 本书为同一系列`,
@@ -1944,8 +2180,14 @@ $('btn-batch-author').addEventListener('click', async () => {
 });
 
 $('books-pagination')?.addEventListener('click', (e) => {
-  if (e.target.closest('#btn-page-prev')) { booksPage = Math.max(1, booksPage - 1); renderBooksTable(); }
-  if (e.target.closest('#btn-page-next')) { booksPage += 1; renderBooksTable(); }
+  if (e.target.closest('#btn-page-prev')) {
+    booksPage = Math.max(1, booksPage - 1);
+    renderBooksTable();
+  }
+  if (e.target.closest('#btn-page-next')) {
+    booksPage += 1;
+    renderBooksTable();
+  }
 });
 $('books-pagination')?.addEventListener('change', (e) => {
   const sel = e.target.closest('#books-pagesize-sel');
@@ -1963,7 +2205,7 @@ $('btn-batch-tags')?.addEventListener('click', async () => {
   const picked = allBooks.filter((b) => selectedBookIds.has(b.id));
   const existingCounts = new Map();
   for (const b of picked) {
-    for (const t of (Array.isArray(b.tags) ? b.tags : [])) {
+    for (const t of Array.isArray(b.tags) ? b.tags : []) {
       existingCounts.set(t, (existingCounts.get(t) || 0) + 1);
     }
   }
@@ -1975,14 +2217,19 @@ $('btn-batch-tags')?.addEventListener('click', async () => {
       const btn = e.target.closest('[data-tmode]');
       if (!btn) return;
       mode = btn.dataset.tmode;
-      $('dlg-tag-mode').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      $('dlg-tag-mode')
+        .querySelectorAll('.seg-btn')
+        .forEach((b) => b.classList.toggle('active', b === btn));
     });
     $('dlg-tag-picks')?.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pick-tag]');
       if (!btn) return;
       const inp = $('dlg-batch-tag-input');
       if (!inp) return;
-      const cur = inp.value.split(/[,，\s]+/).map((s) => s.trim()).filter(Boolean);
+      const cur = inp.value
+        .split(/[,，\s]+/)
+        .map((s) => s.trim())
+        .filter(Boolean);
       const t = btn.dataset.pickTag;
       if (!cur.includes(t)) cur.push(t);
       inp.value = cur.join(', ');
@@ -2002,12 +2249,22 @@ $('btn-batch-tags')?.addEventListener('click', async () => {
         </div>
       </div>
       <input type="text" id="dlg-batch-tag-input" class="input" placeholder="输入标签，逗号分隔（如：异世界, 完结）" />
-      ${existingList.length ? `
+      ${
+        existingList.length
+          ? `
         <div class="muted" style="font-size:11.5px;margin-top:8px;">已选书籍当前包含的标签（点击快速填入）：</div>
         <div class="tag-suggest" id="dlg-tag-picks">
-          ${existingList.slice(0, 14).map((t) => `<button type="button" class="tag-suggest-btn" data-pick-tag="${esc(t)}">#${esc(t)} (${existingCounts.get(t)})</button>`).join('')}
+          ${existingList
+            .slice(0, 14)
+            .map(
+              (t) =>
+                `<button type="button" class="tag-suggest-btn" data-pick-tag="${esc(t)}">#${esc(t)} (${existingCounts.get(t)})</button>`
+            )
+            .join('')}
         </div>
-      ` : ''}
+      `
+          : ''
+      }
     `,
     buttons: [
       { label: '取消', cls: 'btn-ghost', value: null },
@@ -2019,16 +2276,20 @@ $('btn-batch-tags')?.addEventListener('click', async () => {
     ],
   });
   if (!result) return;
-  const targetTags = result.raw.split(/[,，\s]+/).map((s) => s.trim().slice(0, 40)).filter(Boolean);
+  const targetTags = result.raw
+    .split(/[,，\s]+/)
+    .map((s) => s.trim().slice(0, 40))
+    .filter(Boolean);
   if (!targetTags.length) return showToast('请输入至少一个标签');
   try {
     const groups = new Map();
     const removeSet = new Set(targetTags);
     for (const b of picked) {
       const cur = Array.isArray(b.tags) ? b.tags : [];
-      const next = result.mode === 'remove'
-        ? cur.filter((t) => !removeSet.has(t))
-        : [...new Set([...cur, ...targetTags])].slice(0, 30);
+      const next =
+        result.mode === 'remove'
+          ? cur.filter((t) => !removeSet.has(t))
+          : [...new Set([...cur, ...targetTags])].slice(0, 30);
       const sig = JSON.stringify(next);
       if (!groups.has(sig)) groups.set(sig, { tags: next, ids: [] });
       groups.get(sig).ids.push(b.id);
@@ -2044,7 +2305,9 @@ $('btn-batch-tags')?.addEventListener('click', async () => {
     }
     selectedBookIds.clear();
     if ($('books-check-all')) $('books-check-all').checked = false;
-    showToast(`${result.mode === 'remove' ? '已从' : '已为'} ${total} 本书${result.mode === 'remove' ? '移除' : '追加'}标签：${targetTags.join('、')}`);
+    showToast(
+      `${result.mode === 'remove' ? '已从' : '已为'} ${total} 本书${result.mode === 'remove' ? '移除' : '追加'}标签：${targetTags.join('、')}`
+    );
     await loadBooks();
   } catch (err) {
     showToast(`批量标签操作失败：${err.message}`);
@@ -2139,8 +2402,16 @@ $('edit-book-form').addEventListener('submit', async (e) => {
 const dz = $('upload-dropzone');
 if (dz) {
   dz.addEventListener('click', () => $('batch-upload-input').click());
-  dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('batch-upload-input').click(); } });
-  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('is-dragover'); });
+  dz.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      $('batch-upload-input').click();
+    }
+  });
+  dz.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dz.classList.add('is-dragover');
+  });
   dz.addEventListener('dragleave', () => dz.classList.remove('is-dragover'));
   dz.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -2162,7 +2433,9 @@ $('inspect-filter-tabs')?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-ifilter]');
   if (!btn) return;
   inspectFilter = btn.dataset.ifilter;
-  $('inspect-filter-tabs').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  $('inspect-filter-tabs')
+    .querySelectorAll('.seg-btn')
+    .forEach((b) => b.classList.toggle('active', b === btn));
   renderInspectTable();
 });
 $('inspect-tbody')?.addEventListener('click', (e) => {
@@ -2230,7 +2503,9 @@ $('profiles-tbody').addEventListener('click', async (e) => {
   }
   const rotBtn = e.target.closest('[data-prof-rotate]');
   if (rotBtn) {
-    const res = await api(`/api/admin/profiles/${encodeURIComponent(rotBtn.dataset.profRotate)}/rotate-code`, { method: 'POST' });
+    const res = await api(`/api/admin/profiles/${encodeURIComponent(rotBtn.dataset.profRotate)}/rotate-code`, {
+      method: 'POST',
+    });
     await openDialog({
       code: 'SYNC CODE / ROTATED',
       title: `已为「${rotBtn.dataset.profName || '该读者'}」重置 6 位同步码`,
@@ -2239,7 +2514,14 @@ $('profiles-tbody').addEventListener('click', async (e) => {
         <div class="big-sync-code">${esc(res.code)}</div>
       `,
       buttons: [
-        { label: '复制同步码', cls: 'btn-primary', onClick: () => { copyText(res.code, '6 位同步码已复制'); return false; } },
+        {
+          label: '复制同步码',
+          cls: 'btn-primary',
+          onClick: () => {
+            copyText(res.code, '6 位同步码已复制');
+            return false;
+          },
+        },
         { label: '关闭', cls: 'btn-ghost', value: true },
       ],
     });
@@ -2261,7 +2543,9 @@ $('profiles-tbody').addEventListener('click', async (e) => {
 });
 
 // Ops: Snapshot, API copy, Log filter
-$('btn-export-snapshot').addEventListener('click', () => { location.href = '/api/admin/snapshot'; });
+$('btn-export-snapshot').addEventListener('click', () => {
+  location.href = '/api/admin/snapshot';
+});
 $('btn-restore-snapshot').addEventListener('click', async () => {
   const file = $('restore-snapshot-file').files?.[0];
   if (!file) return showToast('请先选择快照 JSON 文件');
@@ -2294,7 +2578,9 @@ $('agent-api-cards')?.addEventListener('click', (e) => {
   if (s) copyText(s.cmd, '接口命令已复制');
 });
 $('btn-copy-all-api')?.addEventListener('click', () => {
-  const all = getApiSnippets().map((s) => `# ${s.label}\n${s.cmd}`).join('\n\n');
+  const all = getApiSnippets()
+    .map((s) => `# ${s.label}\n${s.cmd}`)
+    .join('\n\n');
   copyText(all, '全部接口命令已复制');
 });
 
@@ -2302,13 +2588,18 @@ $('log-filter-tabs')?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-ltype]');
   if (!btn) return;
   logFilterType = btn.dataset.ltype;
-  $('log-filter-tabs').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  $('log-filter-tabs')
+    .querySelectorAll('.seg-btn')
+    .forEach((b) => b.classList.toggle('active', b === btn));
   renderLogs();
 });
 $('log-search')?.addEventListener('input', renderLogs);
 
 // Command Palette keyboard & mouse
-$('cmd-input')?.addEventListener('input', () => { cmdActiveIdx = 0; renderCmdResults(); });
+$('cmd-input')?.addEventListener('input', () => {
+  cmdActiveIdx = 0;
+  renderCmdResults();
+});
 $('cmd-input')?.addEventListener('keydown', (e) => {
   const items = $('cmd-results')?._items || [];
   if (e.key === 'ArrowDown') {
@@ -2332,7 +2623,10 @@ $('cmd-results')?.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-cmd-idx]');
   if (!btn) return;
   const item = $('cmd-results')?._items?.[Number(btn.dataset.cmdIdx)];
-  if (item) { closeCmdPalette(); item.run(); }
+  if (item) {
+    closeCmdPalette();
+    item.run();
+  }
 });
 $('cmd-palette')?.addEventListener('click', (e) => {
   if (e.target === $('cmd-palette')) closeCmdPalette();

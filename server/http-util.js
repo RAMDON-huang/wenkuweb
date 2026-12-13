@@ -47,7 +47,6 @@ function canCompress(req, ext, size) {
   return acceptsGzip(req);
 }
 
-
 /**
  * Merge tokens into the response's Vary header without duplicating any token
  * (case-insensitive). A prior Vary set by the caller and an optional extra
@@ -117,7 +116,9 @@ export function json(res, code, obj, headers = {}, { cacheable = false } = {}) {
     }
     extra[key] = value;
   }
-  const cacheControl = explicitCacheControl || (cacheable ? 'public, max-age=86400' : 'private, no-store, no-cache, must-revalidate, max-age=0');
+  const cacheControl =
+    explicitCacheControl ||
+    (cacheable ? 'public, max-age=86400' : 'private, no-store, no-cache, must-revalidate, max-age=0');
   if (!cacheable && !explicitCacheControl) {
     extra['CDN-Cache-Control'] = 'no-store';
     extra['Pragma'] = 'no-cache';

@@ -85,7 +85,7 @@ class Matrix2D {
       this.a * o.c + this.c * o.d,
       this.b * o.c + this.d * o.d,
       this.a * o.e + this.c * o.f + this.e,
-      this.b * o.e + this.d * o.f + this.f,
+      this.b * o.e + this.d * o.f + this.f
     );
   }
 
@@ -189,7 +189,14 @@ class Art {
 
   card(x, y, w, h, { fold = 2, shade = 0.12, outline = true } = {}) {
     const f = Math.min(fold, Math.min(w, h) * 0.48);
-    const contour = (s) => s.m(x, y).l(x + w - f, y).l(x + w, y + f).l(x + w, y + h).l(x, y + h).z();
+    const contour = (s) =>
+      s
+        .m(x, y)
+        .l(x + w - f, y)
+        .l(x + w, y + f)
+        .l(x + w, y + h)
+        .l(x, y + h)
+        .z();
     if (shade > 0) this.path(contour, { fill: true, opacity: shade });
     if (outline) {
       this.path(contour);
@@ -217,18 +224,32 @@ class Art {
   }
 
   poly(points, { close = false, fill = false, opacity = 1 } = {}) {
-    this.path((s) => {
-      s.m(points[0], points[1]);
-      for (let i = 2; i < points.length; i += 2) s.l(points[i], points[i + 1]);
-      if (close) s.z();
-    }, { fill, opacity });
+    this.path(
+      (s) => {
+        s.m(points[0], points[1]);
+        for (let i = 2; i < points.length; i += 2) s.l(points[i], points[i + 1]);
+        if (close) s.z();
+      },
+      { fill, opacity }
+    );
   }
 
   rect(x, y, w, h, { radius = 0, fill = false, opacity = 1 } = {}) {
-    this.path((s) => s.m(x + radius, y).l(x + w - radius, y).q(x + w, y, x + w, y + radius)
-      .l(x + w, y + h - radius).q(x + w, y + h, x + w - radius, y + h)
-      .l(x + radius, y + h).q(x, y + h, x, y + h - radius)
-      .l(x, y + radius).q(x, y, x + radius, y).z(), { fill, opacity });
+    this.path(
+      (s) =>
+        s
+          .m(x + radius, y)
+          .l(x + w - radius, y)
+          .q(x + w, y, x + w, y + radius)
+          .l(x + w, y + h - radius)
+          .q(x + w, y + h, x + w - radius, y + h)
+          .l(x + radius, y + h)
+          .q(x, y + h, x, y + h - radius)
+          .l(x, y + radius)
+          .q(x, y, x + radius, y)
+          .z(),
+      { fill, opacity }
+    );
   }
 
   circle(x, y, r, opts = {}) {
@@ -241,12 +262,17 @@ class Art {
 
   ellipse(x, y, rx, ry, { fill = false, opacity = 1 } = {}) {
     const k = 0.5522847498307936;
-    this.path((s) => s.m(x + rx, y)
-      .c(x + rx, y + ry * k, x + rx * k, y + ry, x, y + ry)
-      .c(x - rx * k, y + ry, x - rx, y + ry * k, x - rx, y)
-      .c(x - rx, y - ry * k, x - rx * k, y - ry, x, y - ry)
-      .c(x + rx * k, y - ry, x + rx, y - ry * k, x + rx, y)
-      .z(), { fill, opacity });
+    this.path(
+      (s) =>
+        s
+          .m(x + rx, y)
+          .c(x + rx, y + ry * k, x + rx * k, y + ry, x, y + ry)
+          .c(x - rx * k, y + ry, x - rx, y + ry * k, x - rx, y)
+          .c(x - rx, y - ry * k, x - rx * k, y - ry, x, y - ry)
+          .c(x + rx * k, y - ry, x + rx, y - ry * k, x + rx, y)
+          .z(),
+      { fill, opacity }
+    );
   }
 
   arc(x, y, rx, ry, start, sweep) {
@@ -264,19 +290,22 @@ class Art {
           x + rx * (Math.cos(b) + k * Math.sin(b)),
           y + ry * (Math.sin(b) - k * Math.cos(b)),
           x + rx * Math.cos(b),
-          y + ry * Math.sin(b),
+          y + ry * Math.sin(b)
         );
       }
     });
   }
 
   star(x, y, r) {
-    this.path((s) => s.m(x, y - r)
-      .q(x + r * 0.15, y - r * 0.15, x + r, y)
-      .q(x + r * 0.15, y + r * 0.15, x, y + r)
-      .q(x - r * 0.15, y + r * 0.15, x - r, y)
-      .q(x - r * 0.15, y - r * 0.15, x, y - r)
-      .z());
+    this.path((s) =>
+      s
+        .m(x, y - r)
+        .q(x + r * 0.15, y - r * 0.15, x + r, y)
+        .q(x + r * 0.15, y + r * 0.15, x, y + r)
+        .q(x - r * 0.15, y + r * 0.15, x - r, y)
+        .q(x - r * 0.15, y - r * 0.15, x, y - r)
+        .z()
+    );
   }
 }
 
@@ -286,16 +315,95 @@ class Art {
 
 /** 原版 89 个 ArchiveSymbol（archive_icons.dart:18-107；76 独立 + 13 变体） */
 export const ARCHIVE_SYMBOLS = [
-  'discover', 'shelf', 'book', 'folder', 'folderOpen', 'profile', 'back', 'forward', 'up', 'down',
-  'arrowLeft', 'arrowRight', 'arrowUp', 'arrowDown', 'external', 'close', 'more', 'contents',
-  'bookmark', 'bookmarked', 'location', 'locationFilled', 'typography', 'sliders', 'image',
-  'brightness', 'moon', 'layers', 'quotes', 'language', 'portrait', 'headphones', 'play', 'pause',
-  'stop', 'previous', 'next', 'waveform', 'voice', 'volume', 'speed', 'timer', 'search', 'filter',
-  'layout', 'grid', 'dotsGrid', 'add', 'addCircle', 'removeCircle', 'check', 'checkCircle',
-  'selected', 'circle', 'edit', 'delete', 'copy', 'share', 'link', 'refresh', 'sync', 'download',
-  'cloudDownload', 'upload', 'importFile', 'document', 'folderAdd', 'wand', 'settings', 'info',
-  'warning', 'wifi', 'wifiOff', 'wifiWarning', 'cloud', 'globe', 'phone', 'laptop', 'branch',
-  'personAdd', 'eye', 'eyeOff', 'closeCircle', 'battery', 'charging', 'tools', 'shield', 'help', 'touch',
+  'discover',
+  'shelf',
+  'book',
+  'folder',
+  'folderOpen',
+  'profile',
+  'back',
+  'forward',
+  'up',
+  'down',
+  'arrowLeft',
+  'arrowRight',
+  'arrowUp',
+  'arrowDown',
+  'external',
+  'close',
+  'more',
+  'contents',
+  'bookmark',
+  'bookmarked',
+  'location',
+  'locationFilled',
+  'typography',
+  'sliders',
+  'image',
+  'brightness',
+  'moon',
+  'layers',
+  'quotes',
+  'language',
+  'portrait',
+  'headphones',
+  'play',
+  'pause',
+  'stop',
+  'previous',
+  'next',
+  'waveform',
+  'voice',
+  'volume',
+  'speed',
+  'timer',
+  'search',
+  'filter',
+  'layout',
+  'grid',
+  'dotsGrid',
+  'add',
+  'addCircle',
+  'removeCircle',
+  'check',
+  'checkCircle',
+  'selected',
+  'circle',
+  'edit',
+  'delete',
+  'copy',
+  'share',
+  'link',
+  'refresh',
+  'sync',
+  'download',
+  'cloudDownload',
+  'upload',
+  'importFile',
+  'document',
+  'folderAdd',
+  'wand',
+  'settings',
+  'info',
+  'warning',
+  'wifi',
+  'wifiOff',
+  'wifiWarning',
+  'cloud',
+  'globe',
+  'phone',
+  'laptop',
+  'branch',
+  'personAdd',
+  'eye',
+  'eyeOff',
+  'closeCircle',
+  'battery',
+  'charging',
+  'tools',
+  'shield',
+  'help',
+  'touch',
 ];
 
 /** 原版变体归一化（_IconPose.of, archive_icons.dart:822-839） */
@@ -349,7 +457,13 @@ function poseOf(name, active = false) {
 }
 
 function samePose(a, b) {
-  return !!a && !!b && a.symbol === b.symbol && Math.abs(a.variant - b.variant) < 1e-4 && Math.abs(a.active - b.active) < 1e-4;
+  return (
+    !!a &&
+    !!b &&
+    a.symbol === b.symbol &&
+    Math.abs(a.variant - b.variant) < 1e-4 &&
+    Math.abs(a.active - b.active) < 1e-4
+  );
 }
 
 function lerpPose(a, b, t) {
@@ -390,27 +504,34 @@ function drawSymbol(pose, gesture) {
         a.card(10, 3.9, 4.5, 15.7, { fold: 1.5, shade: 0.09 + active * 0.15 });
         a.line(11.6, 7, 12.8, 7);
       });
-      a.move(0, -0.8 * r, () => a.transform({ angle: -0.12 - r * 0.15, pivot: [19, 20] }, () => {
-        a.card(17.1, 6.2, 4.1, 13.4, { fold: 1.3, shade: 0.08 });
-      }));
+      a.move(0, -0.8 * r, () =>
+        a.transform({ angle: -0.12 - r * 0.15, pivot: [19, 20] }, () => {
+          a.card(17.1, 6.2, 4.1, 13.4, { fold: 1.3, shade: 0.08 });
+        })
+      );
       break;
 
     case 'book': {
-      const bookPath = (s, pp, rr) => s.m(3.1, 6)
-        .q(7.5, 4.1 - 0.7 * pp, 12, 7)
-        .q(16, 4.3 - 0.7 * rr, 20.9, 6)
-        .l(20.3, 18.6)
-        .q(16.1, 17.8, 12, 20)
-        .q(7.9, 17.8, 3.7, 18.6)
-        .z();
+      const bookPath = (s, pp, rr) =>
+        s
+          .m(3.1, 6)
+          .q(7.5, 4.1 - 0.7 * pp, 12, 7)
+          .q(16, 4.3 - 0.7 * rr, 20.9, 6)
+          .l(20.3, 18.6)
+          .q(16.1, 17.8, 12, 20)
+          .q(7.9, 17.8, 3.7, 18.6)
+          .z();
       a.path((s) => bookPath(s, p, r), { fill: true, opacity: 0.06 + active * 0.13 });
       a.path((s) => bookPath(s, p, r));
       a.poly([3.5, 21, 8.1, 20.3, 12, 21.5, 15.9, 20.3, 20.5, 21], { opacity: 0.5 });
       a.path((s) => s.m(12, 7).l(12, 20));
-      a.path((s) => s.m(12, 7)
-        .q(16.6 - 8 * q, 2.3 - p, 19.6 - 6.5 * q, 4.7)
-        .l(19.5 - 6.5 * q, 16.9)
-        .q(15 - 4 * q, 16.6, 12, 20));
+      a.path((s) =>
+        s
+          .m(12, 7)
+          .q(16.6 - 8 * q, 2.3 - p, 19.6 - 6.5 * q, 4.7)
+          .l(19.5 - 6.5 * q, 16.9)
+          .q(15 - 4 * q, 16.6, 12, 20)
+      );
       a.line(5.7, 9.5, 8.8, 10.1);
       break;
     }
@@ -420,13 +541,15 @@ function drawSymbol(pose, gesture) {
     case 'folderAdd': {
       a.card(6, 4.6 - 2.6 * q, 12.6, 13.3, { fold: 2.8, shade: 0.12 });
       const open = (symbol === 'folderOpen' ? 0.6 : 0) + p;
-      const folderPath = (s) => s.m(3, 8.4 + 2.1 * open)
-        .l(8, 8.4 + 2.1 * open)
-        .l(10.4, 10 + 2.1 * open)
-        .l(21.5, 10 + 2.1 * open)
-        .l(19.7, 20.2)
-        .l(4.4, 20.2)
-        .z();
+      const folderPath = (s) =>
+        s
+          .m(3, 8.4 + 2.1 * open)
+          .l(8, 8.4 + 2.1 * open)
+          .l(10.4, 10 + 2.1 * open)
+          .l(21.5, 10 + 2.1 * open)
+          .l(19.7, 20.2)
+          .l(4.4, 20.2)
+          .z();
       a.path(folderPath, { fill: true, opacity: 0.11 + active * 0.1 });
       a.path(folderPath);
       if (symbol === 'folderAdd') {
@@ -492,13 +615,15 @@ function drawSymbol(pose, gesture) {
     case 'bookmark': {
       const top = 3.2 + 1.8 * q;
       const bottom = 21 - 1.1 * r;
-      const ribbon = (s) => s.m(6, top)
-        .l(14.8, top)
-        .l(18, top + 3.2)
-        .q(18 + 2.1 * p, 12, 18, bottom)
-        .l(12, bottom - 4.2)
-        .l(6, bottom)
-        .z();
+      const ribbon = (s) =>
+        s
+          .m(6, top)
+          .l(14.8, top)
+          .l(18, top + 3.2)
+          .q(18 + 2.1 * p, 12, 18, bottom)
+          .l(12, bottom - 4.2)
+          .l(6, bottom)
+          .z();
       a.path(ribbon, { fill: true, opacity: 0.09 + clamp(v, 0, 1) * 0.28 + active * 0.06 });
       a.path(ribbon);
       a.poly([14.8, top, 14.8 - 1.2 * p, top + 3.2, 18, top + 3.2]);
@@ -517,31 +642,39 @@ function drawSymbol(pose, gesture) {
     case 'touch': {
       const press = clamp(p, -0.12, 1);
       const curl = clamp(q, -0.12, 1);
-      a.path((s) => s.m(16.7, 14.9)
-        .l(19.3, 14.5)
-        .l(19.3, 15.6)
-        .q(19.3, 18.4, 17.6, 20.1)
-        .l(17.6, 21)
-        .l(15.8, 21)
-        .q(17.4, 17.5, 16.7, 14.9)
-        .z(), { fill: true, opacity: 0.1 + active * 0.12 });
-      a.path((s) => s.m(8.2, 13.2)
-        .l(8.2 + 0.2 * press, 5.9 + 1.05 * press)
-        .c(8.2 + 0.2 * press, 3.7 + press, 11.6 + 0.2 * press, 3.7 + press, 11.6 + 0.2 * press, 5.9 + 1.05 * press)
-        .l(11.6, 10.4)
-        .c(12.7, 9.2 - 0.3 * curl, 14.3, 9.6, 14.3, 11.1)
-        .c(15.1, 10 - 0.25 * curl, 16.7, 10.4, 16.7, 11.8)
-        .c(17.8, 10.9, 19.3, 11.7, 19.3, 13.2)
-        .l(19.3, 15.6)
-        .q(19.3, 18.4, 17.6, 20.1)
-        .l(17.6, 21)
-        .l(10, 21)
-        .l(10, 20.4)
-        .q(8.8, 19.7, 7.7, 18.1)
-        .l(4.4 + 0.3 * curl, 13.9)
-        .c(3.4 + 0.3 * curl, 12.6, 4.9, 11, 6.1, 12)
-        .l(8.2, 14.1)
-        .z());
+      a.path(
+        (s) =>
+          s
+            .m(16.7, 14.9)
+            .l(19.3, 14.5)
+            .l(19.3, 15.6)
+            .q(19.3, 18.4, 17.6, 20.1)
+            .l(17.6, 21)
+            .l(15.8, 21)
+            .q(17.4, 17.5, 16.7, 14.9)
+            .z(),
+        { fill: true, opacity: 0.1 + active * 0.12 }
+      );
+      a.path((s) =>
+        s
+          .m(8.2, 13.2)
+          .l(8.2 + 0.2 * press, 5.9 + 1.05 * press)
+          .c(8.2 + 0.2 * press, 3.7 + press, 11.6 + 0.2 * press, 3.7 + press, 11.6 + 0.2 * press, 5.9 + 1.05 * press)
+          .l(11.6, 10.4)
+          .c(12.7, 9.2 - 0.3 * curl, 14.3, 9.6, 14.3, 11.1)
+          .c(15.1, 10 - 0.25 * curl, 16.7, 10.4, 16.7, 11.8)
+          .c(17.8, 10.9, 19.3, 11.7, 19.3, 13.2)
+          .l(19.3, 15.6)
+          .q(19.3, 18.4, 17.6, 20.1)
+          .l(17.6, 21)
+          .l(10, 21)
+          .l(10, 20.4)
+          .q(8.8, 19.7, 7.7, 18.1)
+          .l(4.4 + 0.3 * curl, 13.9)
+          .c(3.4 + 0.3 * curl, 12.6, 4.9, 11, 6.1, 12)
+          .l(8.2, 14.1)
+          .z()
+      );
       a.line(11.6, 10.4, 11.6, 13.1 + 0.4 * curl);
       a.line(14.3, 11.1, 14.3, 13.6 + 0.3 * r);
       a.line(16.7, 11.8, 16.7, 14);
@@ -552,7 +685,13 @@ function drawSymbol(pose, gesture) {
     }
 
     case 'typography':
-      a.path((s) => s.m(3.4, 7.5).l(4, 4.8 - 0.5 * p).l(16.2, 4.8 - 0.5 * q).l(16.8, 7.5));
+      a.path((s) =>
+        s
+          .m(3.4, 7.5)
+          .l(4, 4.8 - 0.5 * p)
+          .l(16.2, 4.8 - 0.5 * q)
+          .l(16.8, 7.5)
+      );
       a.path((s) => s.m(10.1, 5).l(10.1 + 1.1 * p, 19.8), { width: 1.35 });
       a.line(6.6, 20, 14.1, 20);
       a.line(17.6, 12 - 1.2 * r, 21, 12 - 1.2 * r);
@@ -592,12 +731,14 @@ function drawSymbol(pose, gesture) {
 
     case 'moon':
       a.rotate(p * -0.3, () => {
-        const crescent = (s) => s.m(17.8, 15.2)
-          .c(10.1, 17.2, 7, 10.2, 9.5, 3.6)
-          .c(3.5, 5.4, 2.6, 13, 6.4, 17.5)
-          .c(10.4, 21.8, 17, 21.1, 20, 15)
-          .q(18.8, 15.8, 17.8, 15.2)
-          .z();
+        const crescent = (s) =>
+          s
+            .m(17.8, 15.2)
+            .c(10.1, 17.2, 7, 10.2, 9.5, 3.6)
+            .c(3.5, 5.4, 2.6, 13, 6.4, 17.5)
+            .c(10.4, 21.8, 17, 21.1, 20, 15)
+            .q(18.8, 15.8, 17.8, 15.2)
+            .z();
         a.path(crescent, { fill: true, opacity: 0.13 });
         a.path(crescent);
       });
@@ -607,7 +748,11 @@ function drawSymbol(pose, gesture) {
     case 'layers':
       a.poly([3.5, 16.4, 12, 21, 20.5, 16.4]);
       a.poly([3.5, 12.2 - 1.4 * q, 12, 16.8 - 1.4 * q, 20.5, 12.2 - 1.4 * q]);
-      a.poly([3.5, 7.8 - 1.9 * p, 12, 3.2 - 1.5 * p, 20.5, 7.8 - 1.9 * p, 12, 12.4 - 1.9 * p], { close: true, fill: true, opacity: 0.13 });
+      a.poly([3.5, 7.8 - 1.9 * p, 12, 3.2 - 1.5 * p, 20.5, 7.8 - 1.9 * p, 12, 12.4 - 1.9 * p], {
+        close: true,
+        fill: true,
+        opacity: 0.13,
+      });
       a.poly([3.5, 7.8 - 1.9 * p, 12, 3.2 - 1.5 * p, 20.5, 7.8 - 1.9 * p, 12, 12.4 - 1.9 * p], { close: true });
       a.line(12, 3.2 - 1.5 * p, 12, 6.4 - 1.5 * p);
       break;
@@ -639,17 +784,23 @@ function drawSymbol(pose, gesture) {
       a.card(6.7, 2.7, 10.6, 18.6, { fold: 2.5, shade: 0.09 });
       a.line(10.4, 18.5, 13.6, 18.5);
       a.card(9.4, 9.7, 5.2, 4.8, { fold: 1.1, shade: 0.18 });
-      a.path((s) => s.m(10.4, 9.7)
-        .l(10.4, 7.9 - 1.1 * p)
-        .c(10.4, 5.5 - p, 13.6, 5.5 - p, 13.6, 7.9 - 1.1 * p)
-        .l(13.6, 9.7));
+      a.path((s) =>
+        s
+          .m(10.4, 9.7)
+          .l(10.4, 7.9 - 1.1 * p)
+          .c(10.4, 5.5 - p, 13.6, 5.5 - p, 13.6, 7.9 - 1.1 * p)
+          .l(13.6, 9.7)
+      );
       break;
 
     case 'headphones':
-      a.path((s) => s.m(4.2, 14)
-        .l(4.2, 10.3)
-        .c(4.2, 1 + p * 2, 19.8, 1 + q * 2, 19.8, 10.3)
-        .l(19.8, 14));
+      a.path((s) =>
+        s
+          .m(4.2, 14)
+          .l(4.2, 10.3)
+          .c(4.2, 1 + p * 2, 19.8, 1 + q * 2, 19.8, 10.3)
+          .l(19.8, 14)
+      );
       a.card(3.2, 12 - 1.6 * p, 4.6, 8, { fold: 1.3, shade: 0.2 });
       a.card(16.2, 12 - 1.6 * q, 4.6, 8, { fold: 1.3, shade: 0.2 });
       break;
@@ -657,16 +808,26 @@ function drawSymbol(pose, gesture) {
     case 'play': {
       const t = clamp(v, 0, 1);
       const mix = (x, y) => x + (y - x) * t;
-      a.path((s) => s.m(mix(7.2, 6.5), 4.7)
-        .l(mix(7.2, 6.5), 19.3)
-        .l(mix(12.3, 10.3) + 0.9 * p, mix(16.3, 18.1))
-        .l(mix(12.3, 10.3) - 0.7 * p, mix(7.7, 4.7))
-        .z(), { fill: true });
-      a.path((s) => s.m(mix(12.3, 14) - 0.7 * p, mix(7.7, 4.7))
-        .l(mix(12.3, 14) + 0.9 * p, mix(16.3, 19.3))
-        .l(mix(19.4, 18.2) + 0.7 * q, mix(12, 18.1))
-        .l(mix(19.4, 18.2) - 0.5 * q, mix(12, 4.7))
-        .z(), { fill: true, opacity: 0.69 });
+      a.path(
+        (s) =>
+          s
+            .m(mix(7.2, 6.5), 4.7)
+            .l(mix(7.2, 6.5), 19.3)
+            .l(mix(12.3, 10.3) + 0.9 * p, mix(16.3, 18.1))
+            .l(mix(12.3, 10.3) - 0.7 * p, mix(7.7, 4.7))
+            .z(),
+        { fill: true }
+      );
+      a.path(
+        (s) =>
+          s
+            .m(mix(12.3, 14) - 0.7 * p, mix(7.7, 4.7))
+            .l(mix(12.3, 14) + 0.9 * p, mix(16.3, 19.3))
+            .l(mix(19.4, 18.2) + 0.7 * q, mix(12, 18.1))
+            .l(mix(19.4, 18.2) - 0.5 * q, mix(12, 4.7))
+            .z(),
+        { fill: true, opacity: 0.69 }
+      );
       break;
     }
 
@@ -692,10 +853,13 @@ function drawSymbol(pose, gesture) {
 
     case 'voice':
       a.card(9, 3.1, 6, 11, { fold: 2, shade: 0.15 });
-      a.path((s) => s.m(5.7, 10.5)
-        .l(5.7, 12 - p)
-        .c(5.7, 20 + 1.6 * q, 18.3, 20 + 1.6 * r, 18.3, 12 - p)
-        .l(18.3, 10.5));
+      a.path((s) =>
+        s
+          .m(5.7, 10.5)
+          .l(5.7, 12 - p)
+          .c(5.7, 20 + 1.6 * q, 18.3, 20 + 1.6 * r, 18.3, 12 - p)
+          .l(18.3, 10.5)
+      );
       a.line(12, 18, 12, 21.2);
       a.line(9, 21.2, 15, 21.2);
       a.line(11.2, 6.2, 12.8, 6.2);
@@ -728,7 +892,10 @@ function drawSymbol(pose, gesture) {
       a.move(0.7 * p, -0.7 * p, () => {
         a.arc(10.3, 10.3, 6.5 - 0.75 * q, 6.5 + 0.35 * q, -0.65, Math.PI * 1.83);
         a.mark(13.8, 4.1, 1.3, { angle: Math.PI / 4 });
-        a.poly([14.8, 16, 16, 14.8, 21 + 0.5 * r, 19.8 + 0.5 * r, 19.8 + 0.5 * r, 21 + 0.5 * r], { close: true, fill: true });
+        a.poly([14.8, 16, 16, 14.8, 21 + 0.5 * r, 19.8 + 0.5 * r, 19.8 + 0.5 * r, 21 + 0.5 * r], {
+          close: true,
+          fill: true,
+        });
       });
       break;
 
@@ -766,7 +933,9 @@ function drawSymbol(pose, gesture) {
     case 'dotsGrid':
       for (let i = 0; i < 9; i += 1) {
         const d = [p, q, r][Math.floor(i / 3)];
-        a.mark(4.2 + (i % 3) * 7, 4.2 + Math.floor(i / 3) * 7 - d * 1.8, 1.7, { angle: i === 4 ? 0.785 + p * 0.785 : 0 });
+        a.mark(4.2 + (i % 3) * 7, 4.2 + Math.floor(i / 3) * 7 - d * 1.8, 1.7, {
+          angle: i === 4 ? 0.785 + p * 0.785 : 0,
+        });
       }
       break;
 
@@ -844,14 +1013,12 @@ function drawSymbol(pose, gesture) {
       break;
 
     case 'link':
-      a.move(0.9 * p, -0.9 * p, () => a.path((s) => s.m(10, 7.9)
-        .l(12.8, 5.1)
-        .c(18.2, -0.2, 24, 5.6, 18.7, 11)
-        .l(16.3, 13.5)));
-      a.move(-0.9 * q, 0.9 * q, () => a.path((s) => s.m(14, 16.1)
-        .l(11.2, 18.9)
-        .c(5.8, 24.2, 0, 18.4, 5.3, 13)
-        .l(7.7, 10.5)));
+      a.move(0.9 * p, -0.9 * p, () =>
+        a.path((s) => s.m(10, 7.9).l(12.8, 5.1).c(18.2, -0.2, 24, 5.6, 18.7, 11).l(16.3, 13.5))
+      );
+      a.move(-0.9 * q, 0.9 * q, () =>
+        a.path((s) => s.m(14, 16.1).l(11.2, 18.9).c(5.8, 24.2, 0, 18.4, 5.3, 13).l(7.7, 10.5))
+      );
       a.line(8.6 + 0.8 * r, 15.4 - 0.8 * r, 15.4 - 0.8 * r, 8.6 + 0.8 * r);
       break;
 
@@ -878,10 +1045,13 @@ function drawSymbol(pose, gesture) {
       break;
 
     case 'cloudDownload':
-      a.path((s) => s.m(6.4, 17.3)
-        .c(-0.5, 17.3, 0.7, 8.2, 6.7, 8.5)
-        .c(6.5, 1.5 - p, 17.3, 1.5 - q, 17.8, 8.4)
-        .c(23.4, 8.2, 24, 17.3, 18, 17.3));
+      a.path((s) =>
+        s
+          .m(6.4, 17.3)
+          .c(-0.5, 17.3, 0.7, 8.2, 6.7, 8.5)
+          .c(6.5, 1.5 - p, 17.3, 1.5 - q, 17.8, 8.4)
+          .c(23.4, 8.2, 24, 17.3, 18, 17.3)
+      );
       a.line(12, 10.6 + 1.3 * q, 12, 19.7 + 1.3 * p);
       a.poly([8.8, 16.5 + 1.3 * p, 12, 19.7 + 1.3 * p, 15.2, 16.5 + 1.3 * p]);
       break;
@@ -934,9 +1104,12 @@ function drawSymbol(pose, gesture) {
         a.mark(11.3, 6.9 - 1.4 * p, 1.4);
         a.poly([10.8, 11, 12.2, 11, 12.2, 17, 14, 17]);
       } else {
-        a.path((s) => s.m(9.1, 8.2 - p)
-          .c(9.1, 4.6 - p, 16, 4.6 - q, 15.1, 9.3)
-          .c(14.8, 10.8, 12, 11.1, 12, 13.8));
+        a.path((s) =>
+          s
+            .m(9.1, 8.2 - p)
+            .c(9.1, 4.6 - p, 16, 4.6 - q, 15.1, 9.3)
+            .c(14.8, 10.8, 12, 11.1, 12, 13.8)
+        );
         a.mark(11.3, 17, 1.4);
       }
       break;
@@ -964,11 +1137,14 @@ function drawSymbol(pose, gesture) {
       break;
 
     case 'cloud':
-      a.path((s) => s.m(6.4, 18.6)
-        .c(-0.3, 18.6, 0.5, 8, 6.8, 8.6)
-        .c(7, 1.7 - p * 1.5, 18.2, 1.7 - q * 1.5, 18.2, 9.4)
-        .c(24, 10.6, 22.6, 18.6, 18, 18.6)
-        .z());
+      a.path((s) =>
+        s
+          .m(6.4, 18.6)
+          .c(-0.3, 18.6, 0.5, 8, 6.8, 8.6)
+          .c(7, 1.7 - p * 1.5, 18.2, 1.7 - q * 1.5, 18.2, 9.4)
+          .c(24, 10.6, 22.6, 18.6, 18, 18.6)
+          .z()
+      );
       a.poly([14.4, 18.6, 17, 15.9, 17, 18.6], { close: true, fill: true, opacity: 0.23 });
       break;
 
@@ -1004,7 +1180,13 @@ function drawSymbol(pose, gesture) {
 
     case 'personAdd':
       a.circle(9.2, 7 - 1.4 * p, 3.1);
-      a.path((s) => s.m(3.3, 20).l(3.3, 18).c(3.3, 12 - q, 15.1, 12 - q, 15.1, 18).l(15.1, 20));
+      a.path((s) =>
+        s
+          .m(3.3, 20)
+          .l(3.3, 18)
+          .c(3.3, 12 - q, 15.1, 12 - q, 15.1, 18)
+          .l(15.1, 20)
+      );
       a.transform({ angle: (p * Math.PI) / 2, pivot: [19, 10] }, () => {
         a.line(19, 7.2, 19, 12.8);
         a.line(16.2, 10, 21.8, 10);
@@ -1013,10 +1195,13 @@ function drawSymbol(pose, gesture) {
 
     case 'eye': {
       const aperture = clamp(1 - clamp(p, 0, 1.15) * 0.8, 0.08, 1.3);
-      a.path((s) => s.m(2.7, 12)
-        .c(7, 12 - 8 * aperture, 17, 12 - 8 * aperture, 21.3, 12)
-        .c(17, 12 + 8 * aperture, 7, 12 + 8 * aperture, 2.7, 12)
-        .z());
+      a.path((s) =>
+        s
+          .m(2.7, 12)
+          .c(7, 12 - 8 * aperture, 17, 12 - 8 * aperture, 21.3, 12)
+          .c(17, 12 + 8 * aperture, 7, 12 + 8 * aperture, 2.7, 12)
+          .z()
+      );
       a.ellipse(12, 12, 2.9, 2.9 * aperture);
       a.circle(12, 12, 0.9 * aperture, { fill: true });
       if (v > 0) {
@@ -1037,26 +1222,27 @@ function drawSymbol(pose, gesture) {
       break;
 
     case 'tools':
-      a.transform({ angle: p * 0.17, scale: 0.94 }, () => a.path((s) => s.m(13, 5.1)
-        .c(14.1, 2.5, 16.8, 2, 19, 3)
-        .l(15.5, 6.5)
-        .l(17.5, 8.5)
-        .l(21, 5)
-        .c(23.1, 10, 18.7, 13.1, 15.3, 11.8)
-        .l(7.1, 20)
-        .c(4.2, 22.9, 1.1, 19.8, 4, 16.9)
-        .l(12.3, 8.6)
-        .q(11.5, 7, 13, 5.1)));
+      a.transform({ angle: p * 0.17, scale: 0.94 }, () =>
+        a.path((s) =>
+          s
+            .m(13, 5.1)
+            .c(14.1, 2.5, 16.8, 2, 19, 3)
+            .l(15.5, 6.5)
+            .l(17.5, 8.5)
+            .l(21, 5)
+            .c(23.1, 10, 18.7, 13.1, 15.3, 11.8)
+            .l(7.1, 20)
+            .c(4.2, 22.9, 1.1, 19.8, 4, 16.9)
+            .l(12.3, 8.6)
+            .q(11.5, 7, 13, 5.1)
+        )
+      );
       break;
 
     case 'shield':
-      a.path((s) => s.m(12, 2.9)
-        .l(19.7, 5.5)
-        .l(18.7, 14)
-        .q(17.5, 18.6, 12, 21.2)
-        .q(6.5, 18.6, 5.3, 14)
-        .l(4.3, 5.5)
-        .z());
+      a.path((s) =>
+        s.m(12, 2.9).l(19.7, 5.5).l(18.7, 14).q(17.5, 18.6, 12, 21.2).q(6.5, 18.6, 5.3, 14).l(4.3, 5.5).z()
+      );
       a.poly([8, 11.7 + q, 10.8, 14.4 + 0.5 * q, 16, 9.2 - p]);
       break;
 
@@ -1138,9 +1324,11 @@ function baseWidthFor(svg) {
 }
 
 function isActiveHost(host) {
-  return host.classList?.contains('is-active')
-    || host.getAttribute?.('aria-pressed') === 'true'
-    || host.dataset?.archActive === 'true';
+  return (
+    host.classList?.contains('is-active') ||
+    host.getAttribute?.('aria-pressed') === 'true' ||
+    host.dataset?.archActive === 'true'
+  );
 }
 
 function ensureLayer(svg, name) {
@@ -1286,7 +1474,13 @@ function stepState(state, now) {
   }
   if (typeof window !== 'undefined' && window.__wkArchDebug) {
     const svg = state.svg;
-    svg.dataset.archClock = state.gesture.active ? 'gesture' : state.morph?.active ? 'morph' : state.contact.active ? 'contact' : 'rest';
+    svg.dataset.archClock = state.gesture.active
+      ? 'gesture'
+      : state.morph?.active
+        ? 'morph'
+        : state.contact.active
+          ? 'contact'
+          : 'rest';
     svg.dataset.archPhase = `${phase.toFixed(3)}|${gesture.lead.toFixed(3)}|${gesture.follow.toFixed(3)}|${gesture.trail.toFixed(3)}`;
     svg.dataset.archPress = state.contact.value.toFixed(3);
     svg.dataset.archFrames = String(state.frames);
@@ -1397,9 +1591,9 @@ function morphState(state, name, active = state.pose.active > 0.5) {
   }
   const current = state.morph?.active
     ? (() => {
-      const t = STATE_CURVE(clamp((performance.now() - state.morph.t0) / MORPH_MS, 0, 1));
-      return lerpPose(state.morph.fromPose, state.morph.toPose, t);
-    })()
+        const t = STATE_CURVE(clamp((performance.now() - state.morph.t0) / MORPH_MS, 0, 1));
+        return lerpPose(state.morph.fromPose, state.morph.toPose, t);
+      })()
     : state.pose;
   state.pendingSymbol = resolveName(name);
   if (animationsOff()) {
@@ -1433,7 +1627,9 @@ function visibleOnScreen(state) {
   if (!state.host?.isConnected) return false;
   const rect = state.svg.getBoundingClientRect();
   if (!rect.width || !rect.height) return false;
-  return rect.bottom > 0 && rect.right > 0 && rect.top < (window.innerHeight || 0) && rect.left < (window.innerWidth || 0);
+  return (
+    rect.bottom > 0 && rect.right > 0 && rect.top < (window.innerHeight || 0) && rect.left < (window.innerWidth || 0)
+  );
 }
 
 /* ---- 入场行级级联 ---- */
@@ -1543,7 +1739,10 @@ function buildState(host, name, active) {
   if (ro && typeof ro.observe === 'function') ro.observe(svg);
   state.baseW = baseWidthFor(svg);
   paint(state, REST);
-  if (host.hasAttribute('data-arch-ambient') || host.closest?.('.panel-empty, .shelf-empty, .empty-state, .wk-empty, .error-state, .stats-empty')) {
+  if (
+    host.hasAttribute('data-arch-ambient') ||
+    host.closest?.('.panel-empty, .shelf-empty, .empty-state, .wk-empty, .error-state, .stats-empty')
+  ) {
     state.ambient = true;
   }
   queueEntrance(state);
@@ -1653,14 +1852,18 @@ function installGlobal() {
   installed = true;
 
   let pressedHost = null;
-  document.addEventListener('pointerdown', (event) => {
-    const host = event.target?.closest?.('[data-arch-icon]');
-    if (!host) return;
-    const state = states.get(host);
-    if (!state || pressedHost === host) return;
-    pressedHost = host;
-    startContact(state, 1, CONTACT_DOWN_MS);
-  }, { passive: true, capture: true });
+  document.addEventListener(
+    'pointerdown',
+    (event) => {
+      const host = event.target?.closest?.('[data-arch-icon]');
+      if (!host) return;
+      const state = states.get(host);
+      if (!state || pressedHost === host) return;
+      pressedHost = host;
+      startContact(state, 1, CONTACT_DOWN_MS);
+    },
+    { passive: true, capture: true }
+  );
   const release = () => {
     if (!pressedHost) return;
     const state = states.get(pressedHost);
@@ -1744,9 +1947,7 @@ function scheduleHalftone() {
   halftoneScheduled = true;
   window.requestAnimationFrame(() => {
     halftoneScheduled = false;
-    import('./halftone.js')
-      .then((mod) => mod.mountHalftoneSurfaces?.(document))
-      .catch(() => {});
+    import('./halftone.js').then((mod) => mod.mountHalftoneSurfaces?.(document)).catch(() => {});
   });
 }
 

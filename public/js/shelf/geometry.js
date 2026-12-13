@@ -45,7 +45,20 @@ export function geometry(width) {
   const start = offsetX + w / 2 - footprint / 2 + pullDist * 0.66;
   const edgeSlots = Math.ceil((w / 2 + footprint + pullDist * 0.66) / pitch) + 2;
   return {
-    w, offsetX, spine, cover, bodyH, depth, capH, pitch, baseY, rowH, footprint, pullDist, start, edgeSlots,
+    w,
+    offsetX,
+    spine,
+    cover,
+    bodyH,
+    depth,
+    capH,
+    pitch,
+    baseY,
+    rowH,
+    footprint,
+    pullDist,
+    start,
+    edgeSlots,
     // 斜投影矩阵（.bk-face 与 .bk-spine 的 CSS 必须与此一致；飞行/遮挡共用）
     faceMatrix: [G.DEPTH_X, G.DEPTH_Y, 0, 1],
     spineMatrix: [1, 0.1, 0, 1],
@@ -83,9 +96,7 @@ export function spineTitleMarkup(title) {
   for (const run of runs.slice(0, 7)) {
     const latin = SPINE_LATIN.test(run);
     const text = latin && run.length > 24 ? `${run.slice(0, 23)}…` : run;
-    parts.push(
-      `<span class="bk-run ${latin ? 'bk-run--latin' : 'bk-run--cjk'}">${esc(text)}</span>`
-    );
+    parts.push(`<span class="bk-run ${latin ? 'bk-run--latin' : 'bk-run--cjk'}">${esc(text)}</span>`);
   }
   if (runs.length > 7) parts.push('<span class="bk-run bk-run--cjk">…</span>');
   return `<span class="bk-title-fit">${parts.join('')}</span>`;
@@ -185,9 +196,7 @@ export function syncBookGeom(el, g) {
     ];
     cap.style.width = `${capW}px`;
     cap.style.height = `${capH}px`;
-    cap.style.clipPath = `polygon(${pts
-      .map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`)
-      .join(', ')})`;
+    cap.style.clipPath = `polygon(${pts.map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`).join(', ')})`;
     const poly = cap.querySelector('polygon');
     if (poly) {
       poly.setAttribute('points', pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(' '));
@@ -413,7 +422,7 @@ export function syncCoverArt(
       return;
     }
     art.dataset.mounted = '1';
-    const seq = String((Number(art.dataset.mountSeq || 0) + 1));
+    const seq = String(Number(art.dataset.mountSeq || 0) + 1);
     art.dataset.mountSeq = seq;
     el.__wkPreloaded = false;
 
@@ -478,13 +487,16 @@ export function syncCoverArt(
       el.__wkPreloaded = true;
       const img = getPreloadImage(url);
       if (typeof img.decode === 'function') {
-        img.decode().then(() => coverDecodedSet.add(url), () => {});
+        img.decode().then(
+          () => coverDecodedSet.add(url),
+          () => {}
+        );
       }
     }
   } else if (art.dataset.mounted === '1') {
     // 释放 DOM 挂载并回退到底层 accent 兜底卡
     art.dataset.mounted = '0';
-    art.dataset.mountSeq = String((Number(art.dataset.mountSeq || 0) + 1));
+    art.dataset.mountSeq = String(Number(art.dataset.mountSeq || 0) + 1);
     art.style.transition = 'none';
     art.style.opacity = '0';
     art.style.backgroundImage = '';
@@ -507,9 +519,7 @@ export function layoutBooksInStage(
   const count = Number(stageEl.dataset.bookCount || 0);
   if (!count) return;
   const wrapping = repeatFill && count >= 2;
-  const focusSlot = wrapping
-    ? geom.edgeSlots + mod(logicalFocus, count)
-    : clamp(logicalFocus, 0, count - 1);
+  const focusSlot = wrapping ? geom.edgeSlots + mod(logicalFocus, count) : clamp(logicalFocus, 0, count - 1);
   const focusSlotRound = wrapping
     ? geom.edgeSlots + mod(Math.round(logicalFocus), count)
     : clamp(Math.round(logicalFocus), 0, count - 1);
@@ -531,7 +541,9 @@ export function layoutBooksInStage(
   // 至少保留旧值 3.01，宽屏时自动扩到 10+，保证一屏 15–25 本书都挂真实封面。
   const halfVisibleSlots = Math.ceil((geom.w * 0.5) / Math.max(20, geom.pitch)) + 2;
   let radiusCap = Number(window.__wkMountRadiusMax) || Infinity;
-  try { radiusCap = Number(window.__wkMountRadiusMax) || Number(localStorage.getItem('wk.mountRadiusMax')) || Infinity; } catch {}
+  try {
+    radiusCap = Number(window.__wkMountRadiusMax) || Number(localStorage.getItem('wk.mountRadiusMax')) || Infinity;
+  } catch {}
   const mountRadius = Math.min(radiusCap, Math.max(COVER_MOUNT_RADIUS, halfVisibleSlots));
   const preloadRadius = mountRadius + 3;
 
@@ -619,7 +631,16 @@ export function layoutBooksInStage(
       }
     }
 
-    syncCoverArt(el, effDist, revealQueue, immediateCovers, mountRadius, preloadRadius, !window.__wkNoForceMount, stagePaused);
+    syncCoverArt(
+      el,
+      effDist,
+      revealQueue,
+      immediateCovers,
+      mountRadius,
+      preloadRadius,
+      !window.__wkNoForceMount,
+      stagePaused
+    );
 
     // 地面六边形投影：只为可见窗口内的槽位绘制，保持零分配与真实位置对齐
     if (floorLayer && x + geom.footprint >= viewLeft + 8 && x <= viewRight) {
@@ -697,4 +718,3 @@ export function populateStage(stageEl, books, onBookClick, { repeatFill = true }
   fitSpineTitles(stageEl);
   return g;
 }
-

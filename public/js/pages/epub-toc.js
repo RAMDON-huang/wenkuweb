@@ -139,7 +139,9 @@ export async function parseBookChaptersFromFile(bookId) {
     }
   }
 
-  const spineIds = [...opfDoc.querySelectorAll('spine > itemref')].map((el) => el.getAttribute('idref')).filter(Boolean);
+  const spineIds = [...opfDoc.querySelectorAll('spine > itemref')]
+    .map((el) => el.getAttribute('idref'))
+    .filter(Boolean);
   const chapters = spineIds.map((idref, idx) => {
     const fullPath = manifestMap.get(idref) || '';
     const label = labelByHref.get(fullPath) || `第 ${idx + 1} 节`;
@@ -150,4 +152,3 @@ export async function parseBookChaptersFromFile(bookId) {
   tocCache.set(bookId, chapters);
   return chapters;
 }
-

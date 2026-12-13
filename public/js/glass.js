@@ -25,8 +25,7 @@ const smoothstep = (a, b, x) => {
 };
 
 const FILTER_LRU_MAX = 24;
-const REFRACTION_SELECTOR =
-  '.wenku-glass--dock, .wenku-glass--dock6, .wenku-glass--pill, .wenku-glass--btn';
+const REFRACTION_SELECTOR = '.wenku-glass--dock, .wenku-glass--dock6, .wenku-glass--pill, .wenku-glass--btn';
 const OVERLAY_THICKNESS = 20;
 
 function sdRoundedBox(px, py, hw, hh, r) {
@@ -370,13 +369,19 @@ export function initRefractionEngine() {
   });
   mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('wk:theme-change', () => refreshAllRefractions());
-  document.addEventListener('transitionend', (e) => {
-    if (e.target instanceof Element && e.target.matches('.wenku-glass--dock, .wenku-glass--dock6, .wenku-glass--pill, .wenku-glass--btn')) {
-      scheduleRefraction(e.target);
-    }
-  }, true);
+  document.addEventListener(
+    'transitionend',
+    (e) => {
+      if (
+        e.target instanceof Element &&
+        e.target.matches('.wenku-glass--dock, .wenku-glass--dock6, .wenku-glass--pill, .wenku-glass--btn')
+      ) {
+        scheduleRefraction(e.target);
+      }
+    },
+    true
+  );
 }
-
 
 /* ---------------- GlassDock 1:1 物理手势控制器（lib/glass_dock.dart） ---------------- */
 
@@ -428,7 +433,7 @@ function initGlassDock(dockEl) {
   // 基于未缩放基线计算局部槽位，彻底消除按压放大导致的偏移与错点
   const computeBaseRect = () => {
     const vis = getVisibleItems();
-    const w = dockEl.offsetWidth || (vis.length * 61.333 + EDGE * 2);
+    const w = dockEl.offsetWidth || vis.length * 61.333 + EDGE * 2;
     const viewW = (typeof window !== 'undefined' && window.innerWidth) || document.documentElement.clientWidth || 390;
     return { left: (viewW - w) * 0.5, width: w };
   };
@@ -508,12 +513,7 @@ function initGlassDock(dockEl) {
       stretchSpring.step(now);
       applyFrame();
 
-      const needMore =
-        pressTweenActive ||
-        posSpring.active ||
-        pressSpring.active ||
-        stretchSpring.active ||
-        dragging;
+      const needMore = pressTweenActive || posSpring.active || pressSpring.active || stretchSpring.active || dragging;
       if (needMore) {
         rafId = requestAnimationFrame(step);
       } else {
@@ -1103,7 +1103,8 @@ function initSegmentDrag() {
 function enhanceRangeInput(input) {
   if (!input || input.classList.contains('wk-range')) return;
   input.classList.add('wk-range');
-  if (input.dataset.compact === '1' || input.closest('.wk-range-row--compact')) input.classList.add('wk-range--compact');
+  if (input.dataset.compact === '1' || input.closest('.wk-range-row--compact'))
+    input.classList.add('wk-range--compact');
   const update = () => {
     const min = Number(input.min || 0);
     const max = Number(input.max || 100);
@@ -1172,13 +1173,19 @@ function parseCssRgb(value) {
   }
   const m = s.match(/^rgba?\(([^)]+)\)/i);
   if (m) {
-    const parts = m[1].split(/[\s,/]+/).filter(Boolean).map((p) => parseFloat(p));
+    const parts = m[1]
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .map((p) => parseFloat(p));
     if (parts.length >= 3) return parts.slice(0, 3).map((v) => Math.round(v));
   }
   // P0-01：tokens.css 的 --wk-milk-rgb 是裸数字串（如 "242, 241, 247"），
   // 此前只认 #hex / rgba() 导致恒回退 Classic 乳白 254,253,248。
   if (!/[a-zA-Z()%#]/.test(s)) {
-    const parts = s.split(/[\s,]+/).filter(Boolean).map((p) => Number(p));
+    const parts = s
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map((p) => Number(p));
     if (parts.length >= 3 && parts.slice(0, 3).every((v) => Number.isFinite(v))) {
       return parts.slice(0, 3).map((v) => Math.round(v));
     }
@@ -1207,13 +1214,21 @@ export function computeGlassTint() {
   } else {
     // Monet Light：theme.js 把 --wk-milk-rgb 写成 buildMonetTokens 的染色乳白；
     // 再以 --wk-milk（hex）兜底，绝不再回退 Classic 254,253,248 而丢染色。
-    rgb = parseCssRgb(style.getPropertyValue('--wk-milk-rgb')) || parseCssRgb(style.getPropertyValue('--wk-milk')) || [254, 253, 248];
+    rgb = parseCssRgb(style.getPropertyValue('--wk-milk-rgb')) ||
+      parseCssRgb(style.getPropertyValue('--wk-milk')) || [254, 253, 248];
   }
   rgb = rgb.map((v) => Math.round(v));
   const tint = toHex2(rgb);
   root.style.setProperty('--wk-glass-tint-rgb', rgb.join(', '));
   root.style.setProperty('--wk-glass-tint', tint);
-  const info = { dark, opacity: +opacity.toFixed(3), darkMilk: dark ? (parseCssRgb(style.getPropertyValue('--wk-dark-milk')) || [246, 246, 246]) : null, glassSurface: dark ? (parseCssRgb(style.getPropertyValue('--wk-glass-surface')) || [36, 36, 36]) : null, rgb, tint };
+  const info = {
+    dark,
+    opacity: +opacity.toFixed(3),
+    darkMilk: dark ? parseCssRgb(style.getPropertyValue('--wk-dark-milk')) || [246, 246, 246] : null,
+    glassSurface: dark ? parseCssRgb(style.getPropertyValue('--wk-glass-surface')) || [36, 36, 36] : null,
+    rgb,
+    tint,
+  };
   window.wkGlassTint = info;
   return info;
 }
@@ -1229,7 +1244,7 @@ let pbChromeStrength = 1;
 let pbChromeRaf = 0;
 let pbChromeObserver = null;
 
-const easeInOutStrength = (t) => (t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2);
+const easeInOutStrength = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 /**
  * P0-04：各挂载点精确几何（PARITY-SPEC 2.2.1 / reader_chrome.dart:46-50）。
@@ -1608,23 +1623,29 @@ export function initGlassOptics() {
 
     if (
       'serviceWorker' in navigator &&
-      (window.isSecureContext || location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+      (window.isSecureContext ||
+        location.protocol === 'https:' ||
+        location.hostname === '127.0.0.1' ||
+        location.hostname === 'localhost')
     ) {
       const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (hadController) showAppUpdateNotice();
       });
-      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          if (!nw) return;
-          nw.addEventListener('statechange', () => {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              showAppUpdateNotice();
-            }
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                showAppUpdateNotice();
+              }
+            });
           });
-        });
-      }).catch(() => {});
+        })
+        .catch(() => {});
     }
   }
 
@@ -1692,7 +1713,7 @@ export function applyVisualPrefs() {
   root.style.setProperty('--glass-opacity', perf.glassOpacity.toFixed(2));
 
   if (app.appFont === 'serif') {
-    root.style.setProperty('--wk-ui', "var(--wk-serif)");
+    root.style.setProperty('--wk-ui', 'var(--wk-serif)');
   } else if (app.appFont === 'sans') {
     root.style.setProperty('--wk-ui', "'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif");
   } else {
@@ -1775,9 +1796,16 @@ function mountInviteGateModal() {
   const wrap = document.createElement('div');
   wrap.id = 'wk-invite-gate';
   wrap.style.cssText = [
-    'position:fixed', 'inset:0', 'z-index:2147483000',
-    'display:flex', 'align-items:center', 'justify-content:center', 'padding:20px',
-    'background:rgba(12,14,18,0.72)', 'backdrop-filter:blur(18px)', '-webkit-backdrop-filter:blur(18px)',
+    'position:fixed',
+    'inset:0',
+    'z-index:2147483000',
+    'display:flex',
+    'align-items:center',
+    'justify-content:center',
+    'padding:20px',
+    'background:rgba(12,14,18,0.72)',
+    'backdrop-filter:blur(18px)',
+    '-webkit-backdrop-filter:blur(18px)',
   ].join(';');
   wrap.innerHTML = `
     <div style="width:100%;max-width:400px;background:rgba(28,30,38,0.94);color:#f3f5f9;border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.4);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;">

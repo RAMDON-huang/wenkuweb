@@ -22,7 +22,8 @@ export const MAX_FONT_BYTES = 32 * 1024 * 1024;
 /** 客户端内置的 3 个基础字形选项（服务端不返回它们，见 app_typography.dart）。 */
 export const SYSTEM_STACK = "'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif";
 export const SANS_STACK = "'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
-export const SERIF_STACK = "'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun', 'NSimSun', 'FangSong', Georgia, serif";
+export const SERIF_STACK =
+  "'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun', 'NSimSun', 'FangSong', Georgia, serif";
 
 export const BUILTIN_CHOICES = [
   {
@@ -156,10 +157,7 @@ function readCache() {
 function writeCache() {
   if (typeof localStorage === 'undefined') return;
   try {
-    localStorage.setItem(
-      CATALOG_CACHE_KEY,
-      JSON.stringify({ v: 1, at: catalogState.at, fonts: catalogState.fonts })
-    );
+    localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ v: 1, at: catalogState.at, fonts: catalogState.fonts }));
   } catch {}
 }
 
@@ -184,9 +182,7 @@ function parseApiError(status, body, fallback) {
 
 function readerSelectionValue(settings = getReaderSettings()) {
   const source = settings || {};
-  return normalizeChoiceValue(
-    source.fontFamily != null && source.fontFamily !== '' ? source.fontFamily : source.font
-  );
+  return normalizeChoiceValue(source.fontFamily != null && source.fontFamily !== '' ? source.fontFamily : source.font);
 }
 
 /**
@@ -691,7 +687,11 @@ function validateSfnt(buffer) {
 }
 
 export function fontFileExtension(name) {
-  return (String(name || '').split('.').pop() || '').toLowerCase();
+  return (
+    String(name || '')
+      .split('.')
+      .pop() || ''
+  ).toLowerCase();
 }
 
 export function fontFileAccept() {
@@ -846,7 +846,8 @@ function publishDebugApi() {
     lastError: lastRuntimeError,
   });
   api.reload = (force = true) => loadFontCatalog({ force }).then((fonts) => fonts.length);
-  api.reconcile = () => reconcileFonts().then((result) => ({ ok: result.ok, count: result.fonts ? result.fonts.length : 0 }));
+  api.reconcile = () =>
+    reconcileFonts().then((result) => ({ ok: result.ok, count: result.fonts ? result.fonts.length : 0 }));
   api.ensure = (id) => ensureFontFaceForChoice(id).then((face) => (face ? face.status : 'builtin'));
   api.apply = () => applyAppFont();
   api.catalog = () => catalogState.fonts.map((font) => ({ ...font }));

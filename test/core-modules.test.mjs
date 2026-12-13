@@ -4,27 +4,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import {
-  timingSafeEqualText,
-  hashWithPepper,
-  signToken,
-  verifyToken,
-} from '../server/auth.js';
+import { timingSafeEqualText, hashWithPepper, signToken, verifyToken } from '../server/auth.js';
 import { atomicWrite } from '../server/atomic.js';
 import { crc32, readZip, writeZip, ZipError } from '../server/zip.js';
 import { buildEpub } from '../server/epub.js';
-import {
-  sha256Buffer,
-  parseSeriesFromTitle,
-  extractEpubMeta,
-} from '../server/epub-meta.js';
-import {
-  normalizeNewlines,
-  escapeXml,
-  decodeEntities,
-  classifyHeading,
-  splitPlainText,
-} from '../server/text.js';
+import { sha256Buffer, parseSeriesFromTitle, extractEpubMeta } from '../server/epub-meta.js';
+import { normalizeNewlines, escapeXml, decodeEntities, classifyHeading, splitPlainText } from '../server/text.js';
 import { normalizeBookTags, LocalBookError } from '../server/local-books.js';
 import { __test as cloudTest } from '../server/cloud.js';
 import { __test__ as ttsTest } from '../server/tts.js';

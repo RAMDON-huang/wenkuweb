@@ -49,9 +49,7 @@ const staticImportRe = /(?:^|[\s;])(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?['
 const dynamicImportRe = /\bimport\s*\(\s*['"]((?:\.|\.\.|\/js)\/[^'"]+)['"]\s*\)/gm;
 
 function stripComments(code) {
-  return code
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+  return code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
 }
 
 function resolveSpec(fromUrl, spec) {

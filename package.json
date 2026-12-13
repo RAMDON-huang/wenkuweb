@@ -11,6 +11,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node tools/seed.mjs",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
     "lint": "biome lint --diagnostic-level=error .",
     "lint:warn": "biome lint .",
     "check:sw": "node tools/check-sw-precache.mjs",

@@ -28,9 +28,7 @@ import {
   ensureProfile,
   profileView,
 } from './profile/schema.js';
-import {
-  activeShelfIds,
-} from './profile/sync-merge.js';
+import { activeShelfIds } from './profile/sync-merge.js';
 import { createProfileHttpHandler } from './profile/routes.js';
 
 export async function createProfileService({ dataDir, secret }) {
@@ -324,7 +322,6 @@ export async function createProfileService({ dataDir, secret }) {
     await save();
     return json(res, 200, { ok: true, created: false, profile: profileView(profile) });
   }
-
 
   const handle = createProfileHttpHandler({ create, claim, requireProfile, save });
 

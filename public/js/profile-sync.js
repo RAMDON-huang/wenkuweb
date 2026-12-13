@@ -137,7 +137,8 @@ function sanitizeDaily(input) {
       turns: nonNegativeInt(bucket.turns),
       books: sanitizeSecondsMap(bucket.books),
     };
-    if (Number.isFinite(Number(bucket.firstAt)) && Number(bucket.firstAt) > 0) row.firstAt = nonNegativeInt(bucket.firstAt);
+    if (Number.isFinite(Number(bucket.firstAt)) && Number(bucket.firstAt) > 0)
+      row.firstAt = nonNegativeInt(bucket.firstAt);
     if (Number.isFinite(Number(bucket.lastAt)) && Number(bucket.lastAt) > 0) row.lastAt = nonNegativeInt(bucket.lastAt);
     out[day] = row;
   }
@@ -182,14 +183,14 @@ function sanitizeStatsSessions(input) {
     if (typeof raw.bookId === 'string' && SAFE_BOOK_ID.test(raw.bookId)) session.bookId = raw.bookId;
     if (Number.isFinite(Number(raw.nightSeconds))) session.nightSeconds = nonNegativeInt(raw.nightSeconds);
     if (Array.isArray(raw.bookIds)) {
-      const ids = [...new Set(raw.bookIds.map((item) => String(item || '')).filter((item) => SAFE_BOOK_ID.test(item)))].slice(0, 50);
+      const ids = [
+        ...new Set(raw.bookIds.map((item) => String(item || '')).filter((item) => SAFE_BOOK_ID.test(item))),
+      ].slice(0, 50);
       if (ids.length) session.bookIds = ids;
     }
     byId.set(id, session);
   }
-  return [...byId.values()]
-    .sort((a, b) => (Number(a.startedAt) || 0) - (Number(b.startedAt) || 0))
-    .slice(-400);
+  return [...byId.values()].sort((a, b) => (Number(a.startedAt) || 0) - (Number(b.startedAt) || 0)).slice(-400);
 }
 
 function sanitizeBookMeta(input) {
@@ -284,8 +285,10 @@ function mergeBookMetaLocal(local, remote) {
   const out = sanitizeBookMeta(local);
   for (const [bookId, meta] of Object.entries(sanitizeBookMeta(remote))) {
     const current = out[bookId] || {};
-    if (meta.firstOpenedAt && (!current.firstOpenedAt || meta.firstOpenedAt < current.firstOpenedAt)) current.firstOpenedAt = meta.firstOpenedAt;
-    if (meta.completedAt && (!current.completedAt || meta.completedAt < current.completedAt)) current.completedAt = meta.completedAt;
+    if (meta.firstOpenedAt && (!current.firstOpenedAt || meta.firstOpenedAt < current.firstOpenedAt))
+      current.firstOpenedAt = meta.firstOpenedAt;
+    if (meta.completedAt && (!current.completedAt || meta.completedAt < current.completedAt))
+      current.completedAt = meta.completedAt;
     current.maxProgress = Math.max(Number(current.maxProgress) || 0, Number(meta.maxProgress) || 0);
     if (meta.lastReadAt && meta.lastReadAt > (current.lastReadAt || 0)) current.lastReadAt = meta.lastReadAt;
     out[bookId] = current;
@@ -641,12 +644,7 @@ export class ProfileSync extends EventTarget {
   }
 
   async _requestInner(path, options = {}) {
-    const {
-      method = 'GET',
-      body,
-      keepalive = false,
-      allowStatuses = null,
-    } = options;
+    const { method = 'GET', body, keepalive = false, allowStatuses = null } = options;
     const init = {
       method,
       credentials: 'same-origin',
@@ -690,9 +688,7 @@ export class ProfileSync extends EventTarget {
       // 会话过期：本地同步态降级为 guest，但错误照样上抛。
       if (response.status === 401) this._setAuth(false, null, null);
       const message =
-        isPlainObject(data) && typeof data.error === 'string' && data.error
-          ? data.error
-          : `HTTP ${response.status}`;
+        isPlainObject(data) && typeof data.error === 'string' && data.error ? data.error : `HTTP ${response.status}`;
       const error = this._makeError(message, response.status, data);
       this._emit('error', { error: message, status: response.status, path, body: data });
       throw error;
@@ -738,7 +734,8 @@ export class ProfileSync extends EventTarget {
     if (Array.isArray(body?.removed)) info.removed = body.removed.length;
     if (Array.isArray(body?.history)) info.historyItems = body.history.length;
     if (Array.isArray(body?.books)) info.books = body.books.length;
-    if (isPlainObject(body?.momentIds) || isPlainObject(body?.moments)) info.moments = Object.keys(body.moments || {}).length;
+    if (isPlainObject(body?.momentIds) || isPlainObject(body?.moments))
+      info.moments = Object.keys(body.moments || {}).length;
     if (Array.isArray(body?.presentedIds)) info.presented = body.presentedIds.length;
     if (isPlainObject(body?.prefs)) info.prefKeys = Object.keys(body.prefs).length;
     if (isPlainObject(body?.organization)) info.organizationKeys = Object.keys(body.organization).length;
@@ -894,7 +891,12 @@ export class ProfileSync extends EventTarget {
           };
         });
       }
-      this._emit('change', { type: 'stats-detail', source: 'merge', days: Object.keys(next.daily).length, totals: hasTotals });
+      this._emit('change', {
+        type: 'stats-detail',
+        source: 'merge',
+        days: Object.keys(next.daily).length,
+        totals: hasTotals,
+      });
     }
     return { ...next, ...(hasTotals ? totals : {}), changed };
   }
@@ -1206,11 +1208,7 @@ export class ProfileSync extends EventTarget {
     const categoryAt = Number(raw.categoryAt);
     if (Number.isInteger(categoryAt) && categoryAt >= 0) bookmark.categoryAt = categoryAt;
     const createdOffsetMinutes = Number(raw.createdOffsetMinutes);
-    if (
-      Number.isInteger(createdOffsetMinutes) &&
-      createdOffsetMinutes >= -840 &&
-      createdOffsetMinutes <= 840
-    ) {
+    if (Number.isInteger(createdOffsetMinutes) && createdOffsetMinutes >= -840 && createdOffsetMinutes <= 840) {
       bookmark.createdOffsetMinutes = createdOffsetMinutes;
     }
     if (typeof raw.markStyle === 'string') bookmark.markStyle = raw.markStyle.slice(0, 40);
@@ -1747,10 +1745,13 @@ export class ProfileSync extends EventTarget {
     }
     if (this._shelfPushTimer) return this._shelfPushPromise;
     this._shelfPushPromise = new Promise((resolve, reject) => {
-      this._shelfPushTimer = setTimeout(() => {
-        this._shelfPushTimer = 0;
-        this._runShelfPush().then(resolve, reject);
-      }, options.delay === undefined ? SHELF_PUSH_DELAY_MS : finiteNumber(options.delay, SHELF_PUSH_DELAY_MS));
+      this._shelfPushTimer = setTimeout(
+        () => {
+          this._shelfPushTimer = 0;
+          this._runShelfPush().then(resolve, reject);
+        },
+        options.delay === undefined ? SHELF_PUSH_DELAY_MS : finiteNumber(options.delay, SHELF_PUSH_DELAY_MS)
+      );
     });
     return this._shelfPushPromise;
   }
@@ -1882,9 +1883,7 @@ export class ProfileSync extends EventTarget {
       const previous = byBook.get(entry.bookId);
       if (!previous || entry.visitedAt > previous.visitedAt) byBook.set(entry.bookId, entry);
     }
-    return [...byBook.values()]
-      .sort((left, right) => right.visitedAt - left.visitedAt)
-      .slice(0, MAX_SYNC_HISTORY);
+    return [...byBook.values()].sort((left, right) => right.visitedAt - left.visitedAt).slice(0, MAX_SYNC_HISTORY);
   }
 
   /** GET /api/profile/history（只返回最近 60 条）。 */
@@ -1948,10 +1947,13 @@ export class ProfileSync extends EventTarget {
     }
     if (this._historyPushTimer) return this._historyPushPromise;
     this._historyPushPromise = new Promise((resolve, reject) => {
-      this._historyPushTimer = setTimeout(() => {
-        this._historyPushTimer = 0;
-        this._runHistoryPush().then(resolve, reject);
-      }, options.delay === undefined ? HISTORY_PUSH_DELAY_MS : finiteNumber(options.delay, HISTORY_PUSH_DELAY_MS));
+      this._historyPushTimer = setTimeout(
+        () => {
+          this._historyPushTimer = 0;
+          this._runHistoryPush().then(resolve, reject);
+        },
+        options.delay === undefined ? HISTORY_PUSH_DELAY_MS : finiteNumber(options.delay, HISTORY_PUSH_DELAY_MS)
+      );
     });
     return this._historyPushPromise;
   }
@@ -2130,7 +2132,11 @@ export class ProfileSync extends EventTarget {
     const cachedList = Array.isArray(cached?.books) ? cached.books : Array.isArray(cached) ? cached : [];
     let idbList = null;
     try {
-      if (typeof window !== 'undefined' && window.wkLocalDB && typeof window.wkLocalDB.metadataSnapshot === 'function') {
+      if (
+        typeof window !== 'undefined' &&
+        window.wkLocalDB &&
+        typeof window.wkLocalDB.metadataSnapshot === 'function'
+      ) {
         const list = await window.wkLocalDB.metadataSnapshot();
         if (Array.isArray(list)) idbList = list;
       }
@@ -2158,7 +2164,10 @@ export class ProfileSync extends EventTarget {
         bound: true,
         supported: false,
         status: result.status,
-        reason: isPlainObject(result.data) && typeof result.data.error === 'string' ? result.data.error : `HTTP ${result.status}`,
+        reason:
+          isPlainObject(result.data) && typeof result.data.error === 'string'
+            ? result.data.error
+            : `HTTP ${result.status}`,
         books: [],
       };
     }
@@ -2181,7 +2190,11 @@ export class ProfileSync extends EventTarget {
     this._updateSyncState((state) => {
       state.localBooks = { updatedAt: Date.now(), count: merged.length };
     });
-    if (typeof window !== 'undefined' && window.wkLocalDB && typeof window.wkLocalDB.applyRemoteMetadata === 'function') {
+    if (
+      typeof window !== 'undefined' &&
+      window.wkLocalDB &&
+      typeof window.wkLocalDB.applyRemoteMetadata === 'function'
+    ) {
       try {
         await window.wkLocalDB.applyRemoteMetadata(merged);
       } catch {
@@ -2211,7 +2224,10 @@ export class ProfileSync extends EventTarget {
         bound: true,
         supported: false,
         status: result.status,
-        reason: isPlainObject(result.data) && typeof result.data.error === 'string' ? result.data.error : `HTTP ${result.status}`,
+        reason:
+          isPlainObject(result.data) && typeof result.data.error === 'string'
+            ? result.data.error
+            : `HTTP ${result.status}`,
         pushed: 0,
       };
     }
@@ -2239,7 +2255,15 @@ export class ProfileSync extends EventTarget {
       // 仍把本机元数据镜像写入 wk.localBooks，便于未绑定/旧服务端时本地使用。
       const local = await this._collectLocalBooks();
       this._localBooksCache(local);
-      return { bound: true, supported: false, status: pulled.status, reason: pulled.reason, pulled: 0, pushed: 0, books: local };
+      return {
+        bound: true,
+        supported: false,
+        status: pulled.status,
+        reason: pulled.reason,
+        pulled: 0,
+        pushed: 0,
+        books: local,
+      };
     }
     const pushed = await this.pushLocalBooks(options);
     return {
@@ -2280,7 +2304,13 @@ export class ProfileSync extends EventTarget {
       removed,
       updatedAt,
     });
-    this._shelfLastResult = { at: now, count: remoteIds.length, removed: clean.removed.length, source: 'adopt', updatedAt };
+    this._shelfLastResult = {
+      at: now,
+      count: remoteIds.length,
+      removed: clean.removed.length,
+      source: 'adopt',
+      updatedAt,
+    };
     this._emit('change', { type: 'shelf', shelfIds: remoteIds, removed: clean.removed, updatedAt, source: 'adopt' });
     return { bound: this._bound, shelfIds: remoteIds, removed: clean.removed, updatedAt };
   }
@@ -2330,14 +2360,18 @@ export class ProfileSync extends EventTarget {
     if (isPlainObject(collections?.bookCategories)) {
       for (const [bookId, value] of Object.entries(collections.bookCategories).slice(0, 5000)) {
         if (!SAFE_BOOK_ID.test(bookId)) continue;
-        const text = String(value ?? '').trim().slice(0, 60);
+        const text = String(value ?? '')
+          .trim()
+          .slice(0, 60);
         if (text) bookCategories[bookId] = text;
       }
     }
     const blocked = new Set();
     for (const scope of ['discover', 'shelf', 'local']) {
       for (const tag of collections?.[scope]?.blockedTags || []) {
-        const text = String(tag ?? '').trim().slice(0, 80);
+        const text = String(tag ?? '')
+          .trim()
+          .slice(0, 80);
         if (text) blocked.add(text);
       }
     }
@@ -2351,9 +2385,11 @@ export class ProfileSync extends EventTarget {
     const recentRaw = this._read(LS.recentSearches, []);
     const recentSearches = [];
     for (const raw of Array.isArray(recentRaw) ? recentRaw : []) {
-      const query = String(isPlainObject(raw) ? raw.query ?? raw.text ?? '' : raw ?? '').trim().slice(0, 120);
+      const query = String(isPlainObject(raw) ? (raw.query ?? raw.text ?? '') : (raw ?? ''))
+        .trim()
+        .slice(0, 120);
       if (!query) continue;
-      const at = nonNegativeInt(isPlainObject(raw) ? raw.at ?? raw.updatedAt : 0);
+      const at = nonNegativeInt(isPlainObject(raw) ? (raw.at ?? raw.updatedAt) : 0);
       recentSearches.push({ query, at: at || 1 });
     }
     recentSearches.sort((a, b) => (b.at || 0) - (a.at || 0));
@@ -2383,12 +2419,15 @@ export class ProfileSync extends EventTarget {
     const categoryMap = new Map(local.categories.map((item) => [item.id, item]));
     for (const raw of Array.isArray(remote.categories) ? remote.categories : []) {
       if (!isPlainObject(raw) || typeof raw.id !== 'string') continue;
-      if (!categoryMap.has(raw.id)) categoryMap.set(raw.id, { id: raw.id.slice(0, 60), name: String(raw.name || raw.id).slice(0, 60) });
+      if (!categoryMap.has(raw.id))
+        categoryMap.set(raw.id, { id: raw.id.slice(0, 60), name: String(raw.name || raw.id).slice(0, 60) });
     }
     nextCollections.categories = [...categoryMap.values()];
 
     // bookCategories: remote wins only when its updatedAt is newer than our push.
-    const nextBookCategories = { ...(isPlainObject(nextCollections.bookCategories) ? nextCollections.bookCategories : {}) };
+    const nextBookCategories = {
+      ...(isPlainObject(nextCollections.bookCategories) ? nextCollections.bookCategories : {}),
+    };
     const remoteBookAt = isPlainObject(remote.bookCategoriesUpdatedAt) ? remote.bookCategoriesUpdatedAt : {};
     for (const [bookId, value] of Object.entries(isPlainObject(remote.bookCategories) ? remote.bookCategories : {})) {
       if (!SAFE_BOOK_ID.test(bookId)) continue;
@@ -2403,11 +2442,15 @@ export class ProfileSync extends EventTarget {
     // blocked tags: union active tags, remote removals only win when newer.
     const blocked = new Set(local.blockedTags);
     for (const tag of Array.isArray(remote.blockedTags) ? remote.blockedTags : []) {
-      const text = String(tag ?? '').trim().slice(0, 80);
+      const text = String(tag ?? '')
+        .trim()
+        .slice(0, 80);
       if (text) blocked.add(text);
     }
     for (const raw of Array.isArray(remote.removedBlockedTags) ? remote.removedBlockedTags : []) {
-      const tag = String(isPlainObject(raw) ? raw.tag : raw ?? '').trim().slice(0, 80);
+      const tag = String(isPlainObject(raw) ? raw.tag : (raw ?? ''))
+        .trim()
+        .slice(0, 80);
       if (!tag) continue;
       const at = nonNegativeInt(isPlainObject(raw) ? raw.updatedAt : 0);
       if (at > nonNegativeInt(blockedAt[tag])) blocked.delete(tag);
@@ -2437,7 +2480,9 @@ export class ProfileSync extends EventTarget {
     const searchMap = new Map();
     for (const entry of local.recentSearches) searchMap.set(entry.query, entry);
     for (const raw of Array.isArray(remote.recentSearches) ? remote.recentSearches : []) {
-      const query = String(isPlainObject(raw) ? raw.query : raw ?? '').trim().slice(0, 120);
+      const query = String(isPlainObject(raw) ? raw.query : (raw ?? ''))
+        .trim()
+        .slice(0, 120);
       if (!query) continue;
       const at = nonNegativeInt(isPlainObject(raw) ? raw.at : 0);
       const previous = searchMap.get(query);
@@ -2446,15 +2491,30 @@ export class ProfileSync extends EventTarget {
     const recentSearches = [...searchMap.values()].sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 20);
     this._write(LS.recentSearches, recentSearches);
 
-    return { ...local, categories: nextCollections.categories, bookCategories: nextBookCategories, blockedTags: blockedList, series: [...seriesMap.values()], recentSearches };
+    return {
+      ...local,
+      categories: nextCollections.categories,
+      bookCategories: nextBookCategories,
+      blockedTags: blockedList,
+      series: [...seriesMap.values()],
+      recentSearches,
+    };
   }
 
   async pullOrganization() {
     if (!this._bound) return { bound: false, skipped: true };
     const result = await this._request('/organization', { allowStatuses: [404, 405, 501] });
-    if (!result.ok) return { bound: true, supported: false, status: result.status, organization: this._localOrganization() };
-    const merged = this._applyOrganizationLocal(isPlainObject(result.data?.organization) ? result.data.organization : {});
-    return { bound: true, supported: true, organization: merged, updatedAt: nonNegativeInt(result.data?.organization?.updatedAt) };
+    if (!result.ok)
+      return { bound: true, supported: false, status: result.status, organization: this._localOrganization() };
+    const merged = this._applyOrganizationLocal(
+      isPlainObject(result.data?.organization) ? result.data.organization : {}
+    );
+    return {
+      bound: true,
+      supported: true,
+      organization: merged,
+      updatedAt: nonNegativeInt(result.data?.organization?.updatedAt),
+    };
   }
 
   /** PUT /api/profile/organization with blocked-tag tombstones for unblocked tags. */
@@ -2470,7 +2530,9 @@ export class ProfileSync extends EventTarget {
       .map((tag) => ({ tag, updatedAt: now }));
     const body = {
       categories: local.categories.map((item) => ({ ...item, updatedAt: now })),
-      bookCategories: Object.fromEntries(Object.entries(local.bookCategories).map(([bookId, value]) => [bookId, { value, updatedAt: now }])),
+      bookCategories: Object.fromEntries(
+        Object.entries(local.bookCategories).map(([bookId, value]) => [bookId, { value, updatedAt: now }])
+      ),
       blockedTags: local.blockedTags.map((tag) => ({ tag, updatedAt: now })),
       removedBlockedTags,
       series: local.series.map((item) => ({ ...item, updatedAt: now })),
@@ -2494,7 +2556,13 @@ export class ProfileSync extends EventTarget {
         pushedAt: now,
       };
     });
-    return { bound: true, supported: true, pushed: local.categories.length, changed: result.data?.changed === true, organization: result.data?.organization || null };
+    return {
+      bound: true,
+      supported: true,
+      pushed: local.categories.length,
+      changed: result.data?.changed === true,
+      organization: result.data?.organization || null,
+    };
   }
 
   /* -------- moments -------- */
@@ -2525,13 +2593,21 @@ export class ProfileSync extends EventTarget {
         moments[id] = { ...moment };
         continue;
       }
-      if (moment.earnedAt && (!existing.earnedAt || moment.earnedAt < existing.earnedAt)) existing.earnedAt = moment.earnedAt;
+      if (moment.earnedAt && (!existing.earnedAt || moment.earnedAt < existing.earnedAt))
+        existing.earnedAt = moment.earnedAt;
       if (moment.kind && !existing.kind) existing.kind = moment.kind;
       if (moment.value !== undefined && existing.value === undefined) existing.value = moment.value;
-      if (isPlainObject(moment.completion)) existing.completion = { ...(existing.completion || {}), ...moment.completion };
+      if (isPlainObject(moment.completion))
+        existing.completion = { ...(existing.completion || {}), ...moment.completion };
     }
-    const presented = [...new Set([...local.presented, ...(Array.isArray(remote.presented) ? remote.presented.filter((id) => typeof id === 'string') : [])])];
-    const startedAt = [local.startedAt, nonNegativeInt(remote.startedAt)].filter((value) => value > 0).sort((a, b) => a - b)[0] || 0;
+    const presented = [
+      ...new Set([
+        ...local.presented,
+        ...(Array.isArray(remote.presented) ? remote.presented.filter((id) => typeof id === 'string') : []),
+      ]),
+    ];
+    const startedAt =
+      [local.startedAt, nonNegativeInt(remote.startedAt)].filter((value) => value > 0).sort((a, b) => a - b)[0] || 0;
     const next = {
       ...(isPlainObject(raw) ? raw : {}),
       version: 1,
@@ -2568,7 +2644,12 @@ export class ProfileSync extends EventTarget {
       allowStatuses: [404, 405, 501],
     });
     if (!result.ok) return { bound: true, supported: false, status: result.status, pushed: 0 };
-    return { bound: true, supported: true, pushed: Object.keys(local.moments).length, changed: result.data?.changed === true };
+    return {
+      bound: true,
+      supported: true,
+      pushed: Object.keys(local.moments).length,
+      changed: result.data?.changed === true,
+    };
   }
 
   /* -------- illustrations -------- */
@@ -2578,11 +2659,7 @@ export class ProfileSync extends EventTarget {
     const books = {};
     const add = (bookId, bucket) => {
       if (!SAFE_BOOK_ID.test(bookId)) return;
-      const placements = Array.isArray(bucket)
-        ? bucket
-        : Array.isArray(bucket?.placements)
-          ? bucket.placements
-          : [];
+      const placements = Array.isArray(bucket) ? bucket : Array.isArray(bucket?.placements) ? bucket.placements : [];
       const removed = Array.isArray(bucket?.removed) ? bucket.removed : [];
       const items = {};
       for (const item of placements) {
@@ -2607,7 +2684,11 @@ export class ProfileSync extends EventTarget {
 
   _applyIllustrationsLocal(remote = {}) {
     const local = this._localIllustrations();
-    const remoteBooks = isPlainObject(remote.books) ? remote.books : isPlainObject(remote.placements) ? remote.placements : {};
+    const remoteBooks = isPlainObject(remote.books)
+      ? remote.books
+      : isPlainObject(remote.placements)
+        ? remote.placements
+        : {};
     for (const [bookId, bucket] of Object.entries(remoteBooks)) {
       if (!SAFE_BOOK_ID.test(bookId)) continue;
       const target = local[bookId] || { items: {}, removals: {} };
@@ -2644,8 +2725,16 @@ export class ProfileSync extends EventTarget {
   async pullIllustrations() {
     if (!this._bound) return { bound: false, skipped: true };
     const result = await this._request('/illustrations', { allowStatuses: [404, 405, 501] });
-    if (!result.ok) return { bound: true, supported: false, status: result.status, illustrations: { books: this._localIllustrations() } };
-    const merged = this._applyIllustrationsLocal(isPlainObject(result.data?.illustrations) ? result.data.illustrations : {});
+    if (!result.ok)
+      return {
+        bound: true,
+        supported: false,
+        status: result.status,
+        illustrations: { books: this._localIllustrations() },
+      };
+    const merged = this._applyIllustrationsLocal(
+      isPlainObject(result.data?.illustrations) ? result.data.illustrations : {}
+    );
     return { bound: true, supported: true, illustrations: merged };
   }
 
@@ -2748,10 +2837,13 @@ export class ProfileSync extends EventTarget {
     const nextActivity = {
       ...(isPlainObject(stored) ? stored : {}),
       version: 1,
-      firstOpenedAt: Math.min(
-        ...[Number(stored?.firstOpenedAt) || 0, nonNegativeInt(activity.firstOpenedAt)].filter((value) => value > 0)
-      ) || 0,
-      completions: Array.isArray(activity.completions) ? activity.completions.slice(0, 2000) : stored?.completions || [],
+      firstOpenedAt:
+        Math.min(
+          ...[Number(stored?.firstOpenedAt) || 0, nonNegativeInt(activity.firstOpenedAt)].filter((value) => value > 0)
+        ) || 0,
+      completions: Array.isArray(activity.completions)
+        ? activity.completions.slice(0, 2000)
+        : stored?.completions || [],
       updatedAt: Date.now(),
     };
     this._write('wk.activity', nextActivity);
@@ -2767,7 +2859,8 @@ export class ProfileSync extends EventTarget {
     if (!this._bound) return { bound: false, skipped: true };
     const local = this._localActivity();
     const stored = this._read('wk.activity', {});
-    const completions = Array.isArray(stored?.completions) && stored.completions.length ? stored.completions : local.completions;
+    const completions =
+      Array.isArray(stored?.completions) && stored.completions.length ? stored.completions : local.completions;
     const body = {
       daily: local.daily,
       hourlyByDay: local.hourlyByDay,
@@ -2836,7 +2929,11 @@ export class ProfileSync extends EventTarget {
         if (isPlainObject(value?.appearance)) next.appearance = { ...(next.appearance || {}), ...value.appearance };
         if (isPlainObject(value?.usage)) next.usage = { ...(next.usage || {}), ...value.usage };
         this._write(LS.appPrefs, next);
-      } else if (![LS.reader, LS.reportOptions, LS.statsRange, LS.statsView, LS.quoteCard, LS.illustLayout, LS.spread].includes(key)) {
+      } else if (
+        ![LS.reader, LS.reportOptions, LS.statsRange, LS.statsView, LS.quoteCard, LS.illustLayout, LS.spread].includes(
+          key
+        )
+      ) {
         continue;
       } else {
         const current = this._read(key, undefined);
@@ -2853,7 +2950,10 @@ export class ProfileSync extends EventTarget {
     }
     if (applied.length) {
       this._updateSyncState((current) => {
-        current.prefsAt = { ...(isPlainObject(current.prefsAt) ? current.prefsAt : {}), ...Object.fromEntries(applied.map((key) => [key, appliedAt[key]])) };
+        current.prefsAt = {
+          ...(isPlainObject(current.prefsAt) ? current.prefsAt : {}),
+          ...Object.fromEntries(applied.map((key) => [key, appliedAt[key]])),
+        };
       });
       this._emit('change', { type: 'prefs', keys: applied, skippedDirty, source: 'merge' });
     }
@@ -2883,7 +2983,13 @@ export class ProfileSync extends EventTarget {
       state.prefsPushed = JSON.parse(JSON.stringify(prefs));
       state.prefsAt = Object.fromEntries(Object.keys(prefs).map((key) => [key, now]));
     });
-    return { bound: true, supported: true, pushed: Object.keys(prefs).length, changed: result.data?.changed === true, prefs };
+    return {
+      bound: true,
+      supported: true,
+      pushed: Object.keys(prefs).length,
+      changed: result.data?.changed === true,
+      prefs,
+    };
   }
 
   /* -------- orchestration -------- */
@@ -3081,7 +3187,7 @@ export class ProfileSync extends EventTarget {
     }
     const deleted = [];
     for (const raw of Array.isArray(deletedIds) ? deletedIds : []) {
-      const id = String(isPlainObject(raw) ? raw.id ?? '' : raw ?? '').trim();
+      const id = String(isPlainObject(raw) ? (raw.id ?? '') : (raw ?? '')).trim();
       if (SAFE_BOOK_ID.test(id)) deleted.push(id);
     }
     if (!incoming.length && !deleted.length) {
