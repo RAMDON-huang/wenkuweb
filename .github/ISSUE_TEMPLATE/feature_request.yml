@@ -1,0 +1,36 @@
+name: 功能建议 (Feature Request)
+description: 提出新功能想法或阅读体验改进建议
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题或使用场景
+      description: 简述你在什么场景下遇到了不便或需要这个能力
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的方案或交互方式
+      description: 描述你希望产品或接口如何表现
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案或补充说明
+      description: 如果有其他实现思路、截图或参考资料请补充在下方
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: scope-check
+    attributes:
+      label: 项目边界确认
+      options:
+        - label: 我已确认该建议不涉及内置爬虫、盗版书源抓取或批量导出整库功能
+          required: true
