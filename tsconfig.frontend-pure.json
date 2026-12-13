@@ -14,6 +14,8 @@
   "include": [
     "public/js/profile-sync-helpers.js",
     "public/js/settings-helpers.js",
+    "public/js/pages/formatters.js",
+    "public/js/reader/tap-zones.js",
     "public/js/reader-layout.js",
     "public/js/chapter-cache.js",
     "public/js/spread.js",

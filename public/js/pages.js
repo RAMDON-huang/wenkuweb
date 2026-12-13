@@ -3,8 +3,28 @@ import { bindStatsPagesState, buildStatsModel } from './pages/stats-charts.js';
 import { createStatsPageModule } from './pages/stats-page.js';
 import { createBookmarksPageModule } from './pages/bookmarks-page.js';
 import { createColorPickerModule } from './pages/color-picker.js';
+import {
+  GRID_DENSITY_OPTIONS,
+  bookTagList,
+  clampInt,
+  collectRegionDynamicChips,
+  densityCoverWidth,
+  esc,
+  formatBytes,
+  formatDuration,
+  gridDensityClassP2,
+  normalizeGridDensity,
+  wkCode,
+} from './pages/formatters.js';
 
-export { parseBookChapters, parseBookChaptersFromFile };
+export {
+  collectRegionDynamicChips,
+  densityCoverWidth,
+  gridDensityClassP2,
+  normalizeGridDensity,
+  parseBookChapters,
+  parseBookChaptersFromFile,
+};
 
 /**
  * 全站核心页面、路由栈与主壳调度引擎（pages.js）
@@ -103,18 +123,6 @@ import {
 import { profileSync } from './profile-sync.js';
 
 export { attachSheetPullDismiss };
-
-const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const wkCode = (id) => 'WK-' + String(id).replace(/-/g, '').slice(0, 5).toUpperCase();
-const formatBytes = (b = 0) =>
-  b > 1024 * 1024 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
-const formatDuration = (sec = 0) => {
-  if (sec < 60) return `${sec} 秒`;
-  const m = Math.floor(sec / 60);
-  if (m < 60) return `${m} 分钟`;
-  return `${(m / 60).toFixed(1)} 小时`;
-};
 
 const TAB_ORDER = ['discover', 'shelf', 'local', 'me'];
 
@@ -658,29 +666,6 @@ const REGION_SOURCE_OPTIONS = Object.freeze([
   { id: 'online', label: '在线' },
   { id: 'history', label: '历史' },
 ]);
-const GRID_DENSITY_OPTIONS = Object.freeze([
-  { id: 'auto', label: '自动', dp: 0, desc: '按容器宽度自适应列数' },
-  { id: 'small', label: '小', dp: 92, desc: '92dp · 窄屏保底 3 列' },
-  { id: 'medium', label: '中', dp: 140, desc: '140dp' },
-  { id: 'large', label: '大', dp: 196, desc: '196dp' },
-]);
-const GRID_DENSITY_ALIAS = Object.freeze({ compact: 'small', comfortable: 'medium', spacious: 'large' });
-
-export function normalizeGridDensity(value) {
-  const id = String(value || 'auto');
-  if (GRID_DENSITY_ALIAS[id]) return GRID_DENSITY_ALIAS[id];
-  return ['auto', 'small', 'medium', 'large'].includes(id) ? id : 'auto';
-}
-
-/** 宫格密度 → CSS 类（新四档；旧 compact/comfortable/spacious 自动映射） */
-export function gridDensityClassP2(value) {
-  return `book-grid--${normalizeGridDensity(value)}`;
-}
-
-export function densityCoverWidth(value) {
-  const id = normalizeGridDensity(value);
-  return GRID_DENSITY_OPTIONS.find((item) => item.id === id)?.dp || 0;
-}
 
 export function regionRankLabel(rank) {
   return REGION_RANK_LABELS[String(rank || 'latest')] || REGION_RANK_LABELS.latest;
@@ -729,15 +714,6 @@ export function saveBlockedTags(list) {
     saveCollectionPrefs({ discover: { blockedTags: next } });
   } catch {}
   return next;
-}
-
-function bookTagList(book) {
-  const tags = [];
-  if (Array.isArray(book?.tags)) {
-    for (const tag of book.tags) if (tag) tags.push(String(tag));
-  }
-  if (book?.category) tags.push(String(book.category));
-  return tags;
 }
 
 export function blockedTagKeySet() {
@@ -809,37 +785,6 @@ export function filterRegionBooks(
     out.sort((a, b) => (b.progress?.updatedAt || b.addedAt || 0) - (a.progress?.updatedAt || a.addedAt || 0));
   }
   return out;
-}
-
-/** 动态分类芯片：_author:作者 / _tag:标签 */
-export function collectRegionDynamicChips(books = []) {
-  const authors = new Map();
-  const tags = new Map();
-  for (const book of books) {
-    const author = String(book.author || '').trim();
-    if (author && author !== '佚名') authors.set(author, (authors.get(author) || 0) + 1);
-    for (const tag of bookTagList(book)) {
-      const key = String(tag || '').trim();
-      if (key) tags.set(key, (tags.get(key) || 0) + 1);
-    }
-  }
-  const rank = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN');
-  return {
-    authors: [...authors.entries()]
-      .sort(rank)
-      .slice(0, 8)
-      .map(([label, count]) => ({ value: `_author:${label}`, label, count })),
-    tags: [...tags.entries()]
-      .sort(rank)
-      .slice(0, 12)
-      .map(([label, count]) => ({ value: `_tag:${label}`, label, count })),
-  };
-}
-
-function clampInt(value, min, max, fallback) {
-  const num = Number(value);
-  if (!Number.isFinite(num)) return fallback;
-  return Math.max(min, Math.min(max, Math.round(num)));
 }
 
 /** 统一 Region 工具栏（发现 / 书架上下区 / 本地上下区共用） */
