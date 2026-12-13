@@ -28,9 +28,10 @@ npm run test:coverage
 其中：
 - `npm run format` / `npm run format:check`：基于 Biome 统一代码风格（提交前请先运行 `npm run format`）
 - `npm run lint`：基于 Biome 推荐规则集检查语法、潜在错误与死代码（仅开发依赖，不进入运行时）
-- `npm run typecheck`：基于 TypeScript `checkJs` 对服务端 `server.js` 与 `server/` 做类型校验
+- `npm run typecheck`：基于 TypeScript `checkJs` 对服务端、工具脚本及前端核心纯逻辑模块做类型校验
 - `npm run check`：依次执行 `check:hygiene`、`check:version`、`check:sw` 与 `npm test`
-- `npm run test:coverage`：执行单元测试并校验覆盖率底线
+- `npm run test:coverage`：执行单元测试并校验覆盖率底线（行覆盖率 ≥ 39%）
+- `npm run test:e2e` / `npm run test:visual`：运行浏览器端到端链路测试与桌面/移动无头视觉布局回归测试
 
 ## 协作规范
 

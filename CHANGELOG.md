@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.9.8 (2026-12-13)
+- **第二轮工程基座深度优化（严格保持所有功能与对外接口不变）**：
+  - **后端主路由模块化**：将 `server.js` 中 450+ 行的 `http.createServer` 主分发逻辑拆分为 `server/routes/books.js`、`server/routes/progress.js` 与 `server/routes/static.js`，使入口文件精简为清晰的装配与调度骨架。
+  - **前端核心纯逻辑剥离**：从 `public/js/profile-sync.js` 与 `public/js/settings-pages.js` 拆出零 DOM 依赖的 `public/js/profile-sync-helpers.js` 与 `public/js/settings-helpers.js` 并纳入 `public/sw.js` 预缓存守卫，实现多端同步清洗与备份合并逻辑的独立单测与静态类型检查。
+  - **测试覆盖与跨平台全绿**：修复 `test/inspect-config.test.mjs` 在 Windows 下自动探测 `python`/`python3` 的兼容问题，使 Windows/Linux 本地 `npm run check` 均 100% 全绿；新增 `test/sync-merge-domains.test.mjs`、`test/site-config-and-thumbs.test.mjs`、`test/routes.test.mjs` 与 `test/frontend-helpers.test.mjs`，总单元测试增至 55 条（全部通过），总行覆盖率由 35.25% 跃升至 **41.28%**，覆盖率门禁提升至 **39%**。
+  - **静态质量与类型范围扩展**：将 TypeScript `checkJs` 检查范围扩展至工具脚本（`tools/check-*.mjs`、`seed.mjs`、`rebuild-parsed.mjs`）及 6 个前端核心纯逻辑模块（`tsconfig.frontend-pure.json`）；清理后端与测试全部未使用变量与导入，并在 `biome.json` 中对后端、测试、工具及新拆前端纯模块将 `noInnerDeclarations`、`noUnusedImports`、`noUnusedVariables` 升格为 `error`。
+  - **无头 Playwright 视觉布局回归接入 CI**：新增 `test/e2e-visual.spec.mjs`（`npm run test:visual`）并在 `.github/workflows/ci.yml` 中运行，自动校验桌面端（1280×800）与移动端（390×844）首页、阅读器日/夜间主题对比度与管理后台零溢出、封面解码、截图完整度及零 5xx/脚本报错。
+
 ## v0.9.7 (2026-12-13)
 - **工程基座优化（无功能与对外行为变化）**：
   - **代码格式统一**：启用 Biome formatter（`npm run format` / `npm run format:check`）并完成全量格式化，配套新增 `.git-blame-ignore-revs`、`.editorconfig` 与 `.gitattributes` 统一换行与缩进约定。

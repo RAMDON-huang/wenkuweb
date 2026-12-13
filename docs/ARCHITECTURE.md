@@ -6,10 +6,10 @@ WenkuWeb 采用**零构建（Zero-Build）、零外部运行时依赖**的原生
 
 | 路径 | 职责 |
 |---|---|
-| `server.js` | HTTP 服务入口、静态资源与缓存头分发、书库/阅读/同步/管理员主路由编排 |
-| `server/` | 后端核心业务模块：`auth.js`（鉴权/令牌/防时序攻击）、`admin.js`（管理后台与批量操作）、`profile-store.js`（多用户档案入口）及 `server/profile/`（`schema.js` 存储与校验、`sync-merge.js` 多端同步合并、`routes.js` HTTP 路由）、`progress-store.js`（匿名阅读进度存储与删书级联清理）、`toc.js`（EPUB3 nav / EPUB2 NCX / spine 目录纯解析）、`convert.js` / `epub.js` / `epub-meta.js` / `pdf.js` / `zip.js`（多格式导入与 EPUB 构建）、`chapter-parser.js`（章节预解析）、`atomic.js`（原子文件写入）、`cloud.js`（WebDAV/S3 与 SSRF 防护）、`tts.js`（听书代理）、`site-config.js` / `activity.js` / `local-books.js` / `fonts.js` / `cover-thumbs.js` |
+| `server.js` | HTTP 服务入口、模块装配、生命周期与顶层路由分发 |
+| `server/` | 后端核心业务模块：`routes/`（`books.js` 书库与分章/目录/封面、`progress.js` 匿名进度、`static.js` 静态资源与 BUILD_ID 注入）、`auth.js`（鉴权/令牌/防时序攻击）、`admin.js`（管理后台与批量操作）、`profile-store.js`（多用户档案入口）及 `server/profile/`（`schema.js` 存储与校验、`sync-merge.js` 多端同步合并、`routes.js` HTTP 路由）、`progress-store.js`（匿名阅读进度存储与删书级联清理）、`toc.js`（EPUB3 nav / EPUB2 NCX / spine 目录纯解析）、`convert.js` / `epub.js` / `epub-meta.js` / `pdf.js` / `zip.js`（多格式导入与 EPUB 构建）、`chapter-parser.js`（章节预解析）、`atomic.js`（原子文件写入）、`cloud.js`（WebDAV/S3 与 SSRF 防护）、`tts.js`（听书代理）、`site-config.js` / `activity.js` / `local-books.js` / `fonts.js` / `cover-thumbs.js` |
 | `public/` | 零构建前端入口：`index.html`（发现/书架/设置）、`read.html`（阅读器）、`admin.html`（管理员后台）、`sw.js`（Service Worker 预缓存与离线策略）、`manifest.webmanifest` |
-| `public/js/` | 原生 ESM 前端模块：`shelf.js` 与 `public/js/shelf/`（`shared.js`、`geometry.js`、`physics.js`、`search.js`、`importer.js`，3D 书架与数据交互）、`pages.js` 与 `public/js/pages/`（`epub-toc.js`、`stats-charts.js`、`stats-page.js`、`bookmarks-page.js`、`color-picker.js`，多视图与统计/书签页）、`reader.js` 与 `public/js/reader/`（`image-viewer.js`、`dictionary-ui.js`、`illustrations.js`、`post-render.js`）及 `reader-engine.js` / `reader-epub.js` / `reader-layout.js` / `reader-turn.js` / `reader-marks.js`（阅读引擎与排版）、`profile-sync.js` / `cloud-sync.js`（多端同步）、`dictionary.js`（本地词典）、`tts.js`（听书）、`admin-app.js`（后台前端） |
+| `public/js/` | 原生 ESM 前端模块：`shelf.js` 与 `public/js/shelf/`（`shared.js`、`geometry.js`、`physics.js`、`search.js`、`importer.js`，3D 书架与数据交互）、`pages.js` 与 `public/js/pages/`（`epub-toc.js`、`stats-charts.js`、`stats-page.js`、`bookmarks-page.js`、`color-picker.js`，多视图与统计/书签页）、`reader.js` 与 `public/js/reader/`（`image-viewer.js`、`dictionary-ui.js`、`illustrations.js`、`post-render.js`）及 `reader-engine.js` / `reader-epub.js` / `reader-layout.js` / `reader-turn.js` / `reader-marks.js`（阅读引擎与排版）、`profile-sync.js` + `profile-sync-helpers.js` / `cloud-sync.js`（多端同步与纯清洗合并逻辑）、`settings-pages.js` + `settings-helpers.js`（设置页与纯备份/语音工具）、`dictionary.js`（本地词典）、`tts.js`（听书）、`admin-app.js`（后台前端） |
 | `public/css/` | 设计令牌与页面样式：`tokens.css`、`app.css`、`reader.css`、`stats.css`、`admin.css` |
 | `public/vendor/` | 少量静态第三方运行时库（`jszip.min.js`、`epub.min.js`）及许可声明 `THIRD-PARTY-NOTICES.md` |
 | `tools/` | 种子灌入（`seed.mjs`）、存量预解析重建（`rebuild-parsed.mjs`）、门禁校验（`check-hygiene.mjs`、`check-version.mjs`、`check-sw-precache.mjs`）与 CDP 全量验证（`verify-all.mjs`） |
@@ -47,7 +47,7 @@ node tools/seed.mjs
 npm run format:check
 npm run lint
 
-# 3. 服务端类型检查（TypeScript checkJs）
+# 3. 服务端、工具脚本与前端纯逻辑类型检查（TypeScript checkJs）
 npm run typecheck
 
 # 4. 完整门禁（仓库卫生 + 版本一致性 + SW 预缓存覆盖 + 单测与 API 冒烟）
@@ -57,9 +57,10 @@ npm run check
 npm test
 npm run test:coverage
 
-# 5. 运行最小 Playwright E2E 冒烟套件（自动独立端口建库+启动，覆盖 5 条核心链路）
+# 6. 运行 Playwright E2E 与桌面/移动无头视觉布局回归套件
 # 首次运行如未安装浏览器：npx playwright install chromium
 npm run test:e2e
+npm run test:visual
 
 # 6. 启动本地服务（默认 http://127.0.0.1:4321）
 npm start
