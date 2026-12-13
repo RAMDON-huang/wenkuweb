@@ -71,6 +71,7 @@ const PRECACHE_URLS = [
   '/js/reader/illustrations.js',
   '/js/reader/image-viewer.js',
   '/js/reader/post-render.js',
+  '/js/reader/tap-zones.js',
   '/js/shelf/geometry.js',
   '/js/shelf/importer.js',
   '/js/shelf/physics.js',

@@ -2,6 +2,7 @@ import { createImageViewerModule } from './reader/image-viewer.js';
 import { createDictionaryUiModule } from './reader/dictionary-ui.js';
 import { createIllustrationsModule } from './reader/illustrations.js';
 import { createPostRenderModule } from './reader/post-render.js';
+import { resolveTapDirection } from './reader/tap-zones.js';
 
 /**
  * 阅读器主控逻辑（reader.js）
@@ -3350,24 +3351,7 @@ async function resolveReaderConflict(action) {
 /* ---------------- 翻页与点按分区（REA-DELTA E.15） ---------------- */
 
 export function resolveReaderTapDirection(tapX, tapY, vw, vh) {
-  if (!settings.tapPaging) return 0;
-  const x = tapX / Math.max(1, vw);
-  const y = tapY / Math.max(1, vh);
-  let dir = 0;
-  if (settings.tapBothSidesNext) {
-    dir = x < 0.28 || x > 0.72 ? 1 : 0;
-  } else if (settings.tapLayout === 'rightHand') {
-    dir = x > 0.4 ? (y < 0.3 ? -1 : 1) : 0;
-  } else if (settings.tapLayout === 'leftHand') {
-    dir = x < 0.6 ? (y < 0.3 ? -1 : 1) : 0;
-  } else {
-    dir = x < 0.28 ? -1 : x > 0.72 ? 1 : 0;
-  }
-  // 竖排下常规标准点按取反（左下一页 +1，右上一页 -1）
-  if (!settings.tapBothSidesNext && settings.writingMode === 'vertical' && settings.tapLayout === 'standard') {
-    dir = -dir;
-  }
-  return dir;
+  return resolveTapDirection(tapX, tapY, vw, vh, settings);
 }
 
 let lastTurnStartedAt = 0;
@@ -3479,11 +3463,7 @@ viewer.addEventListener('pointerdown', (e) => {
     if (ae && ae !== document.body && ae !== viewer) ae.blur();
     viewer.focus?.({ preventScroll: true });
   } catch {}
-  // #3：隐藏态首次触摸底部热区（最后 66px）→ 只唤出工具栏，不消费这次手势
-  if (document.body.classList.contains('chrome-off') && e.clientY >= window.innerHeight - 66) {
-    toggleChrome(false); // force=false → 显示
-    return;
-  }
+  // 全屏统一分区：中间区域弹/收工具栏，左右两边翻页（不再截断底部两侧的翻页点击）
   // 第二击在双击确认窗内落下：撤销第一次单击的 Chrome 切换，把双击让给 wkTTS。
   cancelPendingChromeToggle();
   if (autoScrollActive) {
