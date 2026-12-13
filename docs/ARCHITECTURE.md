@@ -7,7 +7,7 @@ WenkuWeb 采用**零构建（Zero-Build）、零外部运行时依赖**的原生
 | 路径 | 职责 |
 |---|---|
 | `server.js` | HTTP 服务入口、静态资源与缓存头分发、书库/阅读/同步/管理员主路由编排 |
-| `server/` | 后端核心业务模块：`auth.js`（鉴权/令牌/防时序攻击）、`admin.js`（管理后台与批量操作）、`profile-store.js`（多用户档案入口）及 `server/profile/`（`schema.js` 存储与校验、`sync-merge.js` 多端同步合并、`routes.js` HTTP 路由）、`convert.js` / `epub.js` / `epub-meta.js` / `pdf.js` / `zip.js`（多格式导入与 EPUB 构建）、`chapter-parser.js`（章节预解析）、`atomic.js`（原子文件写入）、`cloud.js`（WebDAV/S3 与 SSRF 防护）、`tts.js`（听书代理）、`site-config.js` / `activity.js` / `local-books.js` / `fonts.js` / `cover-thumbs.js` |
+| `server/` | 后端核心业务模块：`auth.js`（鉴权/令牌/防时序攻击）、`admin.js`（管理后台与批量操作）、`profile-store.js`（多用户档案入口）及 `server/profile/`（`schema.js` 存储与校验、`sync-merge.js` 多端同步合并、`routes.js` HTTP 路由）、`progress-store.js`（匿名阅读进度存储与删书级联清理）、`toc.js`（EPUB3 nav / EPUB2 NCX / spine 目录纯解析）、`convert.js` / `epub.js` / `epub-meta.js` / `pdf.js` / `zip.js`（多格式导入与 EPUB 构建）、`chapter-parser.js`（章节预解析）、`atomic.js`（原子文件写入）、`cloud.js`（WebDAV/S3 与 SSRF 防护）、`tts.js`（听书代理）、`site-config.js` / `activity.js` / `local-books.js` / `fonts.js` / `cover-thumbs.js` |
 | `public/` | 零构建前端入口：`index.html`（发现/书架/设置）、`read.html`（阅读器）、`admin.html`（管理员后台）、`sw.js`（Service Worker 预缓存与离线策略）、`manifest.webmanifest` |
 | `public/js/` | 原生 ESM 前端模块：`shelf.js` 与 `public/js/shelf/`（`shared.js`、`geometry.js`、`physics.js`、`search.js`、`importer.js`，3D 书架与数据交互）、`pages.js` 与 `public/js/pages/`（`epub-toc.js`、`stats-charts.js`、`stats-page.js`、`bookmarks-page.js`、`color-picker.js`，多视图与统计/书签页）、`reader.js` 与 `public/js/reader/`（`image-viewer.js`、`dictionary-ui.js`、`illustrations.js`、`post-render.js`）及 `reader-engine.js` / `reader-epub.js` / `reader-layout.js` / `reader-turn.js` / `reader-marks.js`（阅读引擎与排版）、`profile-sync.js` / `cloud-sync.js`（多端同步）、`dictionary.js`（本地词典）、`tts.js`（听书）、`admin-app.js`（后台前端） |
 | `public/css/` | 设计令牌与页面样式：`tokens.css`、`app.css`、`reader.css`、`stats.css`、`admin.css` |
@@ -43,14 +43,19 @@ WenkuWeb 采用**零构建（Zero-Build）、零外部运行时依赖**的原生
 # 1. 灌入 12 本内置公版示例书（仅当 data/library.json 不存在时写入）
 node tools/seed.mjs
 
-# 2. 静态检查（拦截未定义变量、语法错误、常量赋值与不可达死代码）
+# 2. 代码格式与静态检查（Biome）
+npm run format:check
 npm run lint
 
-# 3. 完整零依赖门禁（仓库卫生 + 版本一致性 + SW 预缓存覆盖 + 单测与 API 冒烟）
+# 3. 服务端类型检查（TypeScript checkJs）
+npm run typecheck
+
+# 4. 完整门禁（仓库卫生 + 版本一致性 + SW 预缓存覆盖 + 单测与 API 冒烟）
 npm run check
 
-# 4. 单独运行单元与接口测试
+# 5. 单元测试与覆盖率门禁
 npm test
+npm run test:coverage
 
 # 5. 运行最小 Playwright E2E 冒烟套件（自动独立端口建库+启动，覆盖 5 条核心链路）
 # 首次运行如未安装浏览器：npx playwright install chromium
