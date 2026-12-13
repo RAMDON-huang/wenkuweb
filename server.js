@@ -435,12 +435,9 @@ const localBooksService = await createLocalBooksService({
   sendFile,
 });
 
-// TTS/Cloud modules are optional sibling files written by other tracks. Each is
-// imported at most once; absence or a module crash never takes the core down.
-const OPTIONAL_MODULES = [
-  { name: 'tts', spec: './server/tts.js' },
-  { name: 'cloud', spec: './server/cloud.js' },
-];
+// TTS module is an optional sibling file. It is imported at most once; absence
+// or a module crash never takes the core down.
+const OPTIONAL_MODULES = [{ name: 'tts', spec: './server/tts.js' }];
 const optionalCache = new Map();
 const moduleCtx = {
   isAdmin: (req) => auth.isAdmin(req),

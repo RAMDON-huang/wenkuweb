@@ -1113,65 +1113,6 @@ export function mountLocalUI(host, ctx = {}) {
     }
   }
 
-  /**
-   * FIX-P1-04：本地导入「从网盘 / S3 导入」不再是空跳。
-   * 旧实现打开 settings-pages 里不存在的 'settings/cloud-s3' 路由，函数直接返回 false，
-   * 界面毫无反应（死链）。现在直接打开 cloud-ui 的真实 S3 浏览面板（section: s3-list）：
-   *  - 已配置 Endpoint/Bucket/AK/SK 时自动触发一次真实 /api/cloud/s3/list；
-   *  - 未配置时给出明确的「配置缺失」提示，而不是 href="#" 式空跳；
-   *  - 面板加载失败时退回设置中心并说明入口路径。
-   */
-  function openCloudImport() {
-    const cloud = typeof window !== 'undefined' ? window.wkCloudUI : null;
-    let opened = false;
-    if (cloud && typeof cloud.open === 'function') {
-      try {
-        opened = cloud.open({ section: 's3-list' }) !== false;
-      } catch (error) {
-        window.__wkCloudImportError = String(error?.message || error);
-      }
-    }
-    if (opened) {
-      window.__wkCloudImport = { source: 'local-import', opened: true, at: Date.now() };
-      // 等面板挂载后：配置齐全就真实调用 list；缺配置就明确提示缺什么。
-      setTimeout(() => {
-        const panel = document.querySelector('#subpageHost .wk-cloud-page');
-        if (!panel) return;
-        const value = (field) => String(panel.querySelector(`[data-cloud-field="${field}"]`)?.value || '').trim();
-        const missing = [];
-        if (!value('s3Endpoint')) missing.push('Endpoint');
-        if (!value('s3Bucket')) missing.push('Bucket');
-        if (!value('s3Ak')) missing.push('AccessKey');
-        if (!value('s3Sk')) missing.push('SecretKey');
-        if (missing.length) {
-          showToast(
-            ctx,
-            `S3 尚未配置（缺 ${missing.join(' / ')}）：请在 云同步 → S3 对象存储 填写后点「浏览对象」`,
-            5200
-          );
-          return;
-        }
-        const listBtn = panel.querySelector('[data-cloud-action="s3-list"]');
-        if (listBtn) {
-          showToast(ctx, '正在调用 S3 list 读取对象…', 1600);
-          listBtn.click();
-        }
-      }, 160);
-      return;
-    }
-    if (typeof window.wkSettingsPages?.open === 'function') {
-      try {
-        if (window.wkSettingsPages.open('settings') !== false) {
-          showToast(ctx, '云同步面板未就绪：请打开 设置 → 云同步 → S3 对象存储', 4200);
-          window.__wkCloudImport = { source: 'local-import', opened: false, fallback: 'settings-hub', at: Date.now() };
-          return;
-        }
-      } catch {}
-    }
-    showToast(ctx, '云同步面板不可用：请打开 设置 → 云同步 → S3 对象存储', 4200);
-    window.__wkCloudImport = { source: 'local-import', opened: false, error: 'cloud-ui-unavailable', at: Date.now() };
-  }
-
   /* ---------------------------- 导入审查 ---------------------------- */
 
   let lastReview = null;

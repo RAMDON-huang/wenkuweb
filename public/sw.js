@@ -24,8 +24,6 @@ const PRECACHE_URLS = [
   '/vendor/jszip.min.js',
   '/vendor/epub.min.js',
   '/js/archive-icons.js',
-  '/js/cloud-sync.js',
-  '/js/cloud-ui.js',
   '/js/dictionary.js',
   '/js/fonts.js',
   '/js/glass.js',

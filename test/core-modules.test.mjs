@@ -11,7 +11,6 @@ import { buildEpub } from '../server/epub.js';
 import { sha256Buffer, parseSeriesFromTitle, extractEpubMeta } from '../server/epub-meta.js';
 import { normalizeNewlines, escapeXml, decodeEntities, classifyHeading, splitPlainText } from '../server/text.js';
 import { normalizeBookTags, LocalBookError } from '../server/local-books.js';
-import { __test as cloudTest } from '../server/cloud.js';
 import { __test__ as ttsTest } from '../server/tts.js';
 
 test('server/auth: timingSafeEqualText, hashWithPepper, signToken/verifyToken', () => {
@@ -118,15 +117,6 @@ test('server/text: normalizeNewlines, escapeXml, decodeEntities, classifyHeading
 test('server/local-books: normalizeBookTags folds full-width, dedupes, and rejects invalid input', () => {
   assert.deepEqual(normalizeBookTags(['奇幻，冒险', '冒险', 'ＳｃｉＦｉ']), ['奇幻', '冒险', 'SciFi']);
   assert.throws(() => normalizeBookTags('not-an-array'), LocalBookError);
-});
-
-test('server/cloud (__test): SSRF private IP detection blocks loopback/RFC1918/link-local', () => {
-  assert.equal(cloudTest.isPrivateIp('127.0.0.1'), true);
-  assert.equal(cloudTest.isPrivateIp('10.0.0.5'), true);
-  assert.equal(cloudTest.isPrivateIp('192.168.1.1'), true);
-  assert.equal(cloudTest.isPrivateIp('169.254.169.254'), true);
-  assert.equal(cloudTest.isPrivateIp('::1'), true);
-  assert.equal(cloudTest.isPrivateIp('93.184.216.34'), false);
 });
 
 test('server/tts (__test__): privateAddress guard, normalizeText, and buildSsml XML escaping', () => {
