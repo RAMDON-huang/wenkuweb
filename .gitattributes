@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+
+*.epub binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.ttf binary
+*.zip binary
