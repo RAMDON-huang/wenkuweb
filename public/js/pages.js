@@ -1988,7 +1988,7 @@ const syncUi = {
 
 // 版本号：以服务端 /api/health 为准，构建时这个值只是兜底。
 // 之前写死 0.7.18，后端早已是 0.8.0，设置页「关于」里一直显示旧号。
-let ADMIN_VERSION = '0.9.8';
+let ADMIN_VERSION = '0.9.9';
 fetch('/api/health', { cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : null))
   .then((d) => {

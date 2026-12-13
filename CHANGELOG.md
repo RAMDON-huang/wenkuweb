@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.9 (2026-12-13)
+- **阅读与加载体验优化**：
+  - **阅读器点击分区统一（K4）**：取消“工具栏隐藏时点击底部 66px 全宽强制弹出工具栏”的特例，全屏统一为「点中间弹/收工具栏、点左右两侧直接翻页」（单手模式/竖排模式保持各自习惯），并在 `test/e2e-visual.spec.mjs` 中新增桌面与移动端真浏览器回归断言。
+  - **首屏列表/宫格与详情页加载骨架屏（K2）**：补齐书架发现页在纯列表与纯宫格模式下的冷启动骨架占位（数据返回后无缝替换为真实书目），优化详情页封面与 6 行拟真目录加载骨架，并尊重 `prefers-reduced-motion`。
+  - 注：移动端按钮热区（K3）按维护者当前使用偏好保持原尺寸不变。
+- **第三轮工程基座深化**：
+  - **前端超大文件继续拆解**：从 `public/js/reader.js` 拆出 `public/js/reader/tap-zones.js`（点击分区纯函数）、`public/js/reader/frame-rate.js`（刷新率/节流档位）与 `public/js/reader/note-modal.js`（批注弹窗），从 `public/js/pages.js` 拆出 `public/js/pages/formatters.js`（时间/日期/数字/书目元数据纯格式化），同步纳入 `public/sw.js` 预缓存守卫、`tsconfig.frontend-pure.json` 类型检查与 `biome.json` 严格规则集。
+  - **云同步、听书与前端纯逻辑测试补强**：新增 `test/cloud.test.mjs`（SSRF 防护、S3 SigV4 签名、WebDAV/S3 XML 解析与管理路由守卫）、`test/tts.test.mjs`（音色目录、SSML、Sec-MS-GEC v2、自定义语音参数与音频帧解析）与 `test/reader-pure.test.mjs`（阅读器点击分区、页面格式化与莫奈取色算法），总单元测试增至 **63 条**（100% 通过），总行覆盖率由 41.28% 提升至 **45.11%**，覆盖率门禁提升至 **43%**。
+
 ## v0.9.8 (2026-12-13)
 - **第二轮工程基座深度优化（严格保持所有功能与对外接口不变）**：
   - **后端主路由模块化**：将 `server.js` 中 450+ 行的 `http.createServer` 主分发逻辑拆分为 `server/routes/books.js`、`server/routes/progress.js` 与 `server/routes/static.js`，使入口文件精简为清晰的装配与调度骨架。
