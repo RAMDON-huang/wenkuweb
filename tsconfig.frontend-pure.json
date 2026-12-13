@@ -18,7 +18,6 @@
     "public/js/reader/tap-zones.js",
     "public/js/reader-layout.js",
     "public/js/chapter-cache.js",
-    "public/js/spread.js",
-    "public/js/monet.js"
+    "public/js/spread.js"
   ]
 }

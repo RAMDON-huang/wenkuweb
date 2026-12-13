@@ -20,7 +20,6 @@
 <link rel="modulepreload" href="/js/theme.js">
 <link rel="modulepreload" href="/js/shelf.js">
 <link rel="modulepreload" href="/js/pages.js">
-<link rel="modulepreload" href="/js/monet.js">
 <link rel="modulepreload" href="/js/stats-motion.js">
 <link rel="modulepreload" href="/js/sheets.js">
 <link rel="modulepreload" href="/js/series-groups.js">
@@ -31,45 +30,24 @@
 <link rel="modulepreload" href="/js/profile-sync.js">
 <link rel="modulepreload" href="/js/loading-motion.js">
 <script>
-/* 首帧主题引导：在样式表与首次绘制之前从 localStorage 套用深色 / 莫奈 token。
-   wk.themeBoot 只是缓存；若与最新的 wk.themeState/wk.appPrefs 不一致（例如另一标签页改过主题），
-   以最新状态为准：只套 data-theme 基色、绝不套旧 tokens，保证首绘不会被旧缓存带成浅色。 */
+/* 首帧主题引导：在样式表与首次绘制之前从 localStorage 套用原色浅/深主题，避免白闪。 */
 (function () {
   try {
     var root = document.documentElement;
     var read = function (k) {
       try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
     };
-    var boot = read('wk.themeBoot');
     var st = read('wk.themeState') || {};
     var prefs = read('wk.appPrefs') || {};
     var sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var mode = String((prefs.appearance && prefs.appearance.themeMode) || (st.dark === true ? 'dark' : 'system')).toLowerCase();
-    var latestDark = mode === 'dark' || (mode === 'system' && sysDark);
-    var latestSeed = st.source === 'custom' || st.source === 'system' ? st.seed || '#547D98' : '';
-    var dark = latestDark;
-    var useCachedTokens = false;
-    var stale = true;
-    if (boot && boot.v === 1) {
-      stale =
-        !!boot.dark !== latestDark ||
-        String(boot.mode || '').toLowerCase() !== mode ||
-        String(boot.monet || '').toUpperCase() !== String(latestSeed || '').toUpperCase();
-      if (!stale) {
-        useCachedTokens = true;
-        var tokens = boot.tokens || {};
-        for (var k in tokens) {
-          if (Object.prototype.hasOwnProperty.call(tokens, k)) root.style.setProperty(k, tokens[k]);
-        }
-        if (boot.monet) root.setAttribute('data-monet', boot.monet);
-      }
-    }
+    var dark = mode === 'dark' || (mode === 'system' && sysDark);
     if (dark) root.setAttribute('data-theme', 'dark');
     root.style.backgroundColor = dark ? '#191919' : '#fdfcfa';
-    var themeColor = useCachedTokens && boot.themeColor ? boot.themeColor : dark ? '#191919' : '#FDFCFA';
+    var themeColor = dark ? '#191919' : '#FDFCFA';
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', themeColor);
-    window.__wkThemeBoot = { dark: dark, monet: useCachedTokens ? boot.monet || '' : '', stale: stale, at: performance.now() };
+    window.__wkThemeBoot = { dark: dark, at: performance.now() };
   } catch (e) {}
 })();
 </script>

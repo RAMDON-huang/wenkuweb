@@ -24,7 +24,7 @@ const fmtTime = (ts) =>
     : '—';
 
 export function createBookmarksPageModule(ctx) {
-  const { pagesState, getAdminVersion, attachAdminVersionFoot, buildSubpageHeader, wkCode, openSubroute } = ctx;
+  const { pagesState, getAdminVersion, buildSubpageHeader, wkCode, openSubroute } = ctx;
   /* ---------------- 书签与摘录库（bookmark_library_page.dart） ---------------- */
 
   function buildBookmarksPage(page) {
@@ -382,7 +382,6 @@ export function createBookmarksPageModule(ctx) {
       </p>
     </div>
   `;
-    attachAdminVersionFoot(body);
     page.appendChild(body);
   }
 

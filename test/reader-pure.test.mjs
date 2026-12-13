@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildMonetTokens, hexToHue, solveHct } from '../public/js/monet.js';
 import {
   bookTagList,
   clampInt,
@@ -73,18 +72,4 @@ test('public/js/pages/formatters: escaping, codes, bytes, durations, density ali
   assert.equal(chips.authors[0].label, '支仓冻砂');
   assert.equal(chips.authors[0].count, 2);
   assert.equal(chips.tags[0].label, '奇幻');
-});
-
-test('public/js/monet: HCT solver and light/dark Monet tokens produce valid hex colors', () => {
-  const hue = hexToHue('#547D98');
-  assert.ok(hue >= 0 && hue < 360);
-  const rgb = solveHct(hue, 36, 40);
-  assert.equal(rgb.length, 3);
-  for (const ch of rgb) assert.ok(ch >= 0 && ch <= 255);
-
-  const light = buildMonetTokens('#547D98', false);
-  const dark = buildMonetTokens('#547D98', true);
-  assert.match(light['--wk-primary'], /^#[0-9A-F]{6}$/);
-  assert.match(dark['--wk-surface'], /^#[0-9A-F]{6}$/);
-  assert.notEqual(light['--wk-surface'], dark['--wk-surface']);
 });

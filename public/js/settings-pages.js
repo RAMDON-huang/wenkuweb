@@ -588,7 +588,6 @@ export function renderReadingSettings(body, { pushRoute }) {
       }
       render();
     });
-    body.querySelector('#goPaletteBtn')?.addEventListener('click', () => pushRoute('palette'));
     body.querySelector('#goFontsBtn')?.addEventListener('click', () => pushRoute('settings/fonts'));
     body.querySelector('#goMomentsBtn')?.addEventListener('click', () => openSettingsSubpage('settings/moments'));
     body.querySelector('#goDictionaryBtn')?.addEventListener('click', () => openSettingsSubpage('settings/dictionary'));

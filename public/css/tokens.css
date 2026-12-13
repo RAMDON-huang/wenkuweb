@@ -146,17 +146,6 @@
   /* Classic Dark 滑块固定 #FEFDF8（Monet Dark 才用 onSurface） */
   --wk-switch-thumb: #fefdf8;
 }
-
-[data-monet] {
-  /* Monet（app_palette.dart:166-187）：track=surfaceContainerHighest、thumb=surfaceContainerLowest、active=primary */
-  --wk-switch-active: var(--wk-primary);
-  --wk-switch-track: var(--wk-container-highest);
-  --wk-switch-thumb: var(--wk-container-lowest);
-}
-[data-theme='dark'][data-monet] {
-  --wk-switch-active: color-mix(in srgb, var(--wk-surface) 38%, var(--wk-primary));
-  --wk-switch-thumb: var(--wk-on-surface);
-}
 /* 实时渐变插值（FIX-P2-03）：注册 page 起止色为 <color>，可被 420ms cubic-bezier 平滑插值 */
 @property --wk-page-start {
   syntax: '<color>';

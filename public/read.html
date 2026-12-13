@@ -13,43 +13,23 @@
 <link rel="apple-touch-icon" href="/branding/app-icon.png">
 <link rel="icon" href="/branding/app-icon.png">
 <script>
-/* 首帧主题引导（阅读器）：与 index.html 同一份逻辑，在 CSS/首绘前套用深色 / 莫奈 token。
-   boot 缓存与最新 themeState/appPrefs 不一致时以最新状态为准，只套深色基色、不套旧 tokens。 */
+/* 首帧主题引导（阅读器）：在 CSS/首绘前套用原色浅/深主题。 */
 (function () {
   try {
     var root = document.documentElement;
     var read = function (k) {
       try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
     };
-    var boot = read('wk.themeBoot');
     var st = read('wk.themeState') || {};
     var prefs = read('wk.appPrefs') || {};
     var sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var mode = String((prefs.appearance && prefs.appearance.themeMode) || (st.dark === true ? 'dark' : 'system')).toLowerCase();
-    var latestDark = mode === 'dark' || (mode === 'system' && sysDark);
-    var latestSeed = st.source === 'custom' || st.source === 'system' ? st.seed || '#547D98' : '';
-    var dark = latestDark;
-    var useCachedTokens = false;
-    var stale = true;
-    if (boot && boot.v === 1) {
-      stale =
-        !!boot.dark !== latestDark ||
-        String(boot.mode || '').toLowerCase() !== mode ||
-        String(boot.monet || '').toUpperCase() !== String(latestSeed || '').toUpperCase();
-      if (!stale) {
-        useCachedTokens = true;
-        var tokens = boot.tokens || {};
-        for (var k in tokens) {
-          if (Object.prototype.hasOwnProperty.call(tokens, k)) root.style.setProperty(k, tokens[k]);
-        }
-        if (boot.monet) root.setAttribute('data-monet', boot.monet);
-      }
-    }
+    var dark = mode === 'dark' || (mode === 'system' && sysDark);
     if (dark) root.setAttribute('data-theme', 'dark');
-    var themeColor = useCachedTokens && boot.themeColor ? boot.themeColor : dark ? '#191919' : '#FDFCFA';
+    var themeColor = dark ? '#191919' : '#FDFCFA';
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', themeColor);
-    window.__wkThemeBoot = { dark: dark, monet: useCachedTokens ? boot.monet || '' : '', stale: stale, at: performance.now() };
+    window.__wkThemeBoot = { dark: dark, at: performance.now() };
   } catch (e) {}
 })();
 </script>
@@ -74,25 +54,7 @@
     var sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     var mode = String((prefs.appearance && prefs.appearance.themeMode) || (st.dark === true ? 'dark' : 'system')).toLowerCase();
     var latestDark = mode === 'dark' || (mode === 'system' && sysDark);
-    var latestSeed = st.source === 'custom' || st.source === 'system' ? st.seed || '#547D98' : '';
-    var boot = read('wk.themeBoot');
-    var stale =
-      !boot ||
-      boot.v !== 1 ||
-      !!boot.dark !== latestDark ||
-      String(boot.mode || '').toLowerCase() !== mode ||
-      String(boot.monet || '').toUpperCase() !== String(latestSeed || '').toUpperCase();
     if (latestDark) root.setAttribute('data-theme', 'dark');
-    if (stale && root.hasAttribute('data-monet')) {
-      root.removeAttribute('data-monet');
-      [
-        '--wk-primary', '--wk-on-primary', '--wk-primary-container', '--wk-secondary', '--wk-tertiary',
-        '--wk-tertiary-container', '--wk-surface', '--wk-page-start', '--wk-page-end',
-        '--wk-container-lowest', '--wk-container-low', '--wk-container', '--wk-container-high',
-        '--wk-container-highest', '--wk-on-surface', '--wk-on-surface-variant', '--wk-outline',
-        '--wk-outline-variant', '--wk-milk', '--wk-milk-rgb',
-      ].forEach(function (k) { root.style.removeProperty(k); });
-    }
 
     var TONES = { system: '#F7F7F2', milk: '#F6F5EF', parchment: '#EDE2CA', sage: '#E4EBDD', night: '#191919' };
     var s = {};
