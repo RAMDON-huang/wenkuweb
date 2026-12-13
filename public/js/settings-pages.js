@@ -262,7 +262,7 @@ export function renderSettingsHub(body, { pushRoute }) {
         id: 'setEffectsBtn',
         icon: 'haptics',
         title: '性能与动效',
-        subtitle: `模糊 ${prefs.effects.glassBlur} · 不透明 ${Math.round(prefs.effects.glassOpacity * 100)}% · 触感${
+        subtitle: `${prefs.effects.lowPerf?.enabled ? '已开启低性能模式' : '标准渲染'} · 触感${
           hapticsPref.enabled ? '已开启' : '已关闭'
         }`,
       })}
@@ -1097,7 +1097,7 @@ export function renderEffectsSettings(body, { pushRoute }) {
           title: '低性能设备模式',
           subtitle: eff.lowPerf?.enabled
             ? '已开启 · 按轻量预设精简玻璃与重绘开销'
-            : '已关闭 · 完整渲染立体书架与光学玻璃',
+            : '已关闭 · 完整渲染立体书架与交互动效',
         })}
 
         ${makeFeatureEntry({
@@ -1106,29 +1106,6 @@ export function renderEffectsSettings(body, { pushRoute }) {
           title: '帧率与刷新上限偏好',
           subtitle: '自动 / 高刷流畅 / 省电 30fps · 实测 FPS 与动画帧步进',
         })}
-
-        <div class="wk-panel settings-card settings-slider-card archive-registration">
-          <div class="wk-switch-row">
-            <div>
-              <div class="wk-switch-row__title">视觉效果 · 玻璃外观</div>
-              <div class="wk-switch-row__desc">实时调节悬浮层模糊半径与乳白玻璃不透明度</div>
-            </div>
-            <button class="wk-glass-text-btn" id="resetGlassBtn">恢复默认</button>
-          </div>
-          <div class="glass-preview-stage">
-            <div class="glass-preview-pill wenku-glass wenku-glass--overlay">液态玻璃实时预览</div>
-          </div>
-          <label class="wk-range-row">
-            <span>模糊度</span>
-            <input type="range" id="glassBlurRange" min="0" max="24" step="1" value="${eff.glassBlur}">
-            <output id="glassBlurOut">${eff.glassBlur}</output>
-          </label>
-          <label class="wk-range-row">
-            <span>不透明度</span>
-            <input type="range" id="glassOpacityRange" min="0" max="100" step="1" value="${Math.round(eff.glassOpacity * 100)}">
-            <output id="glassOpacityOut">${Math.round(eff.glassOpacity * 100)}%</output>
-          </label>
-        </div>
 
         <div class="wk-panel settings-card archive-registration">
           <div class="wk-switch-row">
@@ -1154,24 +1131,6 @@ export function renderEffectsSettings(body, { pushRoute }) {
     body.querySelector('#goLowPerfBtn')?.addEventListener('click', () => pushRoute('settings/low-perf'));
     body.querySelector('#goFrameRateBtn')?.addEventListener('click', () => openSettingsSubpage('settings/frame-rate'));
     body.querySelector('#goHapticsBtn')?.addEventListener('click', () => pushRoute('settings/haptics'));
-    body.querySelector('#resetGlassBtn')?.addEventListener('click', () => {
-      haptics.play('action');
-      resetEffectsPrefs();
-      notifyVisualPrefs();
-      render();
-    });
-    body.querySelector('#glassBlurRange')?.addEventListener('input', (e) => {
-      const v = Number(e.target.value);
-      body.querySelector('#glassBlurOut').textContent = String(v);
-      saveAppPrefs({ effects: { glassBlur: v } });
-      notifyVisualPrefs();
-    });
-    body.querySelector('#glassOpacityRange')?.addEventListener('input', (e) => {
-      const pct = Number(e.target.value);
-      body.querySelector('#glassOpacityOut').textContent = `${pct}%`;
-      saveAppPrefs({ effects: { glassOpacity: Number((pct / 100).toFixed(2)) } });
-      notifyVisualPrefs();
-    });
     body.querySelector('#reduceMotionSwitch')?.addEventListener('click', () => {
       saveAppPrefs({ effects: { reduceMotion: !getAppPrefs().effects.reduceMotion } });
       notifyVisualPrefs();
@@ -1185,18 +1144,7 @@ export function renderEffectsSettings(body, { pushRoute }) {
 export function renderLowPerfSettings(body) {
   const render = () => {
     const lp = getAppPrefs().effects.lowPerf || {};
-    // P2-09：6 个开关按「玻璃与模糊 / 交互动效 / 书架呈现」3 组语义分组。
     const groups = [
-      {
-        id: 'glass',
-        title: '玻璃与模糊',
-        desc: '关闭后减少实时合成开销，卡片与弹层改用纯实心纸面。',
-        items: [
-          { key: 'keepGlass', title: '保留液态玻璃背景色透光', desc: '关闭后卡片/底栏直接使用纯实心纸面' },
-          { key: 'keepBlur', title: '保留弹层实时高斯模糊', desc: '影响底部抽屉与快速搜索菜单' },
-          { key: 'keepEdgeBlur', title: '保留边缘折射滤镜', desc: '影响悬浮 Dock 与主胶囊按钮折射光晕' },
-        ],
-      },
       {
         id: 'motion',
         title: '交互动效',
@@ -1220,7 +1168,7 @@ export function renderLowPerfSettings(body) {
           <div class="wk-switch-row">
             <div>
               <div class="wk-switch-row__title">开启低性能设备模式</div>
-              <div class="wk-switch-row__desc">关闭耗时的毛玻璃合成与 3D 透视书架，显著提升老旧手机帧率</div>
+              <div class="wk-switch-row__desc">关闭复杂交互动效与 3D 透视书架，显著提升老旧手机帧率</div>
             </div>
             <button class="wk-switch" id="lpMasterSwitch" role="switch" aria-checked="${lp.enabled ? 'true' : 'false'}">
               <span class="wk-switch__thumb"></span>

@@ -2048,23 +2048,6 @@ html.wk-low-glass .detail-glass-pill--primary.wenku-glass.wenku-glass--pill {
 .settings-stack { display: flex; flex-direction: column; gap: 14px; }
 .settings-card { display: flex; flex-direction: column; gap: 12px; }
 .settings-slider-card { gap: 14px; }
-.glass-preview-stage {
-  position: relative;
-  height: 76px;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 0.7px solid var(--wk-outline-variant);
-  background: repeating-linear-gradient(135deg, var(--wk-primary-container) 0 18px, var(--wk-surface) 18px 36px);
-  display: grid;
-  place-items: center;
-}
-.glass-preview-pill {
-  padding: 9px 18px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--wk-on-surface);
-  border-radius: 22px;
-}
 .haptic-cat-card { display: flex; flex-direction: column; gap: 10px; }
 .haptic-cat-card__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .haptic-cat-card .wk-seg { width: 100%; justify-content: space-between; }
