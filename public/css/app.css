@@ -3597,11 +3597,36 @@ body.search-open #tabMe { display: none !important; visibility: hidden !importan
 }
 
 /* ================= v0.7.9 详情骨架屏与本地极简精调 ================= */
+.detail-cover-wrap {
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--wk-on-surface) 6%, transparent) 25%,
+    color-mix(in srgb, var(--wk-on-surface) 12%, transparent) 50%,
+    color-mix(in srgb, var(--wk-on-surface) 6%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: wk-skel-shimmer 1.3s ease-in-out infinite;
+}
 .detail-skel-stack {
   display: flex;
   flex-direction: column;
+}
+.detail-skel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 10px 4px;
+  padding: 13px 14px;
+  border-bottom: 0.6px solid var(--wk-outline-variant);
+}
+.detail-skel-row:last-child { border-bottom: 0; }
+.detail-skel-code {
+  width: 42px;
+  height: 11px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--wk-on-surface) 8%, transparent);
 }
 .detail-skel-line {
   height: 14px;
@@ -3614,6 +3639,65 @@ body.search-open #tabMe { display: none !important; visibility: hidden !importan
   );
   background-size: 200% 100%;
   animation: wk-skel-shimmer 1.3s ease-in-out infinite;
+}
+.wk-feed-skel--list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 0;
+}
+.wk-feed-skel__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 0.6px solid var(--wk-outline-variant);
+  background: var(--wk-surface);
+}
+.wk-feed-skel__thumb {
+  width: 46px;
+  height: 64px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--wk-on-surface) 9%, transparent);
+}
+.wk-feed-skel__copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wk-feed-skel--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 14px;
+  padding: 6px 0;
+}
+.wk-feed-skel__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wk-feed-skel__cover {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--wk-on-surface) 7%, transparent) 25%,
+    color-mix(in srgb, var(--wk-on-surface) 14%, transparent) 50%,
+    color-mix(in srgb, var(--wk-on-surface) 7%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: wk-skel-shimmer 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-cover-wrap,
+  .detail-skel-line,
+  .wk-feed-skel__cover {
+    animation: none;
+  }
 }
 @keyframes wk-skel-shimmer {
   0% { background-position: 100% 0; }

@@ -401,9 +401,34 @@ function showShelfSkeleton() {
   if (state.skeletonActive || state.books.length) return false;
   const pref = getCollectionPrefs().discover || {};
   const mode = pref.mode || 'shelfList';
-  if (!['shelf', 'shelfList', 'shelfGrid'].includes(mode)) return false;
   const tab = document.getElementById('tabDiscover');
   if (!tab || tab.hidden) return false;
+  if (!['shelf', 'shelfList', 'shelfGrid'].includes(mode)) {
+    // 纯列表 / 宫格冷启动：先铺轻量骨架占位，避免等待 /api/library 返回前整屏空白
+    if (discoverAlt && !discoverAlt.querySelector('[data-wk-feed-skel]')) {
+      discoverAlt.hidden = false;
+      const isGrid = mode === 'grid';
+      const skel = document.createElement('div');
+      skel.dataset.wkFeedSkel = '1';
+      skel.className = `wk-feed-skel ${isGrid ? 'wk-feed-skel--grid' : 'wk-feed-skel--list'}`;
+      skel.setAttribute('aria-label', '正在加载书库');
+      skel.setAttribute('role', 'status');
+      skel.innerHTML = isGrid
+        ? Array.from(
+            { length: 6 },
+            () =>
+              '<div class="wk-feed-skel__card"><div class="wk-feed-skel__cover"></div><div class="detail-skel-line" style="width:78%"></div><div class="detail-skel-line" style="width:52%;height:11px"></div></div>'
+          ).join('')
+        : Array.from(
+            { length: 5 },
+            () =>
+              '<div class="wk-feed-skel__row"><div class="wk-feed-skel__thumb"></div><div class="wk-feed-skel__copy"><div class="detail-skel-line" style="width:64%"></div><div class="detail-skel-line" style="width:42%;height:11px"></div></div></div>'
+          ).join('');
+      discoverAlt.appendChild(skel);
+      expandBox(discoverAlt);
+    }
+    return false;
+  }
   if (document.documentElement.classList.contains('wk-flat-shelf')) return false;
   if (stage.hidden) return false;
 
@@ -1156,6 +1181,7 @@ function renderAll() {
   // 列表/宫格/更多书籍容器改用「height:0 折叠 + 内容常驻布局」的方案（见 collapseBox），
   // 需要先摘掉 index.html 上的 hidden 属性，否则 UA 的 display:none 仍会丢掉布局缓存。
   if (discoverAlt.hidden) discoverAlt.hidden = false;
+  discoverAlt.querySelector('[data-wk-feed-skel]')?.remove();
   if (discoverExtra && discoverExtra.hidden) discoverExtra.hidden = false;
   applyWideLayout();
   perfTag('wide');

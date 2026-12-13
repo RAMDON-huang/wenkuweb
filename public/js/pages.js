@@ -3750,11 +3750,13 @@ function buildDetailPage(
         <button class="wk-glass-text-btn" id="detailTocOrderBtn">正序</button>
       </div>
       <div class="detail-toc-list" id="detailTocList">
-        <div class="detail-skel-stack" aria-label="正在加载章节目录">
-          <div class="detail-skel-line" style="width:72%"></div>
-          <div class="detail-skel-line" style="width:58%"></div>
-          <div class="detail-skel-line" style="width:66%"></div>
-          <div class="detail-skel-line" style="width:52%"></div>
+        <div class="detail-skel-stack" aria-label="正在加载章节目录" role="status">
+          <div class="detail-skel-row"><span class="detail-skel-line" style="width:68%"></span><span class="detail-skel-code"></span></div>
+          <div class="detail-skel-row"><span class="detail-skel-line" style="width:54%"></span><span class="detail-skel-code"></span></div>
+          <div class="detail-skel-row"><span class="detail-skel-line" style="width:74%"></span><span class="detail-skel-code"></span></div>
+          <div class="detail-skel-row"><span class="detail-skel-line" style="width:60%"></span><span class="detail-skel-code"></span></div>
+          <div class="detail-skel-row"><span class="detail-skel-line" style="width:66%"></span><span class="detail-skel-code"></span></div>
+          <div class="detail-skel-row"><span class="detail-skel-line" style="width:48%"></span><span class="detail-skel-code"></span></div>
         </div>
       </div>
     </section>
