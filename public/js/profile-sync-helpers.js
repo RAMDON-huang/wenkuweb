@@ -7,7 +7,10 @@ export const SAFE_BOOK_ID = /^[A-Za-z0-9_-]{1,100}$/;
 export const MAX_SESSION_ID = 120;
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** @param {unknown} value */
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, any>}
+ */
 export function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }

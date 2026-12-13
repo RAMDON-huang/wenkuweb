@@ -15,10 +15,9 @@ import {
   filenameBase,
   naturalCompare,
   normalizeNewlines,
-  paragraphsToHtml,
   splitPlainText,
 } from './text.js';
-import { readZip, ZipError } from './zip.js';
+import { readZip } from './zip.js';
 
 export class ConvertError extends Error {
   constructor(message, status = 422) {

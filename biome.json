@@ -58,5 +58,28 @@
         "useIterableCallbackReturn": "warn"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "server.js",
+        "server/**/*.js",
+        "test/**/*.mjs",
+        "tools/check-*.mjs",
+        "tools/seed.mjs",
+        "tools/rebuild-parsed.mjs",
+        "public/js/profile-sync-helpers.js",
+        "public/js/settings-helpers.js"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noInnerDeclarations": "error",
+            "noUnusedImports": "error",
+            "noUnusedVariables": "error"
+          }
+        }
+      }
+    }
+  ]
 }

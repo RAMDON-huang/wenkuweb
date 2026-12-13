@@ -34,7 +34,7 @@ export function resolveLineMetrics({ fontSize = 19, lineHeight = 1.72, available
 
 /**
  * 用 Range.getClientRects() 逐段取真实行盒。
- * @returns {{blocks:Array, lines:number, pitch:number, maxPitchDelta:number}}
+ * @returns {{blocks:Array<any>, lines:number, vertical?:boolean, pitch:number, pitchHint?:number, samples?:number, maxPitchDelta:number}}
  */
 export function measureLineBoxes(root, { maxBlocks = 400, writingMode = '' } = {}) {
   if (!root) return { blocks: [], lines: 0, pitch: 0, maxPitchDelta: 0 };
@@ -133,7 +133,9 @@ export function measureLineBoxes(root, { maxBlocks = 400, writingMode = '' } = {
 /**
  * 分栏高度收敛到整数行高倍数（保持版心宽度与 pageAdvance 不变）。
  * 只改 flow 高度，不改列宽，因此 D-2 的 columnWidth/pageAdvance 断言不受影响。
- * @returns {{before:number, after:number, clipped:boolean, lines:number, pitch:number}}
+ * @param {any} flow
+ * @param {{ vpHeight?: number, padTop?: number, padBottom?: number, fontSize?: number, lineHeight?: number }} [options]
+ * @returns {{before:number, after:number, clipped:boolean, lines:number, pitch:number, remainder:number}}
  */
 export function enforceLineBoxIntegrity(
   flow,

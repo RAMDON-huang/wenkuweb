@@ -40,7 +40,9 @@ const toHex = ([r, g, b]) =>
     .map((v) => v.toString(16).padStart(2, '0'))
     .join('')
     .toUpperCase();
-const lerpRgb = (a, b, t) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t));
+/** @returns {[number, number, number]} */
+const lerpRgb = (a, b, t) =>
+  /** @type {[number, number, number]} */ ([0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)));
 
 const VC = (() => {
   const wp = [95.047, 100, 108.883];
@@ -75,6 +77,7 @@ export function hexToHue(hex) {
   return ((((Math.atan2(b, a) * 180) / Math.PI) % 360) + 360) % 360;
 }
 
+/** @returns {[number, number, number]} */
 export function solveHct(hueDeg, chroma, tone) {
   if (chroma < 1e-4 || tone <= 0.001 || tone >= 99.999) {
     const v = delin(yFromLstar(tone));
@@ -133,7 +136,7 @@ export function solveHct(hueDeg, chroma, tone) {
     const v = delin(y);
     return [v, v, v];
   }
-  return best.map((v) => delin(Math.max(0, Math.min(100, v))));
+  return /** @type {[number, number, number]} */ (best.map((v) => delin(Math.max(0, Math.min(100, v)))));
 }
 
 /** 传入任意 seed（如 '#887AA5'）与 isDark，返回完整 CSS Token 映射 */
@@ -455,7 +458,7 @@ function imageToCanvas(source, maxSide = 256) {
 
 /**
  * 从图片提取 6 个候选色。
- * @returns {{ colors: string[], width: number, height: number, imageData: ImageData }}
+ * @returns {{ colors: string[], width: number, height: number, imageData: ImageData | null, palette: any[] }}
  */
 export function extractPaletteFromImage(source, { maxSide = 256, maxColors = 64, desired = 6 } = {}) {
   const drawn = imageToCanvas(source, maxSide);
@@ -467,8 +470,9 @@ export function extractPaletteFromImage(source, { maxSide = 256, maxColors = 64,
 
 /** 暴露给调试/验收：window.wkMonet.celebi(img) */
 if (typeof window !== 'undefined') {
-  window.wkMonet = {
-    ...(window.wkMonet || {}),
+  const win = /** @type {any} */ (window);
+  win.wkMonet = {
+    ...(win.wkMonet || {}),
     hexToHsv,
     hsvToHex,
     hexToRgb,

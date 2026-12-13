@@ -153,8 +153,6 @@ test('Playwright E2E local shelf suite (8 journeys + zero pageerror/console.erro
     });
   }
 
-  let importedBookIds = [];
-
   await t.test('1. Empty local tab loads cleanly with 3D shelf zone, toggle button, and empty state', async () => {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await goToLocalTab();
@@ -220,7 +218,7 @@ test('Playwright E2E local shelf suite (8 journeys + zero pageerror/console.erro
     assert.equal(syncCheck.ids.length, 2, 'should have 2 local books in list');
     assert.equal(syncCheck.dualCountText, '2 本', '3D shelf header count should match 2 books');
     assert.ok(syncCheck.dualBooks >= 2, '3D shelf should render imported local books');
-    importedBookIds = syncCheck.ids;
+    assert.ok(Array.isArray(syncCheck.ids) && syncCheck.ids.length >= 2, 'imported ids should be populated');
 
     assertNoErrors('journey-2');
   });

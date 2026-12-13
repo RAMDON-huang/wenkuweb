@@ -13,6 +13,9 @@
   },
   "include": [
     "server.js",
-    "server/**/*.js"
+    "server/**/*.js",
+    "tools/check-*.mjs",
+    "tools/seed.mjs",
+    "tools/rebuild-parsed.mjs"
   ]
 }

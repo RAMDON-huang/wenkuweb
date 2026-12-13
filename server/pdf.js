@@ -576,7 +576,7 @@ function cleanupText(text) {
 }
 
 function extractWithZlib(buffer) {
-  const { latin, objects } = parsePdfObjects(buffer);
+  const { objects } = parsePdfObjects(buffer);
   if (!objects.size) return null;
   const cmap = collectCmaps(objects);
   const pages = pageReferences(objects);

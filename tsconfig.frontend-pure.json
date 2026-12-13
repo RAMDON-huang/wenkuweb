@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "skipLibCheck": true
+  },
+  "include": [
+    "public/js/profile-sync-helpers.js",
+    "public/js/settings-helpers.js",
+    "public/js/reader-layout.js",
+    "public/js/chapter-cache.js",
+    "public/js/spread.js",
+    "public/js/monet.js"
+  ]
+}

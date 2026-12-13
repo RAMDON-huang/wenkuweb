@@ -15,7 +15,7 @@
     "format:check": "biome format .",
     "lint": "biome lint --diagnostic-level=error .",
     "lint:warn": "biome lint .",
-    "typecheck": "tsc -p tsconfig.server.json",
+    "typecheck": "tsc -p tsconfig.server.json && tsc -p tsconfig.frontend-pure.json",
     "check:sw": "node tools/check-sw-precache.mjs",
     "check:hygiene": "node tools/check-hygiene.mjs",
     "check:version": "node tools/check-version.mjs",

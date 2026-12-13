@@ -359,7 +359,6 @@ async function extractChapterBlocks(html, { bookId, chDir, getEntry, assetsDir, 
   };
 
   // 先把 <svg>...<image href/xlink:href="...">...</svg> 转为标准占位标记
-  const tokens = [];
   const tokenMap = new Map();
   let tokenSeq = 0;
 

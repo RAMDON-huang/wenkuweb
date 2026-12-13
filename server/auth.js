@@ -24,7 +24,6 @@ export const ADMIN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const PROFILE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const LOGIN_WINDOW_MS = 5 * 60 * 1000;
-const LOGIN_MAX_FAILURES = 5;
 
 /** Constant-time comparison that also hides length differences. */
 export function timingSafeEqualText(a, b) {
