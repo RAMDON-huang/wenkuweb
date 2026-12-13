@@ -56,7 +56,18 @@
 
 ## 快速开始
 
-### 方式一：Docker Compose 部署（推荐）
+### 方式一：飞牛 fnOS 一键安装包（`.fpk`，免折腾推荐）
+
+已为飞牛 fnOS（NAS）提供内置 Node 运行环境的独立 `.fpk` 安装包，无需额外配置 Docker 或安装 Node：
+
+1. 前往 [**Releases 页面**](https://github.com/RAMDON-huang/wenkuweb/releases/latest) 按设备 CPU 架构下载对应的 `.fpk` 文件（同时提供 `.sha256` 校验文件）：
+   - **x86_64 机型**（常见 Intel / AMD 处理器小主机、NAS）：下载 `wenkuweb-0.9.9-x86.fpk`
+   - **ARM64 机型**（树莓派 / RK3588 等 ARM 处理器设备）：下载 `wenkuweb-0.9.9-arm.fpk`
+2. 打开飞牛 fnOS「**应用中心 → 手动安装**」，选择下载好的 `.fpk` 文件。
+3. 在安装向导中填写至少 **12 位** 的管理员令牌（`ADMIN_TOKEN`，用于登录 `/admin` 后台），并按需选择是否首次写入 12 本内置公版示例书。
+4. 安装完成后点击桌面图标即可打开前台（默认端口 `4321`），访问 `http://<飞牛IP>:4321/admin` 进入独立管理后台；卸载时默认保留书库与阅读进度数据，重装不丢书。
+
+### 方式二：Docker Compose 部署
 
 `docker-compose.yml` 强制要求设置长随机 `ADMIN_TOKEN`，防止弱口令暴露。
 
@@ -78,7 +89,7 @@ docker compose up -d --build
 
 数据持久化卷为 `wenkuweb-data:/app/data`，NAS 收件箱默认挂载 `./inbox:/app/inbox`。
 
-### 方式二：原生 Node.js 运行
+### 方式三：原生 Node.js 运行
 
 环境要求：**Node.js >= 22.0.0**（无需运行 `npm install` 即可直接启动服务）。
 
