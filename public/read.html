@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+  <meta name="wk-build" content="__BUILD_ID__">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#F7F7F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>阅读 · 轻小说文库</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/branding/app-icon.png">
+<link rel="icon" href="/branding/app-icon.png">
+<script>
+/* 首帧主题引导（阅读器）：与 index.html 同一份逻辑，在 CSS/首绘前套用深色 / 莫奈 token。
+   boot 缓存与最新 themeState/appPrefs 不一致时以最新状态为准，只套深色基色、不套旧 tokens。 */
+(function () {
+  try {
+    var root = document.documentElement;
+    var read = function (k) {
+      try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
+    };
+    var boot = read('wk.themeBoot');
+    var st = read('wk.themeState') || {};
+    var prefs = read('wk.appPrefs') || {};
+    var sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var mode = String((prefs.appearance && prefs.appearance.themeMode) || (st.dark === true ? 'dark' : 'system')).toLowerCase();
+    var latestDark = mode === 'dark' || (mode === 'system' && sysDark);
+    var latestSeed = st.source === 'custom' || st.source === 'system' ? st.seed || '#547D98' : '';
+    var dark = latestDark;
+    var useCachedTokens = false;
+    var stale = true;
+    if (boot && boot.v === 1) {
+      stale =
+        !!boot.dark !== latestDark ||
+        String(boot.mode || '').toLowerCase() !== mode ||
+        String(boot.monet || '').toUpperCase() !== String(latestSeed || '').toUpperCase();
+      if (!stale) {
+        useCachedTokens = true;
+        var tokens = boot.tokens || {};
+        for (var k in tokens) {
+          if (Object.prototype.hasOwnProperty.call(tokens, k)) root.style.setProperty(k, tokens[k]);
+        }
+        if (boot.monet) root.setAttribute('data-monet', boot.monet);
+      }
+    }
+    if (dark) root.setAttribute('data-theme', 'dark');
+    var themeColor = useCachedTokens && boot.themeColor ? boot.themeColor : dark ? '#191919' : '#FDFCFA';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', themeColor);
+    window.__wkThemeBoot = { dark: dark, monet: useCachedTokens ? boot.monet || '' : '', stale: stale, at: performance.now() };
+  } catch (e) {}
+})();
+</script>
+<!-- 运行时简繁切换（C 路交付，B 负责入口页引入；经典脚本尽早加载，默认 zh-CN 时零副作用） -->
+<script src="/js/i18n.js" defer></script>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/reader.css">
+</head>
+<body class="theme-system chrome-off">
+<script>
+/* 阅读器纸色首帧引导：reader.js 是模块脚本，等它执行会先画出默认纸白；
+   这里在 body 解析开始时就从 wk.settings 复原纸色主题，避免夜读模式切页白闪。
+   同时复核 head 的主题缓存：boot 与最新 themeState/appPrefs 不一致时清掉旧 tokens、只留深色基色。 */
+(function () {
+  try {
+    var root = document.documentElement;
+    var read = function (k) {
+      try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
+    };
+    var st = read('wk.themeState') || {};
+    var prefs = read('wk.appPrefs') || {};
+    var sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var mode = String((prefs.appearance && prefs.appearance.themeMode) || (st.dark === true ? 'dark' : 'system')).toLowerCase();
+    var latestDark = mode === 'dark' || (mode === 'system' && sysDark);
+    var latestSeed = st.source === 'custom' || st.source === 'system' ? st.seed || '#547D98' : '';
+    var boot = read('wk.themeBoot');
+    var stale =
+      !boot ||
+      boot.v !== 1 ||
+      !!boot.dark !== latestDark ||
+      String(boot.mode || '').toLowerCase() !== mode ||
+      String(boot.monet || '').toUpperCase() !== String(latestSeed || '').toUpperCase();
+    if (latestDark) root.setAttribute('data-theme', 'dark');
+    if (stale && root.hasAttribute('data-monet')) {
+      root.removeAttribute('data-monet');
+      [
+        '--wk-primary', '--wk-on-primary', '--wk-primary-container', '--wk-secondary', '--wk-tertiary',
+        '--wk-tertiary-container', '--wk-surface', '--wk-page-start', '--wk-page-end',
+        '--wk-container-lowest', '--wk-container-low', '--wk-container', '--wk-container-high',
+        '--wk-container-highest', '--wk-on-surface', '--wk-on-surface-variant', '--wk-outline',
+        '--wk-outline-variant', '--wk-milk', '--wk-milk-rgb',
+      ].forEach(function (k) { root.style.removeProperty(k); });
+    }
+
+    var TONES = { system: '#F7F7F2', milk: '#F6F5EF', parchment: '#EDE2CA', sage: '#E4EBDD', night: '#191919' };
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem('wk.settings') || '{}') || {}; } catch (e) {}
+    var t = Object.prototype.hasOwnProperty.call(TONES, s.theme) ? s.theme : 'system';
+    // v0.8.5：原来是整串覆盖 className，会把 <body class="... chrome-off"> 里的 chrome-off 一起冲掉，
+    // 导致进阅读器时工具栏/进度胶囊从第一帧就显示。改成只增删 theme-* 类。
+    [
+      'theme-system', 'theme-milk', 'theme-parchment', 'theme-sage', 'theme-night'
+    ].forEach(function (c) { document.body.classList.remove(c); });
+    document.body.classList.add('theme-' + t);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'system' && latestDark ? '#191919' : TONES[t]);
+    window.__wkReaderBoot = { theme: t, dark: latestDark, stale: stale, at: performance.now() };
+    // 首帧立即同步写入书名，防止 NAS 加载期间顶栏出现「—」占位
+    document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var qs = new URLSearchParams(location.search);
+        var bid = qs.get('id') || qs.get('local') || qs.get('series') || '';
+        var qTitle = qs.get('title') || '';
+        var cachedTitle = qTitle;
+        if (!cachedTitle) {
+          var raw = sessionStorage.getItem('wk.pendingBookTitle');
+          if (raw) {
+            var obj = JSON.parse(raw);
+            if (obj && obj.title && (!bid || String(obj.id) === String(bid))) cachedTitle = obj.title;
+          }
+        }
+        if (!cachedTitle && bid) {
+          var cmap = JSON.parse(localStorage.getItem('wk.bookTitleCache') || '{}');
+          if (cmap && cmap[bid]) cachedTitle = cmap[bid];
+        }
+        if (cachedTitle) {
+          var h1 = document.getElementById('bookTitle');
+          if (h1 && (h1.textContent === '加载中…' || h1.textContent === '—')) h1.textContent = cachedTitle;
+          document.title = cachedTitle + ' · 轻小说文库';
+        }
+      } catch (e2) {}
+    });
+  } catch (e) {}
+})();
+</script>
+<div class="page" id="page">
+  <div id="viewer" class="viewer" tabindex="-1" aria-busy="true"></div>
+
+  <!-- 首屏骨架放在 viewer 外面：阅读器 boot 期间会重建 viewer 内部节点，
+       放在里面会被提前清掉，露出一段空白。 -->
+  <div class="r-boot-skeleton" id="bootSkeleton" role="status" aria-busy="true" aria-live="polite">
+    <div class="r-boot-skeleton__cover" id="bootSkelCover" aria-hidden="true"></div>
+    <div class="r-boot-skeleton__meta">
+      <div class="r-boot-skeleton__title" id="bootSkelTitle"></div>
+      <div class="r-boot-skeleton__chap" id="bootSkelChap"></div>
+      <div class="r-boot-skeleton__prog" id="bootSkelProg"></div>
+    </div>
+    <div class="r-boot-skeleton__lines" aria-hidden="true">
+      <i></i><i></i><i></i><i class="is-short"></i>
+    </div>
+  </div>
+
+  <header class="r-top chrome" id="top">
+    <button class="r-btn wenku-glass wenku-glass--btn" id="back" aria-label="返回">
+      <svg><use href="#i-chev-l"/></svg>
+    </button>
+    <div class="r-title">
+      <h1 id="bookTitle">加载中…</h1>
+      <p class="code" id="bookCode">READ / WK-00000</p>
+    </div>
+    <div class="r-tools">
+      <button class="r-btn wenku-glass wenku-glass--btn" id="ttsBtn" aria-label="听书">
+        <svg><use href="#i-audio"/></svg>
+      </button>
+      <button class="r-btn r-aa wenku-glass wenku-glass--btn" id="aaBtn" aria-label="外观与排版">AA</button>
+    </div>
+  </header>
+
+  <!-- 阅读态常驻薄信息层：章节名在顶安全边距，页码/百分比在底安全边距。
+       二者都不是 .chrome，不随菜单显隐位移，也不参与版心高度计算。 -->
+  <div class="r-chapter" id="chapterBar">
+    <span class="chap-name" id="chapterName">第一章</span>
+    <span class="code" id="chapterMeta">1 / 1 页 · 0%</span>
+    <span class="code" id="chapterCode">CH.001 / TEXT</span>
+  </div>
+  <div class="r-page-band" id="pageBand">
+    <span class="chap-foot" id="chapterFoot">第1话 · 第一章</span>
+    <span class="code" id="pagePct">0%</span>
+  </div>
+
+  <!-- 底部 Chrome（对齐原版菜单唤出态）：只保留浮动进度胶囊（上一章/进度/下一章）。
+       原 6 栏玻璃工具栏已收进 AA 面板；#dock6 仍保留 DOM 与事件委托，由 reader.css 视觉隐藏。 -->
+  <div class="r-bottom-stack chrome" id="bottom">
+    <div class="r-drag-bubble" id="dragBubble" hidden>第 1 章 · 0%</div>
+
+    <div class="r-progress-pill wenku-glass wenku-glass--pill" id="progressPill">
+      <div class="r-progress-meta">
+        <span class="r-progress-ch" id="progressChLabel">第 1 章</span>
+        <span class="r-progress-pg" id="progressPageLabel">1 / 1 · 0%</span>
+      </div>
+      <div class="r-progress-row">
+        <button class="r-pill-btn" id="prevCh" aria-label="上一章">
+          <svg><use href="#i-chev-l"/></svg>
+        </button>
+        <input type="range" id="progressSlider" min="0" max="500" step="1" value="0" aria-label="阅读进度">
+        <button class="r-pill-btn" id="nextCh" aria-label="下一章">
+          <svg><use href="#i-chev-r"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="r-dock6 wenku-glass wenku-glass--dock6" id="dock6" aria-label="阅读工具栏">
+      <button class="r-dock6__item" data-act="toc"><svg><use href="#i-list"/></svg><span>目录</span></button>
+      <button class="r-dock6__item" data-act="bookmark"><svg><use href="#i-bookmark"/></svg><span>书签</span></button>
+      <button class="r-dock6__item" data-act="aa"><svg><use href="#i-aa"/></svg><span>外观</span></button>
+      <button class="r-dock6__item r-dock6__item--spread" id="dockSpreadBtn" data-act="spread" aria-label="切换单页或双页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v18H4.5A2.5 2.5 0 0 1 2 18.5v-13Z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v18h6.5a2.5 2.5 0 0 0 2.5-2.5v-13Z"/></svg><span id="dockSpreadLabel">单页</span></button>
+      <button class="r-dock6__item" data-act="actions"><svg><use href="#i-sliders"/></svg><span>操作</span></button>
+      <button class="r-dock6__item" data-act="search"><svg><use href="#i-search"/></svg><span>查找</span></button>
+      <button class="r-dock6__item" data-act="night"><svg><use href="#i-moon"/></svg><span>夜读</span></button>
+    </nav>
+  </div>
+
+  <button class="r-auto-pill wenku-glass wenku-glass--pill" id="autoResumePill" hidden>
+    <span id="autoResumeText">自动滚动已暂停 · 点击继续</span>
+  </button>
+
+  <div class="r-progress"><i id="progressLine"></i></div>
+  <div class="r-dim-layer" id="dimLayer"></div>
+  <div class="r-hud-pill wenku-glass wenku-glass--pill" id="hudPill" hidden></div>
+</div>
+
+<!-- 划词 / 长按选句浮动玻璃工具栏 -->
+<div class="r-sel-bar wenku-glass wenku-glass--pill" id="selBar" hidden>
+  <button data-sel="copy">复制</button>
+  <button data-sel="highlight">高亮</button>
+  <button data-sel="note">批注</button>
+  <button data-sel="dict">查词</button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- 目录底部抽屉：0.64vh，圆角 28px，搜索 + 正倒序 + 高亮 -->
+<aside class="sheet sheet-bottom sheet-toc wenku-glass wenku-glass--overlay" id="tocSheet" aria-hidden="true">
+  <div class="jelly-handle"></div>
+  <div class="sheet-head sheet-head--row">
+    <div>
+      <p class="code">02 / CONTENTS</p>
+      <h2>目录</h2>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="r-chip-btn" id="tocOrderBtn">正序</button>
+      <button class="r-chip-btn" id="tocCloseBtn">关闭</button>
+    </div>
+  </div>
+  <div class="sheet-search-row">
+    <input type="search" id="tocSearch" placeholder="筛选章节标题…">
+  </div>
+  <div class="sheet-search-row toc-jump-row">
+    <input type="number" id="tocJumpInput" min="1" step="1" inputmode="numeric" placeholder="章序直跳，如 12">
+    <button class="r-chip-btn" id="tocJumpBtn">跳转</button>
+  </div>
+  <nav class="toc-list" id="tocList"></nav>
+</aside>
+
+<!-- AA 设置网格 & 子面板 -->
+<aside class="sheet sheet-bottom sheet-aa wenku-glass wenku-glass--overlay" id="setSheet" aria-hidden="true">
+  <div class="jelly-handle"></div>
+  <div class="sheet-head sheet-head--row">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="r-chip-btn" id="aaBackBtn" hidden>← 返回</button>
+      <div>
+        <p class="code" id="aaCode">03 / APPEARANCE</p>
+        <h2 id="aaTitle">阅读设置</h2>
+      </div>
+    </div>
+    <button class="r-chip-btn" id="aaCloseBtn">完成</button>
+  </div>
+  <div id="aaGridPane" class="aa-grid"></div>
+  <div id="aaSubPane" class="aa-sub" hidden></div>
+</aside>
+
+<!-- 书签与批注抽屉 -->
+<aside class="sheet sheet-bottom wenku-glass wenku-glass--overlay" id="bmSheet" aria-hidden="true">
+  <div class="jelly-handle"></div>
+  <div class="sheet-head sheet-head--row">
+    <div>
+      <p class="code">BOOKMARKS / NOTES</p>
+      <h2>书签与批注</h2>
+    </div>
+    <button class="r-chip-btn" id="addBookmarkBtn">＋ 标记当前页</button>
+  </div>
+  <div id="bmList" class="sheet-scroll-body"></div>
+</aside>
+
+<!-- 全文查找抽屉 -->
+<aside class="sheet sheet-bottom wenku-glass wenku-glass--overlay" id="searchSheet" aria-hidden="true">
+  <div class="jelly-handle"></div>
+  <div class="sheet-head sheet-head--row">
+    <div>
+      <p class="code">SEARCH / BOOK</p>
+      <h2>查找正文</h2>
+    </div>
+    <button class="r-chip-btn" id="searchCloseBtn">关闭</button>
+  </div>
+  <div class="sheet-search-row">
+    <input type="search" id="bookSearchInput" placeholder="输入关键词即时查找…">
+  </div>
+  <div class="r-find-tabs" id="findTabs" role="tablist">
+    <button type="button" data-find-tab="chapter" class="is-on" role="tab">章内查找</button>
+    <button type="button" data-find-tab="book" role="tab">整书查找</button>
+    <span class="r-find-meta code" id="findMeta">输入关键词即可实时查找</span>
+  </div>
+  <div id="bookSearchList" class="sheet-scroll-body"></div>
+</aside>
+
+<!-- 操作快捷抽屉 -->
+<aside class="sheet sheet-bottom wenku-glass wenku-glass--overlay" id="actSheet" aria-hidden="true">
+  <div class="jelly-handle"></div>
+  <div class="sheet-head sheet-head--row">
+    <div>
+      <p class="code">READER / ACTIONS</p>
+      <h2>操作</h2>
+    </div>
+    <button class="r-chip-btn" id="actCloseBtn">关闭</button>
+  </div>
+  <div id="actBody" class="sheet-scroll-body"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20z"/></symbol>
+  <symbol id="i-aa" viewBox="0 0 24 24"><path d="M4 18 9 6l5 12M5.8 14h6.4M16 14.5a2.5 2.5 0 1 1 5 0V18m0-2a2.5 2.5 0 1 0-5 0"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="4" y="13" width="3.5" height="6" rx="1.5"/><rect x="16.5" y="13" width="3.5" height="6" rx="1.5"/></symbol>
+</svg>
+
+<script src="/vendor/jszip.min.js"></script>
+<script src="/vendor/epub.min.js"></script>
+<script src="/js/glass.js" type="module"></script>
+<script src="/js/tts.js" type="module"></script>
+<script src="/js/reader.js" type="module"></script>
+<!-- P4 阅读增强（选区/按句/批注/插图）。经典脚本先于 module 执行，reader.js 启动时可直接用 window.wkReaderMarks。 -->
+<script src="/js/reader-marks.js"></script>
+</body>
+</html>

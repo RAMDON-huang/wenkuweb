@@ -1,0 +1,47 @@
+name: 缺陷反馈 (Bug Report)
+description: 反馈阅读器、导入、同步或管理后台的功能异常
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 清晰描述实际现象与预期行为的差异
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 最小复现步骤
+      placeholder: |
+        1. 打开页面 / 调用接口 ...
+        2. 点击 / 输入 ...
+        3. 出现报错或异常现象 ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: WenkuWeb 版本 / 部署方式
+      placeholder: 例如：v0.9.4 / Docker Compose (Node 22) 或 原生 Node
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 客户端环境（设备 / 浏览器 / 分辨率）
+      placeholder: 例如：iOS Safari 18 / 微信内置浏览器 / Chrome 131 (390x844)
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台或服务端日志（请先脱敏 ADMIN_TOKEN 与个人域名）
+      render: shell
+    validations:
+      required: false

@@ -1,0 +1,28 @@
+services:
+  wenkuweb:
+    build: .
+    image: wenkuweb:${WENKUWEB_VERSION:-0.9.6}
+    container_name: wenkuweb
+    restart: unless-stopped
+    ports:
+      - "4321:4321"
+    environment:
+      PORT: "4321"
+      # 双栈监听：'::' 让容器内 Node 同时接受 IPv4 与 IPv6（Docker 默认转发两种协议）。
+      HOST: "::"
+      DATA_DIR: "/app/data"
+      # NAS 收件箱挂载目录：Agent 洗完的 EPUB 放这里即可在 /admin 或通过 API 一键扫描入库
+      INBOX_DIR: "/app/inbox"
+      # 必须提供长随机管理员令牌（例如通过 .env 设置，生成方式：openssl rand -hex 32）。
+      # 未设置时 docker compose 将直接报错拒绝启动，避免弱口令裸奔。
+      ADMIN_TOKEN: "${ADMIN_TOKEN:?请在 .env 设置长随机串}"
+      # 首次启动是否把镜像内 12 本公版书种入数据卷；默认 0（空库启动，并在启动日志提示），设 1 则自动写入 12 本。
+      SEED_DATA: "${SEED_DATA:-0}"
+      # 入库按章预解析完成后，是否主动本地请求 /structure 与 /ch/0 预热缓存（默认 0）
+      WARM_ON_IMPORT: "${WARM_ON_IMPORT:-0}"
+    volumes:
+      - wenkuweb-data:/app/data
+      - ./inbox:/app/inbox
+
+volumes:
+  wenkuweb-data:

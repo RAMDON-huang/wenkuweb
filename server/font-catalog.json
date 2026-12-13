@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "fonts": [
+    {
+      "id": "sourceHanSerif",
+      "name": "思源宋体 CN / Noto Serif SC",
+      "family": "WenkuFont_sourceHanSerif",
+      "file": "SourceHanSerifCN-2.003.otf",
+      "sourceUrls": [
+        "https://mirror.iscas.ac.cn/adobe-fonts/source-han-serif/Variable/OTF/Subset/SourceHanSerifCN-VF.otf",
+        "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/2.003R/Variable/OTF/Subset/SourceHanSerifCN-VF.otf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 22613144,
+      "description": "简体宋体 · 书页般的清晰与层次"
+    },
+    {
+      "id": "sourceHanSans",
+      "name": "思源黑体 CN / Noto Sans SC",
+      "family": "WenkuFont_sourceHanSans",
+      "file": "SourceHanSansCN-2.005.otf",
+      "sourceUrls": [
+        "https://mirror.iscas.ac.cn/adobe-fonts/source-han-sans/Variable/OTF/Subset/SourceHanSansCN-VF.otf",
+        "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/2.005R/Variable/OTF/Subset/SourceHanSansCN-VF.otf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 15636088,
+      "description": "简体黑体 · 简洁利落，多种字重"
+    },
+    {
+      "id": "sourceHanSerifTW",
+      "name": "思源宋体 TW",
+      "family": "WenkuFont_sourceHanSerifTW",
+      "file": "SourceHanSerifTW-2.003.otf",
+      "sourceUrls": [
+        "https://mirror.iscas.ac.cn/adobe-fonts/source-han-serif/Variable/OTF/Subset/SourceHanSerifTW-VF.otf",
+        "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/2.003R/Variable/OTF/Subset/SourceHanSerifTW-VF.otf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 15175972,
+      "description": "繁体宋体 · 台湾字形，多种字重"
+    },
+    {
+      "id": "sourceHanSansTW",
+      "name": "思源黑体 TW",
+      "family": "WenkuFont_sourceHanSansTW",
+      "file": "SourceHanSansTW-2.005.otf",
+      "sourceUrls": [
+        "https://mirror.iscas.ac.cn/adobe-fonts/source-han-sans/Variable/OTF/Subset/SourceHanSansTW-VF.otf",
+        "https://raw.githubusercontent.com/adobe-fonts/source-han-sans/2.005R/Variable/OTF/Subset/SourceHanSansTW-VF.otf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 10495320,
+      "description": "繁体黑体 · 台湾字形，清晰均衡"
+    },
+    {
+      "id": "lxgwWenKai",
+      "name": "霞鹜文楷 GB",
+      "family": "WenkuFont_lxgwWenKai",
+      "file": "LXGWWenKaiGBScreen-1.530.ttf",
+      "sourceUrls": [
+        "https://github.com/lxgw/LxgwWenKai-Screen/releases/download/v1.530/LXGWWenKaiGBScreen.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 26456786,
+      "description": "简体文楷 · 为屏幕阅读调整笔画"
+    },
+    {
+      "id": "lxgwWenKaiTC",
+      "name": "霞鹜文楷 TC",
+      "family": "WenkuFont_lxgwWenKaiTC",
+      "file": "LXGWWenKaiTC-1.530.ttf",
+      "sourceUrls": [
+        "https://github.com/lxgw/LxgwWenkaiTC/releases/download/v1.530/LXGWWenKaiTC-Regular.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 15341148,
+      "description": "繁体文楷 · 传承字形，柔和书写感"
+    },
+    {
+      "id": "lxgwZhenKai",
+      "name": "霞鹜臻楷",
+      "family": "WenkuFont_lxgwZhenKai",
+      "file": "LXGWZhenKaiSlabGB-0.827.ttf",
+      "sourceUrls": [
+        "https://github.com/lxgw/LxgwZhenKai/releases/download/v0.827/LXGWZhenKaiSlabGB-Regular.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 17453376,
+      "description": "简体楷书 · 饱满笔画，清楚耐读"
+    },
+    {
+      "id": "lxgwMarkerGothic",
+      "name": "霞鹜漫黑",
+      "family": "WenkuFont_lxgwMarkerGothic",
+      "file": "LXGWMarkerGothic-1.004.ttf",
+      "sourceUrls": [
+        "https://github.com/lxgw/LxgwMarkerGothic/releases/download/v1.004/LxgwMarkerGothic-v1.004.zip"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 3190368,
+      "transferBytes": 3703389,
+      "archiveEntry": "LxgwMarkerGothic-v1.004/fonts/ttf/LXGWMarkerGothic-Regular.ttf",
+      "description": "简繁漫黑 · 轻快的马克笔笔触"
+    },
+    {
+      "id": "zhuqueFangsong",
+      "name": "朱雀仿宋",
+      "family": "WenkuFont_zhuqueFangsong",
+      "file": "ZhuqueFangsong-0.212.ttf",
+      "sourceUrls": [
+        "https://github.com/TrionesType/zhuque/releases/download/v0.212/ZhuqueFangsong-v0.212.zip"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 8824084,
+      "transferBytes": 5743932,
+      "sha256": "558c62730844fe54ba220146ed62f859d4e2880188d92d985f8921c6e3743bc4",
+      "archiveEntry": "ZhuqueFangsong-Regular.ttf",
+      "description": "简体仿宋 · 轻盈书卷气，字体预览版"
+    },
+    {
+      "id": "xiaolai",
+      "name": "小赖字体",
+      "family": "WenkuFont_xiaolai",
+      "file": "Xiaolai-3.126.ttf",
+      "sourceUrls": [
+        "https://github.com/lxgw/kose-font/releases/download/v3.126/Xiaolai-Regular.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 22220806,
+      "description": "简繁手写 · 圆润活泼，字库较全"
+    },
+    {
+      "id": "yozai",
+      "name": "悠哉字体",
+      "family": "WenkuFont_yozai",
+      "file": "Yozai-Medium-0.868.ttf",
+      "sourceUrls": [
+        "https://github.com/lxgw/yozai-font/releases/download/v0.868/Yozai-Medium.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 15238394,
+      "description": "简繁手写 · 自然舒展，中等字重"
+    },
+    {
+      "id": "iansui",
+      "name": "芫荽楷书",
+      "family": "WenkuFont_iansui",
+      "file": "Iansui-1.020.ttf",
+      "sourceUrls": [
+        "https://raw.githubusercontent.com/ButTaiwan/iansui/v1.020/fonts/ttf/Iansui-Regular.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 9447424,
+      "description": "繁体楷书 · 台湾字形与温润笔意"
+    },
+    {
+      "id": "openHuninn",
+      "name": "粉圆体",
+      "family": "WenkuFont_openHuninn",
+      "file": "jf-openhuninn-2.1.ttf",
+      "sourceUrls": [
+        "https://github.com/justfont/open-huninn-font/releases/download/v2.1/jf-openhuninn-2.1.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 4911464,
+      "description": "繁体圆体 · 台湾常用字，轻盈亲切"
+    },
+    {
+      "id": "maShanZheng",
+      "name": "马善政毛笔楷书",
+      "family": "WenkuFont_maShanZheng",
+      "file": "MaShanZheng-Regular.ttf",
+      "sourceUrls": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 5857936,
+      "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+      "description": "毛笔楷书 · 端正舒展，适合标题与短句"
+    },
+    {
+      "id": "zcoolKuaiLe",
+      "name": "站酷快乐体",
+      "family": "WenkuFont_zcoolKuaiLe",
+      "file": "ZCOOLKuaiLe-Regular.ttf",
+      "sourceUrls": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 1514968,
+      "sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
+      "description": "圆润卡通 · 轻松活泼，适合短篇"
+    },
+    {
+      "id": "zcoolXiaoWei",
+      "name": "站酷小薇体",
+      "family": "WenkuFont_zcoolXiaoWei",
+      "file": "ZCOOLXiaoWei-Regular.ttf",
+      "sourceUrls": [
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf"
+      ],
+      "license": "SIL Open Font License 1.1",
+      "bytes": 6313808,
+      "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
+      "description": "清秀宋体 · 纤细优雅，适合正文与标题"
+    }
+  ]
+}

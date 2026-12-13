@@ -1,0 +1,19 @@
+{
+  "name": "轻小说文库 · WEB",
+  "short_name": "轻小说文库",
+  "description": "自托管 EPUB 轻小说档案与沉浸式双排阅读器",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F3EF",
+  "theme_color": "#F4F3EF",
+  "icons": [
+    {
+      "src": "/branding/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

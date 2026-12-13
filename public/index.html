@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+  <meta name="wk-build" content="__BUILD_ID__">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F3EF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>轻小说文库 · WEB</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/branding/app-icon.png">
+<link rel="icon" href="/branding/app-icon.png">
+<link rel="modulepreload" href="/js/glass.js">
+<link rel="modulepreload" href="/js/haptics.js">
+<link rel="modulepreload" href="/js/store.js">
+<link rel="modulepreload" href="/js/motion.js">
+<link rel="modulepreload" href="/js/archive-icons.js">
+<link rel="modulepreload" href="/js/theme.js">
+<link rel="modulepreload" href="/js/shelf.js">
+<link rel="modulepreload" href="/js/pages.js">
+<link rel="modulepreload" href="/js/monet.js">
+<link rel="modulepreload" href="/js/stats-motion.js">
+<link rel="modulepreload" href="/js/sheets.js">
+<link rel="modulepreload" href="/js/series-groups.js">
+<link rel="modulepreload" href="/js/local-ui.js">
+<link rel="modulepreload" href="/js/local-db.js">
+<link rel="modulepreload" href="/js/settings-pages.js">
+<link rel="modulepreload" href="/js/cloud-ui.js">
+<link rel="modulepreload" href="/js/fonts.js">
+<link rel="modulepreload" href="/js/profile-sync.js">
+<link rel="modulepreload" href="/js/loading-motion.js">
+<script>
+/* 首帧主题引导：在样式表与首次绘制之前从 localStorage 套用深色 / 莫奈 token。
+   wk.themeBoot 只是缓存；若与最新的 wk.themeState/wk.appPrefs 不一致（例如另一标签页改过主题），
+   以最新状态为准：只套 data-theme 基色、绝不套旧 tokens，保证首绘不会被旧缓存带成浅色。 */
+(function () {
+  try {
+    var root = document.documentElement;
+    var read = function (k) {
+      try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
+    };
+    var boot = read('wk.themeBoot');
+    var st = read('wk.themeState') || {};
+    var prefs = read('wk.appPrefs') || {};
+    var sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var mode = String((prefs.appearance && prefs.appearance.themeMode) || (st.dark === true ? 'dark' : 'system')).toLowerCase();
+    var latestDark = mode === 'dark' || (mode === 'system' && sysDark);
+    var latestSeed = st.source === 'custom' || st.source === 'system' ? st.seed || '#547D98' : '';
+    var dark = latestDark;
+    var useCachedTokens = false;
+    var stale = true;
+    if (boot && boot.v === 1) {
+      stale =
+        !!boot.dark !== latestDark ||
+        String(boot.mode || '').toLowerCase() !== mode ||
+        String(boot.monet || '').toUpperCase() !== String(latestSeed || '').toUpperCase();
+      if (!stale) {
+        useCachedTokens = true;
+        var tokens = boot.tokens || {};
+        for (var k in tokens) {
+          if (Object.prototype.hasOwnProperty.call(tokens, k)) root.style.setProperty(k, tokens[k]);
+        }
+        if (boot.monet) root.setAttribute('data-monet', boot.monet);
+      }
+    }
+    if (dark) root.setAttribute('data-theme', 'dark');
+    root.style.backgroundColor = dark ? '#191919' : '#fdfcfa';
+    var themeColor = useCachedTokens && boot.themeColor ? boot.themeColor : dark ? '#191919' : '#FDFCFA';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', themeColor);
+    window.__wkThemeBoot = { dark: dark, monet: useCachedTokens ? boot.monet || '' : '', stale: stale, at: performance.now() };
+  } catch (e) {}
+})();
+</script>
+<!-- 运行时简繁切换（C 路交付，B 负责入口页引入；经典脚本尽早加载，默认 zh-CN 时零副作用） -->
+<script src="/js/i18n.js"></script>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/stats.css">
+</head>
+<body class="archive-atmosphere">
+<div class="app">
+  <div class="archive-backdrop" aria-hidden="true">
+    <span class="archive-cross archive-cross--l"></span>
+    <span class="archive-cross archive-cross--r"></span>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar__row" id="topbarRow">
+      <div class="masthead" id="topbarMasthead">
+        <button class="mark-btn" id="themeBtn" title="切换配色" aria-label="切换配色">
+          <img class="archive-masthead__icon" src="/branding/app-icon.png" alt="" aria-hidden="true">
+        </button>
+        <div class="mast-copy">
+          <h1 class="archive-masthead__title" id="mastheadTitle">轻小说文库</h1>
+          <p class="archive-code" id="mastheadCode">WENKU8 / READING ARCHIVE</p>
+        </div>
+      </div>
+      <div class="top-actions" id="topActions">
+        <button class="icon-btn icon-btn--sm wenku-glass wenku-glass--btn" id="searchBtn" data-arch-icon="search" aria-label="搜索">
+          <svg><use href="#i-search"/></svg>
+        </button>
+      </div>
+      <div class="inline-search-bar wenku-glass" id="inlineSearchBar" hidden>
+        <div class="inline-search-bar__inner" id="inlineSearchBarInner">
+          <span class="inline-search-bar__lead" data-arch-icon="search"><svg><use href="#i-search"/></svg></span>
+          <input type="text" inputmode="search" id="inlineSearchInput" placeholder="搜索书名 / 作者 / 标签…" autocomplete="off" aria-label="搜索书籍">
+          <button class="icon-btn icon-btn--sm inline-search-bar__close" id="inlineSearchClose" data-arch-icon="close" aria-label="收起搜索" title="关闭搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="inline-search-tabs" id="inlineSearchTabs" hidden>
+      <div class="wk-seg wk-seg--compact" id="searchFieldSeg" role="tablist" aria-label="搜索字段">
+        <button class="wk-seg__btn is-active" data-sfield="all" role="tab" aria-selected="true">全部</button>
+        <button class="wk-seg__btn" data-sfield="title" role="tab" aria-selected="false">书名</button>
+        <button class="wk-seg__btn" data-sfield="author" role="tab" aria-selected="false">作者</button>
+        <button class="wk-seg__btn" data-sfield="tags" role="tab" aria-selected="false">标签</button>
+        <button class="wk-seg__btn" data-sfield="id" role="tab" aria-selected="false">ID</button>
+      </div>
+    </div>
+    <div class="feed-refresh-bar" id="feedRefreshBar" hidden aria-label="正在刷新书籍">
+      <i class="feed-refresh-bar__fill"></i>
+    </div>
+  </header>
+
+  <div class="tab-stage" id="tabStage">
+    <main id="tabDiscover">
+      <section class="section">
+        <div class="archive-section__top">
+          <span class="archive-code">COLLECTION / REGION</span>
+          <i class="archive-section__rule"></i>
+          <b class="archive-section__dot"></b>
+        </div>
+        <div class="section-title-row">
+          <h2 class="archive-section__title">发现</h2>
+          <div class="section-action-wrap">
+            <button class="icon-btn icon-btn--sm wenku-glass wenku-glass--btn" id="filterMenuBtn" data-arch-icon="filter" aria-label="筛选与菜单">
+              <svg><use href="#i-filter"/></svg>
+            </button>
+            <div class="quick-menu wenku-glass wenku-glass--overlay" id="filterMenu" hidden>
+              <div class="quick-menu__content">
+                <button data-act="filters">筛选与榜单：<span id="menuFilterLabel">全部</span></button>
+                <button data-act="view">视图与布局：<span id="menuViewLabel">立体书架</span></button>
+                <button data-act="import" data-admin-only>＋ 导入 EPUB</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="shelf-stage" id="stage"></div>
+      <div class="discover-alt-view page-pad" id="discoverAltView" hidden></div>
+
+      <!-- 焦点条：与书架/本地统一为紧凑单行（左书名 + 作者/进度，右翻页 + 直达），不再拆成 focus + pager-row 两行 -->
+      <section class="shelf-focus-bar discover-focus-bar" id="focusInfo" hidden>
+        <div class="shelf-focus-bar__copy">
+          <strong id="focusTitle"></strong>
+          <span id="focusMeta"></span>
+        </div>
+        <div class="shelf-focus-bar__pager">
+          <button class="page-btn" id="prevBtn" data-arch-icon="chev-l" aria-label="上一本">
+            <svg><use href="#i-chev-l"/></svg>
+          </button>
+          <span class="archive-code" id="pagerText">-- / --</span>
+          <button class="page-btn" id="nextBtn" data-arch-icon="chev-r" aria-label="下一本">
+            <svg><use href="#i-chev-r"/></svg>
+          </button>
+          <button class="open-btn open-btn--pill" id="openBtn" aria-label="继续阅读">阅读</button>
+        </div>
+      </section>
+
+      <div class="discover-extra page-pad" id="discoverExtraList" hidden></div>
+      <p class="shelf-end-hint" id="shelfEndHint" hidden>已经到底了</p>
+    </main>
+
+    <section id="tabShelf" hidden></section>
+    <section id="tabLocal" hidden></section>
+    <section id="tabMe" hidden></section>
+
+    <section class="inline-search-pane" id="inlineSearchPane" hidden inert>
+      <div class="page-pad" style="padding-top:8px;">
+        <div class="archive-section__top">
+          <span class="archive-code" id="inlineSearchSectionCode">SEARCH / SUGGESTIONS</span>
+          <i class="archive-section__rule"></i>
+          <b class="archive-section__dot"></b>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <h2 class="archive-section__title" id="inlineSearchSectionTitle" style="margin:0;">你可能会喜欢</h2>
+          <button type="button" class="wk-pill-btn" id="inlineSearchPaneClose" style="min-height:44px;padding:0 14px;flex-shrink:0;">收起</button>
+        </div>
+        <div id="inlineSearchResults" class="novel-list" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="wk-dock wenku-glass wenku-glass--dock" id="dock">
+    <button class="wk-dock__item is-active" data-tab="discover" data-arch-icon="discover">
+      <svg><use href="#i-home"/></svg><span class="wk-dock__label">发现</span><i class="wk-dock__bar"></i>
+    </button>
+    <button class="wk-dock__item" data-tab="shelf" data-arch-icon="shelf">
+      <svg><use href="#i-shelf"/></svg><span class="wk-dock__label">书架</span><i class="wk-dock__bar"></i>
+    </button>
+    <button class="wk-dock__item" data-tab="local" data-arch-icon="folder">
+      <svg><use href="#i-folder"/></svg><span class="wk-dock__label">本地</span><i class="wk-dock__bar"></i>
+    </button>
+    <button class="wk-dock__item" data-tab="me" data-arch-icon="profile">
+      <svg><use href="#i-user"/></svg><span class="wk-dock__label">我的</span><i class="wk-dock__bar"></i>
+    </button>
+  </nav>
+</div>
+
+<div id="subpageHost"></div>
+<!-- FIX-P0-03：锚点菜单（GlassMenuStretch）顶级 Overlay 容器。
+     打开时由 motion.js 把 .quick-menu portal 到这里并按触发按钮 bbox 定位，
+     避免被 .section-action-wrap 的层叠上下文/裁剪影响；关闭后原样归还父节点。
+     内联样式与 z-index 由 motion.js 保证（不依赖 app.css）。 -->
+<div id="menuOverlayHost" class="menu-overlay-host" aria-hidden="false"></div>
+
+<aside class="theme-sheet" id="themeSheet" role="dialog" aria-modal="true" aria-labelledby="themeSheetTitle" hidden inert>
+  <div class="theme-sheet__panel wenku-glass wenku-glass--overlay archive-registration">
+    <div class="jelly-handle"></div>
+    <div class="archive-section__top">
+      <span class="archive-code">THEME / SOURCE COLOR</span>
+      <i class="archive-section__rule"></i>
+      <b class="archive-section__dot"></b>
+    </div>
+    <h2 class="archive-section__title" id="themeSheetTitle">选择主色</h2>
+    <p class="theme-sheet__hint">选择主色后，将同步调整页面底色与按钮强调色。</p>
+    <div class="theme-grid" id="themeGrid"></div>
+    <div class="theme-sheet__foot">
+      <button class="theme-close" id="themeClose" style="flex:1;">完成</button>
+    </div>
+  </div>
+</aside>
+
+<div class="drop" id="drop" aria-hidden="true" inert>
+  <div class="drop-card archive-registration">
+    <p class="archive-code">IMPORT / EPUB</p>
+    <h3>松开，收进书架。</h3>
+  </div>
+</div>
+
+<!-- FIX-P1-03：服务端 server/convert.js 支持的格式全部列进 accept，含 FB2/RTF/DOC/XHTML/MOBI/AZW/AZW3/PRC 及常见 MIME。 -->
+<input type="file" id="fileInput" accept=".epub,.txt,.text,.md,.markdown,.html,.htm,.xhtml,.zip,.pdf,.docx,.fb2,.rtf,.doc,.mobi,.azw,.azw3,.prc,application/epub+zip,text/plain,text/markdown,text/html,application/xhtml+xml,application/zip,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/x-fictionbook+xml,application/rtf,text/rtf,application/msword,application/x-mobipocket-ebook,application/vnd.amazon.ebook" multiple hidden>
+<input type="file" id="folderInput" webkitdirectory multiple hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow-ne" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></symbol>
+  <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M4 6.5c2.4-1 5.2-1 8 0 2.8-1 5.6-1 8 0v12c-2.4-1-5.2-1-8 0-2.8-1-5.6-1-8 0z"/><path d="M12 6.5v12"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+</svg>
+
+<script type="module" src="/js/glass.js"></script>
+<script type="module" src="/js/theme.js"></script>
+<script type="module" src="/js/shelf.js"></script>
+</body>
+</html>
+

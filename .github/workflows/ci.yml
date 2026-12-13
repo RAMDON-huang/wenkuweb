@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Hygiene, Lint, Syntax & Regression Tests (Node 22)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install devDependencies (Biome & Playwright)
+        run: npm ci
+
+      - name: Static lint check (Biome)
+        run: npm run lint
+
+      - name: Run full check gate (hygiene, version, sw-precache, unit & API smoke tests)
+        run: npm run check
+
+      - name: Cache Playwright Chromium browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright Chromium system deps (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      - name: Run minimal Playwright E2E smoke suite
+        run: npm run test:e2e
+
+      - name: JS/MJS syntax check (recursive across subdirectories)
+        run: |
+          node --check server.js
+          node --check public/sw.js
+          while IFS= read -r f; do
+            node --check "$f"
+          done < <(find server public/js tools test -type f \( -name '*.js' -o -name '*.mjs' \) | sort)
+
+      - name: Shell & Python helper syntax check
+        run: |
+          sh -n docker-entrypoint.sh
+          python3 -B -m py_compile tools/inspect_series.py
+
+  docker-smoke:
+    name: Docker Build & Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t wenkuweb:ci .
+
+      - name: Trivy image scan (HIGH / CRITICAL, fixed vulnerabilities)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: wenkuweb:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH

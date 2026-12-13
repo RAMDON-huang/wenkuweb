@@ -1,0 +1,27 @@
+{
+  "name": "wenkuweb",
+  "version": "0.9.6",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "自托管的网页小说阅读器（仿 Wenku8_Flutter 观感）",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node tools/seed.mjs",
+    "lint": "biome lint --diagnostic-level=error .",
+    "lint:warn": "biome lint .",
+    "check:sw": "node tools/check-sw-precache.mjs",
+    "check:hygiene": "node tools/check-hygiene.mjs",
+    "check:version": "node tools/check-version.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run check:hygiene && npm run check:version && npm run check:sw && npm test",
+    "test:e2e": "node --test test/e2e-smoke.spec.mjs test/e2e-local-shelf.spec.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "playwright": "1.54.0"
+  }
+}

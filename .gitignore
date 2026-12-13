@@ -1,0 +1,23 @@
+# 运行时数据与密钥（切勿提交）
+data/
+inbox/
+reports/
+.env
+.env.*
+!.env.example
+
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 逆向/本地调试产物
+re/
+
+# 日志与系统临时文件
+*.log
+.DS_Store
+Thumbs.db
+
+# Python 字节码缓存
+__pycache__/
+*.pyc

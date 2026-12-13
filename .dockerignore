@@ -1,0 +1,11 @@
+re
+dist
+node_modules
+.git
+.gitignore
+data/progress
+data/fonts
+data/.secret
+data/profiles
+*.log
+re/sc

@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="wk-build" content="__BUILD_ID__" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>图书管理员控制台 · 轻小说文库</title>
+  <link rel="icon" href="/branding/app-icon.png" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('wk.admin.theme');
+        if (!saved) {
+          var appPrefs = JSON.parse(localStorage.getItem('wk.appPrefs.v1') || localStorage.getItem('wk.prefs') || '{}');
+          saved = appPrefs && appPrefs.appearance && appPrefs.appearance.themeMode;
+        }
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- Login Gate -->
+  <div id="login-view" class="login-wrap" hidden>
+    <div class="login-card archive-reg">
+      <div class="login-head">
+        <div class="brand-mark" aria-hidden="true">WK</div>
+        <div>
+          <div class="archive-code">ARCHIVE / ADMIN CONSOLE</div>
+          <h1>图书管理员控制台</h1>
+        </div>
+      </div>
+      <p class="login-desc">输入管理员密码（自定义密码或环境变量 <code>ADMIN_TOKEN</code>）以进入书库管理、入库中心、巡检体检与读者权限后台。</p>
+      <form id="login-form" class="login-form">
+        <label class="field-label" for="admin-token-input">管理员密码</label>
+        <input id="admin-token-input" type="password" class="input" placeholder="输入管理员密码或 ADMIN_TOKEN..." autocomplete="current-password" required />
+        <div id="login-error" class="form-error" hidden></div>
+        <button type="submit" class="btn btn-primary btn-block" id="login-submit">进入控制台</button>
+      </form>
+      <div class="login-foot">
+        <a href="/" class="link-muted">← 返回前台阅读</a>
+        <button type="button" class="link-btn" id="login-theme-btn">切换深浅主题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Shell -->
+  <div id="admin-app" class="admin-shell" hidden>
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Left Sidebar -->
+    <aside id="admin-sidebar" class="sidebar" aria-label="后台主导航">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">WK</div>
+        <div class="brand-copy">
+          <div class="brand-title">轻小说文库</div>
+          <div class="archive-code">ADMIN · STUDIO</div>
+        </div>
+      </div>
+
+      <button type="button" class="cmd-trigger" id="btn-open-cmd" aria-label="打开全局命令面板">
+        <span class="cmd-trigger__label">快速搜索 / 命令…</span>
+        <kbd>⌘K</kbd>
+      </button>
+
+      <nav class="side-nav" role="tablist" aria-orientation="vertical">
+        <div class="side-group">
+          <div class="side-group__label">核心工作台 · WORKSPACE</div>
+          <button type="button" class="nav-item active" data-tab="overview" role="tab" aria-selected="true">
+            <span class="nav-item__icon" aria-hidden="true">◫</span>
+            <span class="nav-item__text">总览仪表盘</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="books" role="tab" aria-selected="false">
+            <span class="nav-item__icon" aria-hidden="true">▤</span>
+            <span class="nav-item__text">书库管理</span>
+            <span class="nav-count" id="nav-books-count" hidden>0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="ingest" role="tab" aria-selected="false">
+            <span class="nav-item__icon" aria-hidden="true">⇪</span>
+            <span class="nav-item__text">入库中心</span>
+            <span class="nav-badge" id="inbox-badge" hidden>0</span>
+          </button>
+        </div>
+
+        <div class="side-group">
+          <div class="side-group__label">质量与更新 · QUALITY</div>
+          <button type="button" class="nav-item" data-tab="inspect" role="tab" aria-selected="false">
+            <span class="nav-item__icon" aria-hidden="true">◎</span>
+            <span class="nav-item__text">系列巡检</span>
+            <span class="nav-badge nav-badge--accent" id="inspect-badge" hidden>0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="health" role="tab" aria-selected="false">
+            <span class="nav-item__icon" aria-hidden="true">✦</span>
+            <span class="nav-item__text">健康体检</span>
+            <span class="nav-badge" id="health-badge" hidden>0</span>
+          </button>
+        </div>
+
+        <div class="side-group">
+          <div class="side-group__label">访问与运维 · SYSTEM</div>
+          <button type="button" class="nav-item" data-tab="users" role="tab" aria-selected="false">
+            <span class="nav-item__icon" aria-hidden="true">◈</span>
+            <span class="nav-item__text">读者与门禁</span>
+            <span class="nav-count" id="nav-users-count" hidden>0</span>
+          </button>
+          <button type="button" class="nav-item" data-tab="ops" role="tab" aria-selected="false">
+            <span class="nav-item__icon" aria-hidden="true">⌘</span>
+            <span class="nav-item__text">备份、日志与 API</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="sidebar-meta" id="sidebar-meta">v0.9.6 · 就绪</div>
+        <div class="sidebar-foot-actions">
+          <a href="/" class="btn btn-ghost btn-sm">前台阅读</a>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-logout">退出</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-only" id="btn-menu-toggle" aria-label="展开导航">☰</button>
+          <div>
+            <div class="topbar-kicker archive-code" id="topbar-kicker">01 / OVERVIEW</div>
+            <h1 class="topbar-title" id="topbar-title">总览仪表盘</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-meta" id="topbar-meta">加载中…</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-theme-toggle" title="切换深浅主题">主题</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-refresh-all">刷新</button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <!-- 1. Overview Dashboard -->
+        <section id="panel-overview" class="panel active">
+          <div class="kpi-grid" id="status-kpis"></div>
+
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">QUICK ACTIONS</div>
+                <h2>快捷操作台</h2>
+              </div>
+              <span class="muted">高频运维动作一键直达</span>
+            </div>
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-tile" data-quick="ingest-upload">
+                <span class="quick-tile__code">01</span>
+                <strong>上传新书 EPUB</strong>
+                <span>拖拽或批量选择文件，自动提取封面与系列</span>
+              </button>
+              <button type="button" class="quick-tile" data-quick="inbox-scan">
+                <span class="quick-tile__code">02</span>
+                <strong>一键扫描 NAS 收件箱</strong>
+                <span id="quick-inbox-sub">自动去重并识别系列分卷</span>
+              </button>
+              <button type="button" class="quick-tile" data-quick="auto-series">
+                <span class="quick-tile__code">03</span>
+                <strong>全库自动归类系列</strong>
+                <span>按书名规则补齐系列名与分卷标</span>
+              </button>
+              <button type="button" class="quick-tile" data-quick="run-health">
+                <span class="quick-tile__code">04</span>
+                <strong>运行全库健康体检</strong>
+                <span>扫描缺封面、损坏章节与重复书</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card archive-reg">
+              <div class="card-head">
+                <div>
+                  <div class="archive-code">STORAGE &amp; RUNTIME</div>
+                  <h2>运行环境与磁盘占用</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-cache">清理缓存</button>
+              </div>
+              <div id="status-disk-bar" class="disk-bar-wrap"></div>
+              <div id="status-env" class="kv-list"></div>
+            </div>
+
+            <div class="card archive-reg">
+              <div class="card-head">
+                <div>
+                  <div class="archive-code">ACTIVITY &amp; ERRORS</div>
+                  <h2>最近动态与错误日志</h2>
+                </div>
+                <div class="seg-tabs" id="overview-log-tabs">
+                  <button type="button" class="seg-btn active" data-ov-log="activity">活动</button>
+                  <button type="button" class="seg-btn" data-ov-log="errors">错误 <span id="error-count-label">0</span></button>
+                </div>
+              </div>
+              <div id="overview-activity" class="log-list"></div>
+              <div id="status-errors" class="log-list" hidden></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Books Library -->
+        <section id="panel-books" class="panel" hidden>
+          <div class="card archive-reg">
+            <div class="books-head-bar">
+              <div class="search-box">
+                <input type="search" id="book-search" class="input" placeholder="搜索书名、作者、系列或 ID…" />
+              </div>
+              <div class="filter-controls">
+                <select id="book-filter-status" class="select" aria-label="按状态筛选">
+                  <option value="all">全部状态</option>
+                  <option value="visible">仅公开</option>
+                  <option value="hidden">仅已隐藏</option>
+                  <option value="nocover">缺失封面</option>
+                  <option value="nosummary">缺失简介</option>
+                  <option value="multi">多卷系列</option>
+                  <option value="single">单卷 / 未归类</option>
+                </select>
+                <select id="book-filter-series" class="select" aria-label="按系列筛选">
+                  <option value="">全部系列</option>
+                </select>
+                <select id="book-filter-tag" class="select" aria-label="按标签筛选">
+                  <option value="">全部标签</option>
+                </select>
+                <select id="book-sort" class="select" aria-label="排序方式">
+                  <option value="addedDesc">最近入库</option>
+                  <option value="seriesAsc">按系列分组</option>
+                  <option value="titleAsc">书名 A–Z</option>
+                  <option value="authorAsc">作者 A–Z</option>
+                  <option value="sizeDesc">体积从大到小</option>
+                </select>
+                <div class="seg-tabs" id="books-view-toggle" role="group" aria-label="视图切换">
+                  <button type="button" class="seg-btn active" data-bview="flat">列表</button>
+                  <button type="button" class="seg-btn" data-bview="grouped">按系列</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-auto-series-all">自动归类</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-go-upload">+ 上传 EPUB</button>
+              </div>
+            </div>
+
+            <div class="books-meta-strip">
+              <span id="books-summary-label" class="muted">共 0 本</span>
+              <button type="button" class="link-btn" id="btn-reset-filters" hidden>重置筛选</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:38px;"><input type="checkbox" id="books-check-all" aria-label="全选当前列表" /></th>
+                    <th>书籍</th>
+                    <th>作者</th>
+                    <th>系列 / 分卷</th>
+                    <th>状态</th>
+                    <th>大小</th>
+                    <th style="width:190px;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="books-tbody"></tbody>
+              </table>
+            </div>
+            <div id="books-pagination" class="pagination-bar" hidden></div>
+          </div>
+        </section>
+
+        <!-- 3. Unified Ingest Center (Upload + NAS Inbox) -->
+        <section id="panel-ingest" class="panel" hidden>
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">01 / DIRECT UPLOAD</div>
+                <h2>拖拽 / 批量上传 EPUB</h2>
+              </div>
+              <span class="muted">自动提取书名、作者、封面与系列分卷</span>
+            </div>
+
+            <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="点击或拖拽 EPUB 文件到此上传">
+              <input type="file" id="batch-upload-input" accept=".epub,application/epub+zip" multiple hidden />
+              <div class="dropzone__icon" aria-hidden="true">⇪</div>
+              <div class="dropzone__title">拖拽 <code>.epub</code> 文件到这里，或点击选择文件</div>
+              <div class="dropzone__sub">支持一次多选几十本，逐本入库并实时显示进度与去重结果</div>
+            </div>
+
+            <div class="ingest-opts">
+              <label class="chk"><input type="checkbox" id="up-skip-dup" checked /> 自动跳过 SHA-256 重复书</label>
+              <label class="chk"><input type="checkbox" id="up-auto-series" checked /> 自动识别系列与分卷</label>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-upload-books" disabled>开始上传</button>
+            </div>
+
+            <div id="upload-progress-wrap" class="progress-wrap" hidden>
+              <div class="progress-track"><div id="upload-progress-bar" class="progress-fill"></div></div>
+              <div id="upload-progress" class="muted"></div>
+            </div>
+            <div id="upload-queue" class="upload-queue" hidden></div>
+          </div>
+
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">02 / NAS MOUNTED INBOX</div>
+                <h2>NAS 挂载收件箱</h2>
+                <div class="muted" id="inbox-dir-label">目录：加载中…</div>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-inbox-refresh">刷新列表</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-inbox-scan">一键扫描入库</button>
+              </div>
+            </div>
+            <div class="ingest-opts">
+              <label class="chk"><input type="checkbox" id="inbox-skip-dup" checked /> 自动跳过 SHA-256 重复书</label>
+              <label class="chk"><input type="checkbox" id="inbox-auto-series" checked /> 自动识别系列与分卷</label>
+              <label class="chk"><input type="checkbox" id="inbox-remove-after" /> 入库后删除收件箱源文件</label>
+            </div>
+            <div id="inbox-result" class="callout" hidden></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>文件名</th>
+                    <th>大小</th>
+                    <th>查重状态</th>
+                    <th>修改时间</th>
+                  </tr>
+                </thead>
+                <tbody id="inbox-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Series Inspect -->
+        <section id="panel-inspect" class="panel" hidden>
+          <div class="kpi-grid" id="inspect-kpis"></div>
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">SERIES WATCH</div>
+                <h2>系列更新巡检</h2>
+              </div>
+              <div class="toolbar-actions">
+                <div class="seg-tabs" id="inspect-filter-tabs">
+                  <button type="button" class="seg-btn active" data-ifilter="all">全部</button>
+                  <button type="button" class="seg-btn" data-ifilter="new">有新卷</button>
+                  <button type="button" class="seg-btn" data-ifilter="ok">已最新</button>
+                  <button type="button" class="seg-btn" data-ifilter="not_found">未收录</button>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-inspect-refresh">刷新</button>
+              </div>
+            </div>
+            <p class="muted" id="inspect-desc" style="margin:0 0 14px;">配置外部目录源（INSPECT_CATALOG_URL）后，可定期比对本库系列卷数并查看更新状态。</p>
+            <div class="table-wrap">
+              <table class="data-table inspect-table">
+                <thead>
+                  <tr>
+                    <th>系列</th>
+                    <th>本库</th>
+                    <th>站上最新</th>
+                    <th>更新时间</th>
+                    <th>状态</th>
+                    <th style="width:210px;">获取</th>
+                  </tr>
+                </thead>
+                <tbody id="inspect-tbody"><tr><td colspan="6" class="muted">暂无巡检记录，等待首次巡检…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Health Check -->
+        <section id="panel-health" class="panel" hidden>
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">LIBRARY DIAGNOSTICS</div>
+                <h2>书库健康体检</h2>
+                <div class="muted">检查缺失 EPUB、损坏章节、缺失封面、SHA-256 完全重复与同名重复，支持直接在报告里编辑或清理。</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-run-health">开始全库体检</button>
+            </div>
+            <div id="health-output" class="health-grid">
+              <div class="empty-state">点击上方「开始全库体检」扫描当前书库</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Users & Invite Gate -->
+        <section id="panel-users" class="panel" hidden>
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">ACCESS GATE</div>
+                <h2>邀请码访问门禁</h2>
+                <div class="muted">默认关闭（公网打开即读）。开启后，新访客需输入邀请码；已绑定 6 位同步码的老朋友免输直接放行。</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="invite-gate-toggle" />
+                <span class="switch-track"></span>
+                <span class="switch-label" id="invite-gate-label">已关闭</span>
+              </label>
+            </div>
+            <div class="invite-tools">
+              <input type="text" id="new-invite-input" class="input" placeholder="输入自定义邀请码（留空可点右侧随机生成）" />
+              <button type="button" class="btn btn-ghost" id="btn-add-custom-invite">添加</button>
+              <button type="button" class="btn btn-primary" id="btn-gen-invite">随机生成新码</button>
+            </div>
+            <div id="invite-codes-list" class="chip-list"></div>
+          </div>
+
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">SYNC PROFILES</div>
+                <h2>读者同步码管控</h2>
+              </div>
+              <div class="toolbar-actions">
+                <input type="search" id="profile-search" class="input input-sm" placeholder="搜索昵称或 ID…" />
+                <span class="muted" id="profiles-count-label">0 位读者</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>昵称</th>
+                    <th>状态</th>
+                    <th>进度 / 书签</th>
+                    <th>最近活跃</th>
+                    <th style="width:270px;">管控操作</th>
+                  </tr>
+                </thead>
+                <tbody id="profiles-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Snapshot, Logs & NAS Agent API -->
+        <section id="panel-ops" class="panel" hidden>
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">SECURITY / ADMIN PASSWORD</div>
+                <h2>管理员密码设置</h2>
+              </div>
+              <span class="pill" id="admin-pwd-status-pill">检查中…</span>
+            </div>
+            <p class="muted" id="admin-pwd-hint" style="margin:0 0 14px;">自定义密码加密保存在 <code>data/admin-auth.json</code>，修改后立即生效且无需重启容器；若忘记密码，删除该文件重启即可恢复使用环境变量 <code>ADMIN_TOKEN</code>。</p>
+            <form id="admin-password-form" class="admin-pwd-form">
+              <div class="two-col" style="gap:12px;margin-bottom:12px;">
+                <div id="admin-pwd-current-wrap">
+                  <label class="field-label" for="admin-pwd-current">当前密码</label>
+                  <input type="password" id="admin-pwd-current" class="input" placeholder="输入当前密码或 ADMIN_TOKEN" autocomplete="current-password" />
+                </div>
+                <div>
+                  <label class="field-label" for="admin-pwd-new">新密码 <span class="muted" style="font-weight:400;">（4 ~ 128 位）</span></label>
+                  <input type="password" id="admin-pwd-new" class="input" placeholder="输入新的管理员密码" autocomplete="new-password" minlength="4" maxlength="128" required />
+                </div>
+                <div>
+                  <label class="field-label" for="admin-pwd-confirm">确认新密码</label>
+                  <input type="password" id="admin-pwd-confirm" class="input" placeholder="再次输入新密码" autocomplete="new-password" minlength="4" maxlength="128" required />
+                </div>
+              </div>
+              <div id="admin-pwd-error" class="form-error" hidden style="margin-bottom:10px;"></div>
+              <div class="toolbar-actions">
+                <button type="submit" class="btn btn-primary btn-sm" id="btn-save-admin-password">保存新密码</button>
+                <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-reset-admin-password" hidden>恢复默认（清除自定义密码）</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="two-col">
+            <div class="card archive-reg">
+              <div class="card-head">
+                <div>
+                  <div class="archive-code">SNAPSHOT</div>
+                  <h2>一键快照备份与恢复</h2>
+                </div>
+              </div>
+              <p class="muted" style="margin:0 0 14px;">导出 JSON 快照包含全部书库元数据、读者 6 位码档案、阅读进度、书签及站点配置（不含重型 EPUB 文件，体积小、可秒级备份）。</p>
+              <div class="toolbar-actions" style="margin-bottom:16px;">
+                <button type="button" class="btn btn-primary" id="btn-export-snapshot">导出 JSON 快照</button>
+                <button type="button" class="btn btn-ghost" id="btn-ops-clear-cache">清理缩略图与目录缓存</button>
+              </div>
+              <div class="restore-box">
+                <label class="field-label" for="restore-snapshot-file">从快照文件恢复</label>
+                <div class="upload-bar">
+                  <input type="file" id="restore-snapshot-file" accept=".json,application/json" />
+                  <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-restore-snapshot">恢复快照</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card archive-reg">
+              <div class="card-head">
+                <div>
+                  <div class="archive-code">AUTOMATION API</div>
+                  <h2>NAS Agent 接口速查</h2>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-all-api">复制全部</button>
+              </div>
+              <p class="muted" style="margin:0 0 12px;">所有管理员接口均支持 <code>Authorization: Bearer &lt;ADMIN_TOKEN&gt;</code> 请求头：</p>
+              <div id="agent-api-cards" class="api-cards"></div>
+            </div>
+          </div>
+
+          <div class="card archive-reg">
+            <div class="card-head">
+              <div>
+                <div class="archive-code">AUDIT TRAIL</div>
+                <h2>活动日志</h2>
+              </div>
+              <div class="toolbar-actions">
+                <div class="seg-tabs" id="log-filter-tabs">
+                  <button type="button" class="seg-btn active" data-ltype="all">全部</button>
+                  <button type="button" class="seg-btn" data-ltype="import">录入</button>
+                  <button type="button" class="seg-btn" data-ltype="scan">扫描</button>
+                  <button type="button" class="seg-btn" data-ltype="inspect">巡检</button>
+                  <button type="button" class="seg-btn" data-ltype="delete">删除</button>
+                </div>
+                <input type="search" id="log-search" class="input input-sm" placeholder="过滤日志…" />
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-log-refresh">刷新</button>
+              </div>
+            </div>
+            <div id="log-list" class="log-list"><p class="muted">加载中…</p></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Contextual Bulk Action Bar -->
+  <div id="bulk-bar" class="bulk-bar" hidden>
+    <div class="bulk-bar__count">已选 <strong id="bulk-count">0</strong> 本</div>
+    <div class="bulk-bar__actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btn-batch-series">整合为系列</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-author">批量改作者</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-tags">批量标签</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-hide">隐藏</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-unhide">取消隐藏</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-unseries">拆散系列</button>
+      <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-batch-delete">删除</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-batch-clear">取消选择</button>
+    </div>
+  </div>
+
+  <!-- Right-Side Slide-Over Book Editor Drawer -->
+  <div id="book-drawer-backdrop" class="drawer-backdrop" hidden>
+    <aside id="book-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <div>
+          <div class="archive-code" id="drawer-code">EDIT / BOOK</div>
+          <h3 id="drawer-title">编辑书籍信息</h3>
+        </div>
+        <div class="drawer-head-actions">
+          <div class="drawer-nav" aria-label="切换上下本">
+            <button type="button" class="btn btn-ghost btn-sm" id="drawer-prev-btn" title="上一本 (Alt+↑)">‹</button>
+            <span class="drawer-nav__pos" id="drawer-nav-pos">1/1</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="drawer-next-btn" title="下一本 (Alt+↓)">›</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="edit-modal-close">关闭</button>
+        </div>
+      </div>
+      <input type="file" id="drawer-cover-input" accept="image/jpeg,image/png,image/webp,image/*" hidden />
+      <div class="drawer-preview" id="drawer-preview"></div>
+      <form id="edit-book-form" class="drawer-body">
+        <input type="hidden" id="edit-book-id" />
+        <label class="field-label" for="edit-book-title">书名</label>
+        <input type="text" id="edit-book-title" class="input" required />
+        <label class="field-label" for="edit-book-author">作者</label>
+        <input type="text" id="edit-book-author" class="input" />
+        <div class="two-col" style="gap:10px;">
+          <div>
+            <label class="field-label" for="edit-book-series">系列名</label>
+            <input type="text" id="edit-book-series" class="input" list="series-datalist" placeholder="如：刀剑神域" />
+          </div>
+          <div>
+            <label class="field-label" for="edit-book-volume">分卷</label>
+            <input type="text" id="edit-book-volume" class="input" placeholder="如：第03卷 / 上" />
+          </div>
+        </div>
+        <label class="field-label" for="edit-book-tag-input">标签 <span class="muted" style="font-weight:400;">（回车或逗号添加，最多 30 个）</span></label>
+        <div class="tag-editor" id="edit-tags-wrap">
+          <div class="tag-editor__chips" id="edit-tags-chips"></div>
+          <input type="text" id="edit-book-tag-input" class="tag-editor__input" placeholder="输入标签如：异世界、完结…" autocomplete="off" />
+        </div>
+        <div class="tag-suggest" id="edit-tags-suggest"></div>
+        <label class="field-label" for="edit-book-summary">简介</label>
+        <textarea id="edit-book-summary" class="input" rows="4"></textarea>
+        <div class="drawer-visibility-row">
+          <label class="chk"><input type="checkbox" id="edit-book-hidden" /> 在前台书库中隐藏此书</label>
+        </div>
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="drawer-delete-btn">删除书籍</button>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="drawer-save-next-btn" title="保存并跳转到下一本">保存并下一本</button>
+            <button type="submit" class="btn btn-primary btn-sm">保存修改</button>
+          </div>
+        </div>
+      </form>
+    </aside>
+  </div>
+  <datalist id="series-datalist"></datalist>
+
+  <!-- In-App Reusable Dialog (Replaces browser prompt / confirm / alert) -->
+  <div id="app-dialog" class="modal-backdrop" hidden>
+    <div class="modal-card archive-reg" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <div class="modal-head">
+        <div>
+          <div class="archive-code" id="dialog-code">ACTION</div>
+          <h3 id="dialog-title">确认操作</h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="dialog-close">关闭</button>
+      </div>
+      <div class="modal-body" id="dialog-body"></div>
+      <div class="modal-foot" id="dialog-foot"></div>
+    </div>
+  </div>
+
+  <!-- Global Command Palette (⌘K / Ctrl+K) -->
+  <div id="cmd-palette" class="modal-backdrop cmd-backdrop" hidden>
+    <div class="cmd-card archive-reg" role="dialog" aria-modal="true" aria-label="全局命令面板">
+      <div class="cmd-input-row">
+        <span class="cmd-prefix" aria-hidden="true">⌘</span>
+        <input type="search" id="cmd-input" class="cmd-input" placeholder="搜索页面、书名、作者、系列或运维命令…" autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div id="cmd-results" class="cmd-results"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="/js/admin-app.js"></script>
+</body>
+</html>
