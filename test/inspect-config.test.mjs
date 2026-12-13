@@ -39,16 +39,26 @@ function mockRes() {
   };
 }
 
+function resolvePythonExecutable() {
+  const candidates = process.platform === 'win32' ? ['python', 'python3', 'py'] : ['python3', 'python'];
+  for (const bin of candidates) {
+    const probe = spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 3000 });
+    if (probe.status === 0) return bin;
+  }
+  return 'python3';
+}
+
 test('tools/inspect_series.py exits cleanly without network calls when INSPECT_CATALOG_URL is unset', () => {
   const env = { ...process.env };
   delete env.INSPECT_CATALOG_URL;
   delete env.INSPECT_DL_BASE_URL;
-  const res = spawnSync('python3', [path.join(ROOT, 'tools', 'inspect_series.py'), '--dry-run'], {
+  const pythonBin = resolvePythonExecutable();
+  const res = spawnSync(pythonBin, [path.join(ROOT, 'tools', 'inspect_series.py'), '--dry-run'], {
     env,
     encoding: 'utf8',
     timeout: 5000,
   });
-  assert.equal(res.status, 0, `expected exit 0, got ${res.status}, stderr=${res.stderr}`);
+  assert.equal(res.status, 0, `expected exit 0 (${pythonBin}), got ${res.status}, stderr=${res.stderr}`);
   assert.match(res.stdout, /INSPECT_CATALOG_URL/, `expected unconfigured hint in stdout, got: ${res.stdout}`);
 });
 
