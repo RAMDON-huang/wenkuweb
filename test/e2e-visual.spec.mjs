@@ -189,6 +189,28 @@ test('Playwright headless visual & layout regression suite (desktop + mobile)', 
           assert.ok(dayState.overflow <= 1, `[${vp.label}] reader horizontal overflow=${dayState.overflow}px`);
           await captureAndVerify(page, `reader-day-${vp.label}`);
 
+          // Verify tap zones:
+          // 1) Tapping bottom-right turns page (even near bottom edge, no longer intercepted by toolbar)
+          const metaBeforeRightTap = await page.evaluate(
+            () => document.getElementById('chapterMeta')?.textContent || ''
+          );
+          await page.mouse.click(Math.round(vp.width * 0.9), Math.round(vp.height * 0.95));
+          await page.waitForFunction(
+            (prev) => (document.getElementById('chapterMeta')?.textContent || '') !== prev,
+            metaBeforeRightTap,
+            { timeout: 5000 }
+          );
+
+          // 2) Ensure toolbar is hidden, then tapping center on text page opens toolbar
+          await page.evaluate(() => {
+            if (!document.body.classList.contains('chrome-off')) {
+              window.__wk?.toggleChrome?.(true);
+            }
+          });
+          await page.waitForFunction(() => document.body.classList.contains('chrome-off'), null, { timeout: 3000 });
+          await page.mouse.click(Math.round(vp.width * 0.5), Math.round(vp.height * 0.5));
+          await page.waitForFunction(() => !document.body.classList.contains('chrome-off'), null, { timeout: 3000 });
+
           // Switch to night theme via reader dock toggle and verify real luminance drop
           await page.evaluate(() => {
             document.querySelector('.r-dock6__item[data-act="night"]')?.click();
