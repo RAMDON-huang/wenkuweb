@@ -182,8 +182,8 @@ export function paragraphsToHtml(paragraphs) {
 function pushChapter(chapters, title, paragraphs, fallbackTitle, volume) {
   const body = paragraphs.filter((paragraph) => String(paragraph ?? '').trim());
   if (!body.length) return;
-  let textLength = body.reduce((sum, paragraph) => sum + paragraph.length, 0);
-  let displayTitle = cleanBookTitle(title, fallbackTitle);
+  const textLength = body.reduce((sum, paragraph) => sum + paragraph.length, 0);
+  const displayTitle = cleanBookTitle(title, fallbackTitle);
   let part = 0;
   let buffer = [];
   let length = 0;

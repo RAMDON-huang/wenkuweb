@@ -449,7 +449,7 @@ export function applyDiscoverCollectionRules(books = []) {
   const blocked = new Set(pref.blockedTags || []);
   const required = new Set(pref.tags || []);
 
-  let list = books.filter((b) => {
+  const list = books.filter((b) => {
     const bTags = deriveBookTags(b);
     if (blocked.size && bTags.some((t) => blocked.has(t))) return false;
     if (required.size && ![...required].every((t) => bTags.includes(t))) return false;

@@ -4861,8 +4861,8 @@ export function openSubroute(route, triggerCoverEl = null, { replace = false } =
 }
 
 /** 回到主壳 / 详情页时不再自动全屏弹「阅读纪念」；只在阅读器真实书尾由 bridge 揭幕，主壳保持不打断。 */
-let momentCheckAt = 0;
-let momentCheckInFlight = false;
+const momentCheckAt = 0;
+const momentCheckInFlight = false;
 function maybeCheckReadingMoment(reason = '') {
   // 保留函数以兼容旧调用点；自动 pending 弹层已停用，避免启动/回主壳被全屏遮挡。
   return;

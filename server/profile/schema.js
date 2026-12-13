@@ -235,7 +235,7 @@ export function localBookEntries(incoming) {
   const entries = [];
   for (const [id, value] of Object.entries(source)) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
-    entries.push(Object.prototype.hasOwnProperty.call(value, 'id') ? value : { ...value, id });
+    entries.push(Object.hasOwn(value, 'id') ? value : { ...value, id });
   }
   return entries;
 }
@@ -255,16 +255,10 @@ export function mergeLocalBooks(profile, incoming, requestAt) {
       if (meta.at <= existingAt) continue;
       // Older clients may omit optional fields: absence preserves the stored
       // value instead of clearing it (same contract as local updateMetadata).
-      if (
-        !Object.prototype.hasOwnProperty.call(meta, 'tags') &&
-        Object.prototype.hasOwnProperty.call(existing, 'tags')
-      ) {
+      if (!Object.hasOwn(meta, 'tags') && Object.hasOwn(existing, 'tags')) {
         meta.tags = existing.tags;
       }
-      if (
-        !Object.prototype.hasOwnProperty.call(meta, 'category') &&
-        Object.prototype.hasOwnProperty.call(existing, 'category')
-      ) {
+      if (!Object.hasOwn(meta, 'category') && Object.hasOwn(existing, 'category')) {
         meta.category = existing.category;
       }
       profile.localBooks.books[meta.id] = meta;

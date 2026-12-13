@@ -83,7 +83,7 @@ function buildDisplacementMap({ w, h, r, t, index = U_INDEX_CALIBRATED }) {
       const rx = factor * nx * dNorm;
       const ry = factor * ny * dNorm;
       const rz = -eta + factor * nz;
-      const depthH = Math.sqrt(Math.max(0, t * t - Math.pow(Math.max(0, t + sd), 2))) + 3.0 * t;
+      const depthH = Math.sqrt(Math.max(0, t * t - Math.max(0, t + sd) ** 2)) + 3.0 * t;
       const zSafe = Math.max(0.2, Math.abs(rz));
       // 向内采样（见文件头说明）
       let dx = -(rx * depthH) / zSafe;

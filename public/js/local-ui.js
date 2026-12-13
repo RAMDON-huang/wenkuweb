@@ -16,7 +16,6 @@
  *
  * 所有数据读写都走 local-db.js 的真实 IndexedDB；不写服务端公共库。
  */
-'use strict';
 
 import {
   localDB,

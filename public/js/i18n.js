@@ -9,9 +9,7 @@
  *
  * 词典数据在 /js/i18n-dict.js（由 re/sc/agent-c/build-dict.mjs 从 OpenCC 生成）。
  */
-(function () {
-  'use strict';
-
+(() => {
   if (window.wkI18n && window.wkI18n.__installed) return;
 
   var DICT = window.WK_I18N_DICT || null;
@@ -161,16 +159,11 @@
   var _converters = {};
 
   function makeConverter(lang) {
-    if (!DICT)
-      return function (text) {
-        return text;
-      };
+    if (!DICT) return (text) => text;
     if (_converters[lang]) return _converters[lang];
     var variant = lang === 'zh-TW' ? DICT.tw : lang === 'zh-HK' ? DICT.hk : null;
     if (!variant) {
-      _converters[lang] = function (text) {
-        return text;
-      };
+      _converters[lang] = (text) => text;
       return _converters[lang];
     }
     // stage1：常用字表 + 简繁词组（词组优先）
@@ -179,7 +172,7 @@
     var stage2 = buildTrie(
       charEntries(variant.variantChars).concat(parsePairs(variant.variantPhrases), parsePairs(variant.terms))
     );
-    var fn = function (text) {
+    var fn = (text) => {
       if (!text || !/[\u3400-\u9fff]/.test(text)) return text;
       return convertPass(convertPass(text, stage1), stage2);
     };
@@ -237,7 +230,7 @@
     );
     var t2sPairs = charEntries(CONTENT_T2S_CHARS).concat(parsePairs(CONTENT_T2S_PHRASES));
     var regions = {};
-    ['zh-TW', 'zh-HK'].forEach(function (lang) {
+    ['zh-TW', 'zh-HK'].forEach((lang) => {
       var variant = lang === 'zh-TW' ? DICT.tw : DICT.hk;
       if (!variant) return;
       regions[lang] = buildEqualTrie(
@@ -441,9 +434,7 @@
   // Toast：书名用《》包住、引文用「」包住，必须保持原样
   // 例外：「未分类」是界面固定词（分类删除确认里出现），仍按界面文案翻译
   function translateToast(text, lang) {
-    return protectQuotes(text, function (part) {
-      return convert(part, lang);
-    });
+    return protectQuotes(text, (part) => convert(part, lang));
   }
 
   // 筛选/屏蔽/分类抽屉里的 chip：状态类固定词照转，作者名与用户自定义标签保留原文
@@ -467,33 +458,23 @@
 
   var SPECIALS = [
     {
-      match: function (el) {
-        return el.closest && el.closest('#toast, .toast');
-      },
+      match: (el) => el.closest && el.closest('#toast, .toast'),
       fn: translateToast,
     },
     {
-      match: function (el) {
-        return el.closest && el.closest('.wk-modal, .wk-modal-backdrop');
-      },
+      match: (el) => el.closest && el.closest('.wk-modal, .wk-modal-backdrop'),
       fn: translateToast,
     },
     {
-      match: function (el) {
-        return el.id === 'synopsisText' || (el.closest && el.closest('#synopsisText'));
-      },
+      match: (el) => el.id === 'synopsisText' || (el.closest && el.closest('#synopsisText')),
       fn: translateSynopsis,
     },
     {
-      match: function (el) {
-        return /FocusMeta$/i.test(el.id || '');
-      },
+      match: (el) => /FocusMeta$/i.test(el.id || ''),
       fn: translateMeta,
     },
     {
-      match: function (el) {
-        return el.closest && el.closest('.grid-tile__sub');
-      },
+      match: (el) => el.closest && el.closest('.grid-tile__sub'),
       fn: translateMeta,
     },
   ];
@@ -640,7 +621,7 @@
     if (lang === 'zh-CN') return text;
     return String(text)
       .split(' · ')
-      .map(function (part) {
+      .map((part) => {
         var t = part.trim();
         if (bookTitles && bookTitles.size && bookTitles.has(t)) return part;
         return convert(part, lang);
@@ -676,7 +657,7 @@
       else seg.appendChild(hk);
     }
     // 三语并排：收窄内边距与字号，保证 360px 宽度下也不溢出（不改 CSS 文件）
-    seg.querySelectorAll('[data-lang]').forEach(function (b) {
+    seg.querySelectorAll('[data-lang]').forEach((b) => {
       b.style.flex = '1 1 0';
       b.style.minWidth = '0';
       b.style.padding = '0 4px';
@@ -685,7 +666,7 @@
       b.style.whiteSpace = 'nowrap';
     });
     var current = state.lang;
-    seg.querySelectorAll('[data-lang]').forEach(function (btn) {
+    seg.querySelectorAll('[data-lang]').forEach((btn) => {
       var wanted = LANG_LABELS[normalizeLang(btn.dataset.lang)];
       if (wanted && btn.textContent !== wanted) btn.textContent = wanted;
       btn.classList.toggle('is-active', normalizeLang(btn.dataset.lang) === current);
@@ -699,7 +680,7 @@
 
   function installTitleObserver() {
     if (headObserver || !window.MutationObserver) return;
-    headObserver = new MutationObserver(function () {
+    headObserver = new MutationObserver(() => {
       translateDocumentTitle();
     });
     headObserver.observe(document.head || document.documentElement, {
@@ -810,10 +791,8 @@
       Object.defineProperty(window, 'wkToast', {
         configurable: true,
         enumerable: true,
-        get: function () {
-          return current;
-        },
-        set: function (fn) {
+        get: () => current,
+        set: (fn) => {
           current = wrapToastFn(fn);
         },
       });
@@ -853,9 +832,7 @@
       setLang(value);
     },
     setLang: setLang,
-    t: function (text) {
-      return convert(text, state.lang);
-    },
+    t: (text) => convert(text, state.lang),
     convert: convert,
     // P4 正文等长转换：书签/划线/听书 UTF-16 偏移零漂移。
     convertContent: convertContent,
@@ -864,7 +841,7 @@
     refresh: refresh,
     supportedLangs: ['zh-CN', 'zh-TW', 'zh-HK'],
     normalize: normalizeLang,
-    __contentDebug: function () {
+    __contentDebug: () => {
       var tables = contentTablesReady();
       if (!tables) return { ready: false, dict: !!DICT, s2t: false, t2s: false, regions: [], cache: contentCache.size };
       return {
@@ -888,12 +865,10 @@
     if (bookTitlesLoaded || !window.fetch) return;
     bookTitlesLoaded = true;
     fetch('/api/library', { cache: 'no-store' })
-      .then(function (res) {
-        return res.ok ? res.json() : null;
-      })
-      .then(function (data) {
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
         var set = new Set();
-        ((data && data.books) || []).forEach(function (b) {
+        ((data && data.books) || []).forEach((b) => {
           if (b && b.title) set.add(String(b.title).trim());
           if (b && b.author) set.add(String(b.author).trim());
         });
@@ -902,7 +877,7 @@
           translateAll(); // 名单到齐后补一次，兜底已被翻译的书名
         }
       })
-      .catch(function () {});
+      .catch(() => {});
   }
 
   function init() {
@@ -914,14 +889,14 @@
     loadUserContentIndex();
     translateAll();
     // #appLangSeg 用事件委托，不依赖 pages.js 自己的处理器
-    document.addEventListener('click', function (event) {
+    document.addEventListener('click', (event) => {
       var target = event.target;
       var btn = target && target.closest ? target.closest('#appLangSeg [data-lang]') : null;
       if (!btn) return;
       setLang(btn.dataset.lang);
     });
     // 其它标签页 / 其它入口改了 localStorage 时同步
-    window.addEventListener('storage', function (event) {
+    window.addEventListener('storage', (event) => {
       if (event.key !== PREF_KEY) return;
       var next = storedLang();
       if (next !== state.lang) setLang(next, { persist: false });
@@ -942,7 +917,7 @@
     // 生产环境只需要引入 i18n.js；词典若尚未加载则自行补一枚 <script>
     var dictScript = document.createElement('script');
     dictScript.src = '/js/i18n-dict.js';
-    dictScript.onload = function () {
+    dictScript.onload = () => {
       DICT = window.WK_I18N_DICT || null;
       if (init.done) translateAll();
       else boot();

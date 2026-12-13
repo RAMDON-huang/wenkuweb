@@ -773,7 +773,7 @@ export function getTouchSnapshot(orientation = 'portrait') {
  */
 function migrateLegacyTouch(s) {
   let changed = false;
-  if (Object.prototype.hasOwnProperty.call(s, 'taps')) {
+  if (Object.hasOwn(s, 'taps')) {
     if (Array.isArray(s.taps) && s.taps.length) {
       const map = getTouchMap();
       s.taps.forEach((tap) => {

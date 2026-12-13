@@ -1038,7 +1038,7 @@ async function resolveMdictDefinition(reader, word) {
     if (index < 0) throw new Error('MDX 词条指向的内容不存在');
     const offset = readMdictOffset(reader, index);
     const bytes = await readMdictRecord(reader, offset, MAX_DEFINITION_BYTES);
-    let raw = new TextDecoder(reader.descriptor.encoding, { fatal: false }).decode(bytes).trim();
+    const raw = new TextDecoder(reader.descriptor.encoding, { fatal: false }).decode(bytes).trim();
     if (!raw.startsWith('@@@LINK=')) return { word: current, raw };
     current = raw.slice(8).trim();
     if (!current) throw new Error('MDX @@@LINK 目标为空');

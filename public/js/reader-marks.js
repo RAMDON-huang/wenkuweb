@@ -20,14 +20,11 @@
  * 样式：4 种标记（underline 1.3px / highlight α=.22|.28 / outline 档案折角框 / none）
  *       × 6 种配色（原色、琥珀、薄荷、湖蓝、蔷薇、紫藤；暗色与白 20% 混合）。
  */
-(function (root, factory) {
-  'use strict';
+((root, factory) => {
   var api = factory(root || {});
   if (typeof module === 'object' && module && module.exports) module.exports = api;
   if (root) root.wkReaderMarks = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
-  'use strict';
-
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
   /* ==========================================================================
      常量：标记样式 / 配色 / 上限
      ========================================================================== */
@@ -58,11 +55,11 @@
   ]);
 
   var STYLE_BY_ID = Object.create(null);
-  MARK_STYLES.forEach(function (style) {
+  MARK_STYLES.forEach((style) => {
     STYLE_BY_ID[style.id] = style;
   });
   var COLOR_BY_ID = Object.create(null);
-  MARK_COLORS.forEach(function (color) {
+  MARK_COLORS.forEach((color) => {
     COLOR_BY_ID[color.id] = color;
   });
 
@@ -270,7 +267,7 @@
     var seg = segmenter('zh', 'sentence');
     if (seg) {
       try {
-        iteratorToArray(seg.segment(text)).forEach(function (part) {
+        iteratorToArray(seg.segment(text)).forEach((part) => {
           var body = part.segment;
           var start = part.index;
           while (start < part.index + body.length && !text[start].trim()) start += 1;
@@ -409,7 +406,7 @@
     if (seg && !options.forceFallback) {
       try {
         var out = [];
-        iteratorToArray(seg.segment(text)).forEach(function (part) {
+        iteratorToArray(seg.segment(text)).forEach((part) => {
           var value = part.segment;
           if (!value || !value.trim()) return;
           if (part.isWordLike === false || !isWordish(value)) return;
@@ -509,17 +506,9 @@
     if (!Array.isArray(ranges) || !ranges.length) return [];
     if (ranges.length > MAX_RANGES) throw new Error('划线位置数量超过上限');
     var chapterOrder = options.chapterOrder ? Array.from(options.chapterOrder) : null;
-    var index = chapterOrder
-      ? new Map(
-          chapterOrder.map(function (id, i) {
-            return [id, i];
-          })
-        )
-      : null;
-    var normalized = ranges.map(function (raw) {
-      return normalizeRange(raw, options.contentRevision);
-    });
-    normalized.sort(function (a, b) {
+    var index = chapterOrder ? new Map(chapterOrder.map((id, i) => [id, i])) : null;
+    var normalized = ranges.map((raw) => normalizeRange(raw, options.contentRevision));
+    normalized.sort((a, b) => {
       var chapter = index
         ? (index.get(a.chapterId) == null ? -1 : index.get(a.chapterId)) -
           (index.get(b.chapterId) == null ? -1 : index.get(b.chapterId))
@@ -528,7 +517,7 @@
       return compareRanges(a, b);
     });
     var merged = [];
-    normalized.forEach(function (range) {
+    normalized.forEach((range) => {
       var last = merged[merged.length - 1];
       if (
         !last ||
@@ -568,11 +557,7 @@
   function splitRangeByParagraph(range, paragraphLengths) {
     var out = [];
     if (!isValidRange(range)) return out;
-    var lengths =
-      paragraphLengths ||
-      function () {
-        return Infinity;
-      };
+    var lengths = paragraphLengths || (() => Infinity);
     function lengthOf(p) {
       if (typeof lengths === 'function') return lengths(p);
       if (Array.isArray(lengths)) return Number(lengths[p]);
@@ -600,7 +585,7 @@
   function mergeAdjacentRanges(ranges, paragraphLengths) {
     var list = canonicalRanges(ranges);
     var merged = [];
-    list.forEach(function (range) {
+    list.forEach((range) => {
       var last = merged[merged.length - 1];
       var adjacent =
         last &&
@@ -625,7 +610,7 @@
   function rangeQuote(ranges, paragraphText) {
     var parts = [];
     var size = 0;
-    canonicalRanges(ranges).forEach(function (range) {
+    canonicalRanges(ranges).forEach((range) => {
       for (var p = range.startParagraph; p <= range.endParagraph; p += 1) {
         var text = String(paragraphText(range.chapterId, p) == null ? '' : paragraphText(range.chapterId, p));
         if (!text) continue;
@@ -644,7 +629,7 @@
   }
 
   function encodeRanges(ranges) {
-    return canonicalRanges(ranges).map(function (range) {
+    return canonicalRanges(ranges).map((range) => {
       var out = {
         chapterId: range.chapterId,
         startParagraph: range.startParagraph,
@@ -685,9 +670,7 @@
     if (value.length === 3)
       value = value
         .split('')
-        .map(function (c) {
-          return c + c;
-        })
+        .map((c) => c + c)
         .join('');
     if (!/^[0-9a-fA-F]{6}$/.test(value)) return null;
     return {
@@ -778,7 +761,7 @@
       if (tail.indexOf(EPUB_IMAGE_SUFFIX) !== 0 || tail.slice(-3) !== '-->') return null;
       layout = {};
       var body = tail.slice(EPUB_IMAGE_SUFFIX.length, tail.length - 3);
-      body.split(';').forEach(function (part) {
+      body.split(';').forEach((part) => {
         var pair = part.split('=');
         if (pair.length === 2) layout[pair[0]] = pair[1];
       });
@@ -847,7 +830,7 @@
     var known = options.known || {};
     function paragraphsOf(chapterIndex, chapter) {
       if (known && typeof known.get === 'function') return known.get(chapterIndex);
-      if (known && Object.prototype.hasOwnProperty.call(known, chapterIndex)) return known[chapterIndex];
+      if (known && Object.hasOwn(known, chapterIndex)) return known[chapterIndex];
       if (chapter && Array.isArray(chapter.paragraphs)) return chapter.paragraphs;
       return null;
     }
@@ -873,13 +856,13 @@
       }
     }
     // 独立插图章节优先载入；其余按章节顺序。
-    pending.sort(function (a, b) {
+    pending.sort((a, b) => {
       var pa = ILLUSTRATION_CHAPTER_RE.test(String(chapters[a].title || '')) ? 0 : 1;
       var pb = ILLUSTRATION_CHAPTER_RE.test(String(chapters[b].title || '')) ? 0 : 1;
       return pa !== pb ? pa - pb : a - b;
     });
     var seen = new Set();
-    images = images.filter(function (item) {
+    images = images.filter((item) => {
       if (seen.has(item.url)) return false;
       seen.add(item.url);
       return true;
@@ -887,9 +870,7 @@
     return {
       volume: { title: volumeTitle || '', start: start, end: end },
       images: images,
-      urls: images.map(function (item) {
-        return item.url;
-      }),
+      urls: images.map((item) => item.url),
       pending: pending,
       failed: failed,
       loading: pending.length > 0,
@@ -1056,7 +1037,7 @@
   ]);
 
   var THEME_BY_ID = Object.create(null);
-  THEME_LAYOUTS.forEach(function (theme) {
+  THEME_LAYOUTS.forEach((theme) => {
     THEME_BY_ID[theme.id] = theme;
   });
 
@@ -1250,7 +1231,7 @@
       '@media (prefers-reduced-motion:reduce){.wkrm-toast{transition:none}}',
     ];
     // CSS Custom Highlight 语法：每套样式×配色一条（暗色下重算墨色）。
-    MARK_COLORS.forEach(function (color) {
+    MARK_COLORS.forEach((color) => {
       var ink = markInk(color.id, dark);
       var tint = markTint(color.id, dark);
       rules.push(
@@ -1294,7 +1275,7 @@
     el.textContent = message;
     el.classList.add('is-open');
     clearTimeout(el.__wkrmTimer);
-    el.__wkrmTimer = setTimeout(function () {
+    el.__wkrmTimer = setTimeout(() => {
       el.classList.remove('is-open');
     }, 2200);
   }
@@ -1336,9 +1317,7 @@
   function blockText(block) {
     if (!block) return '';
     return textNodesOf(block)
-      .map(function (node) {
-        return node.nodeValue;
-      })
+      .map((node) => node.nodeValue)
       .join('');
   }
 
@@ -1388,7 +1367,7 @@
 
   function paragraphLengthsFor(range) {
     var chapterId = range && range.chapterId != null ? toInt(range.chapterId, currentChapterId()) : currentChapterId();
-    return function (paragraph) {
+    return (paragraph) => {
       var block = paragraphBlockFor(chapterId, paragraph);
       if (block) return blockText(block).length;
       return Math.max(range.endOffset, 1);
@@ -1404,7 +1383,7 @@
     var list = runtime.activeChapters;
     if (!Array.isArray(list) || !list.length) return null;
     var set = new Set();
-    list.forEach(function (id) {
+    list.forEach((id) => {
       var n = toInt(id, 0);
       if (n > 0) set.add(n);
     });
@@ -1423,13 +1402,7 @@
       return apiState();
     }
     var list = Array.isArray(chapterIds) ? chapterIds : [chapterIds];
-    runtime.activeChapters = list
-      .map(function (id) {
-        return toInt(id, 0);
-      })
-      .filter(function (id) {
-        return id > 0;
-      });
+    runtime.activeChapters = list.map((id) => toInt(id, 0)).filter((id) => id > 0);
     return apiState();
   }
 
@@ -1596,12 +1569,12 @@
     menu.setAttribute('role', 'toolbar');
     menu.setAttribute('aria-label', '选区操作');
     var buttons = options.actionsList || MENU_ACTIONS;
-    buttons.forEach(function (item) {
+    buttons.forEach((item) => {
       var button = d.createElement('button');
       button.type = 'button';
       button.dataset.wkrmAct = item.id;
       button.textContent = item.label;
-      button.addEventListener('click', function (event) {
+      button.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
         closeMenu();
@@ -1662,10 +1635,10 @@
     var value = String(text == null ? '' : text);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(value).then(
-        function () {
+        () => {
           toast('已复制选句');
         },
-        function () {
+        () => {
           fallbackCopy(value);
         }
       );
@@ -1701,7 +1674,7 @@
 
   function clearHighlightRegistry() {
     if (typeof CSS === 'undefined' || !CSS.highlights) return;
-    runtime.highlightNames.forEach(function (name) {
+    runtime.highlightNames.forEach((name) => {
       try {
         CSS.highlights.delete(name);
       } catch (err) {
@@ -1769,16 +1742,16 @@
     var viewW = d.documentElement?.clientWidth || window.innerWidth || 0;
     var viewH = d.documentElement?.clientHeight || window.innerHeight || 0;
     var marks = runtime.marks.slice();
-    marks.forEach(function (raw) {
+    marks.forEach((raw) => {
       var mark = displayMark(raw);
       if (!mark) return;
       if (mark.style === 'none') return;
       var styleInfo = markStyleCss(mark.style, mark.color, dark);
-      mark.ranges.forEach(function (range) {
+      mark.ranges.forEach((range) => {
         if (!isValidRange(range)) return;
         var lengths = paragraphLengthsFor(range);
         var split = splitRangeByParagraph(range, lengths);
-        split.forEach(function (piece) {
+        split.forEach((piece) => {
           if (!chapterVisible(piece.chapterId)) return;
           var block = paragraphBlockFor(piece.chapterId, piece.startParagraph);
           if (!block) return;
@@ -1842,7 +1815,7 @@
       });
     });
     if (registry) {
-      registry.forEach(function (highlight, name) {
+      registry.forEach((highlight, name) => {
         try {
           CSS.highlights.set(name, highlight);
           runtime.highlightNames.push(name);
@@ -1869,13 +1842,8 @@
 
   function scheduleRender() {
     if (runtime.raf) return;
-    var raf =
-      typeof requestAnimationFrame === 'function'
-        ? requestAnimationFrame
-        : function (fn) {
-            return setTimeout(fn, 16);
-          };
-    runtime.raf = raf(function () {
+    var raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+    runtime.raf = raf(() => {
       runtime.raf = 0;
       try {
         render();
@@ -1937,29 +1905,29 @@
     if (!d) return;
     runtime.installed = true;
     runtime.bound = {};
-    runtime.bound.scroll = function () {
+    runtime.bound.scroll = () => {
       scheduleRender();
     };
-    runtime.bound.resize = function () {
+    runtime.bound.resize = () => {
       resizeOverlay();
     };
     window.addEventListener('scroll', runtime.bound.scroll, true);
     window.addEventListener('resize', runtime.bound.resize, { passive: true });
     if (window.visualViewport) {
-      runtime.bound.visual = function () {
+      runtime.bound.visual = () => {
         scheduleRender();
       };
       window.visualViewport.addEventListener('scroll', runtime.bound.visual);
       window.visualViewport.addEventListener('resize', runtime.bound.visual);
     }
-    runtime.bound.lang = function () {
+    runtime.bound.lang = () => {
       runtime.themeDark = themeIsDark();
       ensureStyle();
       scheduleRender();
     };
     d.addEventListener('wk:lang-change', runtime.bound.lang);
     if (window.MutationObserver) {
-      runtime.observer = new MutationObserver(function () {
+      runtime.observer = new MutationObserver(() => {
         if (themeIsDark() !== runtime.themeDark) {
           runtime.themeDark = themeIsDark();
           ensureStyle();
@@ -2001,7 +1969,7 @@
 
   function normalizeMarkList(marks) {
     if (!Array.isArray(marks)) return [];
-    return marks.map(function (mark, index) {
+    return marks.map((mark, index) => {
       if (!mark || typeof mark !== 'object') throw new Error('批注格式有误');
       var ranges = decodeRanges(mark.ranges || mark.underlineRanges || []);
       if (!ranges.length) throw new Error('批注缺少原文范围');
@@ -2045,9 +2013,7 @@
   function removeMark(id) {
     var value = String(id || '');
     var before = runtime.marks.length;
-    runtime.marks = runtime.marks.filter(function (mark) {
-      return String(mark.id) !== value;
-    });
+    runtime.marks = runtime.marks.filter((mark) => String(mark.id) !== value);
     render();
     return runtime.marks.length !== before;
   }
@@ -2121,7 +2087,7 @@
     if (initial && initial.end > initial.start) {
       selected = { start: clamp(initial.start, 0, text.length), end: clamp(initial.end, 0, text.length) };
     }
-    return new Promise(function (resolve) {
+    return new Promise((resolve) => {
       var mask = createEl('div', 'wkrm-mask');
       var panel = createEl('section', 'wkrm-panel');
       panel.setAttribute('role', 'dialog');
@@ -2210,7 +2176,7 @@
           return;
         }
         var fragment = d.createDocumentFragment();
-        tokens.forEach(function (token) {
+        tokens.forEach((token) => {
           var button = createEl(
             'button',
             'wkrm-token',
@@ -2219,7 +2185,7 @@
           button.type = 'button';
           button.dataset.start = String(token.start);
           button.dataset.end = String(token.end);
-          button.addEventListener('click', function () {
+          button.addEventListener('click', () => {
             if (myGeneration !== generation) return;
             if (extendBtn.classList.contains('is-on') && anchor) {
               selected = {
@@ -2242,7 +2208,7 @@
       }
 
       function markTokens() {
-        tokenEls.forEach(function (el) {
+        tokenEls.forEach((el) => {
           var start = Number(el.dataset.start),
             end = Number(el.dataset.end);
           var on = !!selected && start < selected.end && end > selected.start;
@@ -2260,38 +2226,38 @@
         renderTokens();
       }
 
-      wordBtn.addEventListener('click', function () {
+      wordBtn.addEventListener('click', () => {
         setUnit('word');
       });
-      charBtn.addEventListener('click', function () {
+      charBtn.addEventListener('click', () => {
         setUnit('char');
       });
-      extendBtn.addEventListener('click', function () {
+      extendBtn.addEventListener('click', () => {
         var on = !extendBtn.classList.contains('is-on');
         extendBtn.classList.toggle('is-on', on);
         anchor = on && selected ? { start: selected.start, end: selected.end } : null;
       });
-      confirm.addEventListener('click', function () {
+      confirm.addEventListener('click', () => {
         if (!selected || selected.end <= selected.start) return;
         var result = { start: selected.start, end: selected.end, text: selectionText() };
         cleanup();
         resolve(result);
       });
-      cancel.addEventListener('click', function () {
+      cancel.addEventListener('click', () => {
         cleanup();
         resolve(null);
       });
-      close.addEventListener('click', function () {
+      close.addEventListener('click', () => {
         cleanup();
         resolve(null);
       });
-      mask.addEventListener('click', function (event) {
+      mask.addEventListener('click', (event) => {
         if (event.target === mask) {
           cleanup();
           resolve(null);
         }
       });
-      var onKey = function (event) {
+      var onKey = (event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
           cleanup();
@@ -2308,7 +2274,7 @@
       charBtn.classList.toggle('is-on', unit === 'char');
       renderTokens();
       updatePreview();
-      setTimeout(function () {
+      setTimeout(() => {
         try {
           scroller.querySelector('.wkrm-token')?.focus({ preventScroll: true });
         } catch (err) {}
@@ -2341,17 +2307,13 @@
       0,
       Math.min.apply(
         null,
-        list.map(function (r) {
-          return r.startParagraph;
-        })
+        list.map((r) => r.startParagraph)
       ) - 1
     );
     var endP =
       Math.max.apply(
         null,
-        list.map(function (r) {
-          return r.endParagraph;
-        })
+        list.map((r) => r.endParagraph)
       ) + 1;
     var segments = [];
     var parts = [];
@@ -2382,8 +2344,8 @@
     var joined = parts.join('');
     var initialRange = null;
     var selected = [];
-    list.forEach(function (range) {
-      segments.forEach(function (segment) {
+    list.forEach((range) => {
+      segments.forEach((segment) => {
         if (segment.chapterId !== range.chapterId) return;
         if (segment.paragraph < range.startParagraph || segment.paragraph > range.endParagraph) return;
         var lo = segment.paragraph === range.startParagraph ? range.startOffset : 0;
@@ -2400,15 +2362,11 @@
       initialRange = {
         start: Math.min.apply(
           null,
-          selected.map(function (r) {
-            return r.start;
-          })
+          selected.map((r) => r.start)
         ),
         end: Math.max.apply(
           null,
-          selected.map(function (r) {
-            return r.end;
-          })
+          selected.map((r) => r.end)
         ),
       };
     }
@@ -2425,7 +2383,7 @@
   function applyProjection(projection, picked) {
     if (!picked || picked.end <= picked.start) throw new Error('请选择需要标记的原文');
     var pickedRanges = [];
-    projection.segments.forEach(function (segment) {
+    projection.segments.forEach((segment) => {
       var lo = Math.max(picked.start, segment.textStart);
       var hi = Math.min(picked.end, segment.textEnd);
       if (hi <= lo) return;
@@ -2442,9 +2400,10 @@
       });
     });
     if (!pickedRanges.length) throw new Error('段落分隔不属于原文选区，请选择文字');
-    var merged = mergeAdjacentRanges(pickedRanges, function (paragraph) {
-      return paragraphTextForQuote(projection.chapterId, paragraph).length;
-    });
+    var merged = mergeAdjacentRanges(
+      pickedRanges,
+      (paragraph) => paragraphTextForQuote(projection.chapterId, paragraph).length
+    );
     return canonicalRanges(merged);
   }
 
@@ -2471,7 +2430,7 @@
     var dirty = false;
     var saving = false;
     var closed = false;
-    return new Promise(function (resolve) {
+    return new Promise((resolve) => {
       var mask = createEl('div', 'wkrm-mask');
       var panel = createEl('section', 'wkrm-panel');
       panel.setAttribute('role', 'dialog');
@@ -2550,7 +2509,7 @@
       mask.appendChild(panel);
       d.body.appendChild(mask);
       editorRuntime.active = true;
-      editorRuntime.cleanup = function () {
+      editorRuntime.cleanup = () => {
         if (mask.parentNode) mask.parentNode.removeChild(mask);
         d.removeEventListener('keydown', onKey, true);
       };
@@ -2562,7 +2521,7 @@
 
       function renderStyles() {
         styleRow.textContent = '';
-        ['none', 'underline', 'highlight', 'outline'].forEach(function (id) {
+        ['none', 'underline', 'highlight', 'outline'].forEach((id) => {
           var info = STYLE_BY_ID[id];
           if (!info) return;
           var button = createEl('button', 'wkrm-chip', info.label);
@@ -2570,7 +2529,7 @@
           button.dataset.style = id;
           button.classList.toggle('is-on', id === style);
           button.setAttribute('aria-pressed', String(id === style));
-          button.addEventListener('click', function () {
+          button.addEventListener('click', () => {
             style = id;
             setDirty(true);
             renderStyles();
@@ -2581,7 +2540,7 @@
 
       function renderColors() {
         colorRow.textContent = '';
-        MARK_COLORS.forEach(function (info) {
+        MARK_COLORS.forEach((info) => {
           var button = createEl('button', 'wkrm-chip');
           button.type = 'button';
           button.dataset.color = info.id;
@@ -2591,7 +2550,7 @@
           button.appendChild(d.createTextNode(info.label));
           button.classList.toggle('is-on', info.id === color);
           button.setAttribute('aria-pressed', String(info.id === color));
-          button.addEventListener('click', function () {
+          button.addEventListener('click', () => {
             color = info.id;
             setDirty(true);
             renderColors();
@@ -2665,7 +2624,7 @@
         if (!deleteBtn.dataset.confirm) {
           deleteBtn.dataset.confirm = '1';
           deleteBtn.textContent = '确认删除？';
-          setTimeout(function () {
+          setTimeout(() => {
             if (deleteBtn && deleteBtn.dataset.confirm) {
               deleteBtn.textContent = '删除';
               delete deleteBtn.dataset.confirm;
@@ -2705,7 +2664,7 @@
         resolve(value);
       }
 
-      var onKey = function (event) {
+      var onKey = (event) => {
         if (event.key === 'Escape' && !confirmBar.hidden) {
           event.preventDefault();
           confirmBar.hidden = true;
@@ -2718,27 +2677,27 @@
       };
       d.addEventListener('keydown', onKey, true);
       close.addEventListener('click', requestClose);
-      discard.addEventListener('click', function () {
+      discard.addEventListener('click', () => {
         confirmBar.hidden = true;
         finish(null);
       });
-      keepEditing.addEventListener('click', function () {
+      keepEditing.addEventListener('click', () => {
         confirmBar.hidden = true;
       });
       save.addEventListener('click', doSave);
       if (deleteBtn) deleteBtn.addEventListener('click', doDelete);
       adjust.addEventListener('click', adjustRange);
-      noteEl.addEventListener('input', function () {
+      noteEl.addEventListener('input', () => {
         setDirty(true);
         updateNoteCount();
       });
-      mask.addEventListener('click', function (event) {
+      mask.addEventListener('click', (event) => {
         if (event.target === mask) requestClose();
       });
       renderStyles();
       renderColors();
       updateNoteCount();
-      setTimeout(function () {
+      setTimeout(() => {
         try {
           noteEl.focus({ preventScroll: true });
         } catch (err) {}
@@ -2772,7 +2731,7 @@
     }
     flow.addEventListener(
       'pointerdown',
-      function (event) {
+      (event) => {
         if (event.button != null && event.button > 0) return;
         if (!eligible(event.target)) return;
         clearTimer();
@@ -2780,12 +2739,12 @@
         var x = event.clientX,
           y = event.clientY;
         start = { x: x, y: y };
-        timer = setTimeout(function () {
+        timer = setTimeout(() => {
           timer = 0;
           if (!start) return;
           runtime.longPressFired = true;
           // 等选区更新后扩展到整句。
-          setTimeout(function () {
+          setTimeout(() => {
             if (!runtime.longPressFired) return;
             var sentence = selectSentenceFromSelection();
             if (!sentence) return;
@@ -2798,30 +2757,30 @@
     );
     flow.addEventListener(
       'pointermove',
-      function (event) {
+      (event) => {
         if (!start) return;
         movement = Math.max(movement, Math.abs(event.clientX - start.x) + Math.abs(event.clientY - start.y));
         if (movement > 12) clearTimer();
       },
       { passive: true }
     );
-    var release = function () {
+    var release = () => {
       clearTimer();
       start = null;
-      setTimeout(function () {
+      setTimeout(() => {
         runtime.longPressFired = false;
       }, 60);
     };
     flow.addEventListener('pointerup', release, { passive: true });
     flow.addEventListener('pointercancel', release, { passive: true });
     // P0-05：双击完全归 wkTTS（tts.js 的 capture dblclick）；选句菜单只由长按 / 原生拖选唤起。
-    var onSelection = function () {
+    var onSelection = () => {
       if (!runtime.longPressFired) return;
       var selection = captureSelection();
       if (selection) showSelectionMenu(selection);
     };
     d.addEventListener('selectionchange', onSelection);
-    runtime.assistCleanup = function () {
+    runtime.assistCleanup = () => {
       d.removeEventListener('selectionchange', onSelection);
       clearTimer();
     };

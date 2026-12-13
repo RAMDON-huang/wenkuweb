@@ -23,7 +23,6 @@
  *   localDB.metadataSnapshot() / syncMetadataCache() / applyRemoteMetadata(list)
  *   mergeLocalBookMetadata(localList, remoteList)  // 纯函数，Node 可直接测试
  */
-'use strict';
 
 /* ------------------------------------------------------------------ */
 /* 常量与工具                                                          */
@@ -1545,7 +1544,7 @@ export class LocalBookDB extends EventTarget {
     if (!book) throw new Error('本地书籍不存在');
     const file = await this.getFile(id);
     const cover = await this.getCoverMaybe(id);
-    let freed = Number(file?.size || 0) + Number(cover?.blob?.size || 0);
+    const freed = Number(file?.size || 0) + Number(cover?.blob?.size || 0);
     this._revokeCover(id);
     this._epubArchives.delete(String(id));
     const db = await this.open();

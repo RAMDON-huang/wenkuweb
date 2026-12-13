@@ -36,7 +36,7 @@ export async function createProfileService({ dataDir, secret }) {
   const profilesFile = path.join(profilesDir, 'profiles.json');
   await fsp.mkdir(profilesDir, { recursive: true });
 
-  let state = { profiles: {}, codes: {}, retiredCodes: {} };
+  const state = { profiles: {}, codes: {}, retiredCodes: {} };
   try {
     const raw = JSON.parse(await fsp.readFile(profilesFile, 'utf8'));
     if (raw && typeof raw === 'object' && raw.profiles && typeof raw.profiles === 'object') {

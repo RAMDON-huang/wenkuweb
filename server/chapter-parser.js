@@ -480,7 +480,7 @@ async function extractChapterBlocks(html, { bookId, chDir, getEntry, assetsDir, 
 
 /** 仅保留安全内联排版标签（ruby/rt/rb/rp/em/strong/b/i/u/sup/sub/br/span/a），剥离事件与危险属性。 */
 function sanitizeInlineHtml(html) {
-  let out = String(html || '')
+  const out = String(html || '')
     .replace(/<(\/?)([a-z0-9]+)\b([^>]*)>/gi, (m, slash, tag, attrs) => {
       const t = tag.toLowerCase();
       const allowed = new Set([

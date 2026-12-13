@@ -53,11 +53,11 @@ export function cubicBezier(x1, y1, x2, y2) {
   };
 }
 
-export const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-export const easeInCubic = (t) => Math.pow(clamp(t, 0, 1), 3);
+export const easeOutCubic = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
+export const easeInCubic = (t) => clamp(t, 0, 1) ** 3;
 export const easeInOutCubic = (t) => {
   const x = clamp(t, 0, 1);
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
 };
 
 export const NovelMotion = {

@@ -4,17 +4,7 @@
     "enabled": false
   },
   "files": {
-    "includes": [
-      "**/*.js",
-      "**/*.mjs",
-      "!public/vendor/**",
-      "!node_modules/**",
-      "!data/**",
-      "!seed/**",
-      "!samples/**",
-      "!re/**",
-      "!dist/**"
-    ]
+    "includes": ["**/*.js", "**/*.mjs", "!public/vendor", "!node_modules", "!data", "!seed", "!samples", "!re", "!dist"]
   },
   "formatter": {
     "enabled": true,
@@ -37,7 +27,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "none",
+      "preset": "recommended",
       "correctness": {
         "noConstAssign": "error",
         "noGlobalObjectCalls": "error",
@@ -49,11 +39,14 @@
         "noUnreachableSuper": "error",
         "noUnusedLabels": "error",
         "noUnusedImports": "warn",
-        "noUnusedVariables": "warn"
+        "noUnusedVariables": "warn",
+        "noInnerDeclarations": "warn"
       },
       "suspicious": {
+        "noAssignInExpressions": "warn",
         "noCatchAssign": "error",
         "noClassAssign": "error",
+        "noControlCharactersInRegex": "warn",
         "noDuplicateCase": "error",
         "noDuplicateClassMembers": "error",
         "noDuplicateObjectKeys": "error",
@@ -61,7 +54,8 @@
         "noFunctionAssign": "error",
         "noImportAssign": "error",
         "noRedeclare": "error",
-        "noShadowRestrictedNames": "error"
+        "noShadowRestrictedNames": "error",
+        "useIterableCallbackReturn": "warn"
       }
     }
   }

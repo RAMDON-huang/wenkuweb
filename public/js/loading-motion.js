@@ -113,7 +113,7 @@ html { overscroll-behavior-y: contain; }
 /** 交接运行记录（验收/调试读取真实 boxes 数与帧时长）。 */
 export const handoffState = { runs: [], last: null, titleSkeleton: null, cancelled: false };
 
-let activeHandoff = null;
+const activeHandoff = null;
 
 /** 从舞台 DOM 读取真实书盒槽位（in-view 的 .bk 已由 layoutBooksInStage 写入 dataset.x/y）。 */
 export function collectStageBoxes(stage) {
@@ -357,7 +357,7 @@ export function inkStartFor(lane) {
 export function inkProgressFor(lane, entranceP) {
   const start = inkStartFor(lane);
   const u = clamp((entranceP - start) / SHELF_MOTION.INK_SPAN, 0, 1);
-  return 1 - Math.pow(1 - u, 3);
+  return 1 - (1 - u) ** 3;
 }
 
 /**

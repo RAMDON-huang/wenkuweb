@@ -35,7 +35,7 @@ function cleanCodes(list) {
 
 export async function createSiteConfig({ dataDir, secret, auth, profileStore }) {
   const file = path.join(dataDir, 'site-config.json');
-  let state = {
+  const state = {
     inviteGateEnabled: false,
     inviteCodes: [randomInviteCode()],
     updatedAt: Date.now(),

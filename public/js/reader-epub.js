@@ -160,7 +160,7 @@ const ALLOWED_PSEUDO =
   /:((first|last|only)-child|nth-child\([^)]*\)|nth-of-type\([^)]*\)|first-of-type|last-of-type|not\([^)]*\)|root)/gi;
 
 function selectorSpecificity(selector) {
-  let s = selector.replace(ALLOWED_PSEUDO, '');
+  const s = selector.replace(ALLOWED_PSEUDO, '');
   let ids = 0;
   let classes = 0;
   let tags = 0;

@@ -15,7 +15,7 @@ const LOG_TYPE_LABEL = { import: '录入', scan: '扫描', inspect: '巡检', de
 
 let activeTab = 'overview';
 let allBooks = [];
-let selectedBookIds = new Set();
+const selectedBookIds = new Set();
 let booksViewMode = 'flat'; // 'flat' | 'grouped'
 let pendingUploadFiles = [];
 let allInspectSeries = [];

@@ -207,35 +207,35 @@ export function normalizeBookPatch(body, options = {}) {
   if (!Object.keys(body).length) throw new LocalBookError('没有需要修改的字段');
 
   const fields = {};
-  if (Object.prototype.hasOwnProperty.call(body, 'title')) {
+  if (Object.hasOwn(body, 'title')) {
     if (typeof body.title !== 'string') throw new LocalBookError('title 必须是字符串');
     const title = stripControls(body.title).replace(/\s+/g, ' ').trim();
     const length = charLength(title);
     if (length < 1 || length > titleMax) throw new LocalBookError(`书名需为 1–${titleMax} 个字符`);
     fields.title = cleanBookTitle(title, '未命名书籍', titleMax);
   }
-  if (Object.prototype.hasOwnProperty.call(body, 'author')) {
+  if (Object.hasOwn(body, 'author')) {
     if (typeof body.author !== 'string') throw new LocalBookError('author 必须是字符串');
     const author = stripControls(body.author).replace(/\s+/g, ' ').trim();
     if (charLength(author) > authorMax) throw new LocalBookError(`作者最长 ${authorMax} 个字符`);
     fields.author = author || emptyAuthor || '';
   }
-  if (Object.prototype.hasOwnProperty.call(body, 'tags')) {
+  if (Object.hasOwn(body, 'tags')) {
     fields.tags = normalizeBookTags(body.tags);
   }
-  if (Object.prototype.hasOwnProperty.call(body, 'summary')) {
+  if (Object.hasOwn(body, 'summary')) {
     if (typeof body.summary !== 'string') throw new LocalBookError('summary 必须是字符串');
     const summary = stripControls(body.summary, { keepNewlines: true }).replace(/\r\n?/g, '\n').trim();
     if (charLength(summary) > summaryMax) throw new LocalBookError(`简介最长 ${summaryMax} 个字符`);
     fields.summary = summary;
   }
-  if (Object.prototype.hasOwnProperty.call(body, 'category')) {
+  if (Object.hasOwn(body, 'category')) {
     if (typeof body.category !== 'string') throw new LocalBookError('category 必须是字符串');
     const category = stripControls(body.category).replace(/\s+/g, ' ').trim();
     if (charLength(category) > categoryMax) throw new LocalBookError(`分类最长 ${categoryMax} 个字符`);
     fields.category = category;
   }
-  if (Object.prototype.hasOwnProperty.call(body, 'cover')) {
+  if (Object.hasOwn(body, 'cover')) {
     fields.cover = decodeCoverValue(body.cover).cover;
   }
   return { fields };
@@ -658,7 +658,7 @@ export async function createLocalBooksService({
       return json(res, 422, { error: `文件内容与 .${extension} 格式不符` });
     }
 
-    let fields = {};
+    const fields = {};
     try {
       const query = {
         title: (url.searchParams.get('title') || '').trim(),
@@ -758,7 +758,7 @@ export async function createLocalBooksService({
       const position = index.books.findIndex((book) => book.id === id);
       if (position < 0) return json(res, 404, { error: '本地书籍不存在' });
       const previous = index.books[position];
-      const cover = Object.prototype.hasOwnProperty.call(fields, 'cover') ? fields.cover : undefined;
+      const cover = Object.hasOwn(fields, 'cover') ? fields.cover : undefined;
       const previousCover = cover ? await readFileIfExists(coverPath(previous)) : null;
       const next = { ...previous, updatedAt: Date.now() };
       for (const [key, value] of Object.entries(fields)) {

@@ -18,7 +18,7 @@ export const TURN_DURATIONS = {
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeInOutSine = (u) => 0.5 * (1 - Math.cos(Math.PI * clamp(u, 0, 1)));
-const easeOutCubic = (u) => 1 - Math.pow(1 - clamp(u, 0, 1), 3);
+const easeOutCubic = (u) => 1 - (1 - clamp(u, 0, 1)) ** 3;
 
 // 纸页曲面网格：32 段折缝曲线 + 22 条背面光影条带。
 // 对照 reader_spine_turn.dart：背面 3 段色停、法线明暗 (1-|normal|)*.18*lift、
@@ -795,7 +795,7 @@ export class ReaderTurnAnimator {
   _paperCurveX(g, y, offset = 0) {
     const yn = clamp(y / Math.max(1, g.h), 0, 1);
     // 手指高度处曲率最大：高斯包络让页角随 touchY 高低卷起
-    const bump = 0.68 + 0.55 * Math.exp(-Math.pow((yn - g.touchY) / 0.38, 2));
+    const bump = 0.68 + 0.55 * Math.exp(-(((yn - g.touchY) / 0.38) ** 2));
     return g.edge + offset + g.sign * g.bendAmp * bump * Math.sin(Math.PI * yn);
   }
 

@@ -628,7 +628,7 @@ function runChapterEntrance(chapterIndex = engine?.chapterIndex ?? 0) {
       const start = i * CHAPTER_STAGGER;
       const end = Math.min(1, start + CHAPTER_SPAN);
       const local = Math.max(0, Math.min(1, (raw - start) / Math.max(0.001, end - start)));
-      const p = 1 - Math.pow(1 - local, 3); // Curves.easeOutCubic
+      const p = 1 - (1 - local) ** 3; // Curves.easeOutCubic
       el.style.opacity = p.toFixed(3);
       el.style.transform = `translate3d(${(-8 * (1 - p)).toFixed(2)}px, ${(-6 * (1 - p)).toFixed(2)}px, 0)`;
     });
@@ -780,8 +780,7 @@ function viewerRectSnapshot() {
 
 function updateSettings(patch, { preservePosition = true } = {}) {
   const prevLayout = `${settings.writingMode}:${settings.flow}`;
-  const fontChanged =
-    Object.prototype.hasOwnProperty.call(patch, 'font') || Object.prototype.hasOwnProperty.call(patch, 'fontFamily');
+  const fontChanged = Object.hasOwn(patch, 'font') || Object.hasOwn(patch, 'fontFamily');
   const anchor = preservePosition && engine ? engine.captureAnchor() : null;
   settings = persistReaderSettings(patch);
   // P0-13：暗纸（夜读 / 系统暗色）下自定义背景透明度下限 0.55，保正文对比度。
@@ -1137,7 +1136,7 @@ let marksChapterId = 0;
 let marksRevision = '';
 let marksInstalled = false;
 let marksMenuSelection = null;
-let illustGalleryBound = false;
+const illustGalleryBound = false;
 
 /** 每章的稳定 revision（正文来自本地/EPUB 缓存；不做跨版本比对，只保证同书重开稳定） */
 function chapterRevisionFor(index) {

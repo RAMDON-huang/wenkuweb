@@ -326,7 +326,7 @@ async function patchPublicBook(req, res, book) {
     return json(res, error.status || 400, { error: error?.message || '参数不合法' });
   }
 
-  const cover = Object.prototype.hasOwnProperty.call(fields, 'cover') ? fields.cover : undefined;
+  const cover = Object.hasOwn(fields, 'cover') ? fields.cover : undefined;
   delete fields.cover;
 
   const position = library.indexOf(book);
@@ -876,7 +876,7 @@ async function purgeProgressForBook(bookId) {
       continue; // 损坏或非对象进度文件：跳过，绝不误删其它书
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) continue;
-    if (!Object.prototype.hasOwnProperty.call(data, bookId)) continue;
+    if (!Object.hasOwn(data, bookId)) continue;
     delete data[bookId];
     await atomicWrite(file, JSON.stringify(data), 'utf8');
     cleaned += 1;
@@ -1300,7 +1300,7 @@ const server = http.createServer(async (req, res) => {
     if (await handleOptionalModules(req, res, url)) return;
 
     // static
-    let rel =
+    const rel =
       pathname === '/' ? '/index.html' : pathname === '/admin' || pathname === '/admin/' ? '/admin.html' : pathname;
     const file = path.normalize(path.join(PUB, rel));
     if (!file.startsWith(PUB + path.sep) && file !== PUB) return json(res, 403, { error: 'forbidden' });

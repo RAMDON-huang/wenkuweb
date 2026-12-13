@@ -3428,7 +3428,7 @@ let settingsExtraPreviousHash = '';
 let settingsExtraRoute = '';
 
 function isSettingsExtraRoute(route) {
-  return Object.prototype.hasOwnProperty.call(SETTINGS_EXTRA_ROUTES, route);
+  return Object.hasOwn(SETTINGS_EXTRA_ROUTES, route);
 }
 
 function settingsExtraHash() {

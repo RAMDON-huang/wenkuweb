@@ -790,7 +790,7 @@ export function convertFb2(buffer, { fallbackTitle = '正文' } = {}) {
 
   const bodyMatch = /<body\b[^>]*>([\s\S]*?)<\/body\s*>/i.exec(xml);
   if (!bodyMatch) throw new ConvertError('FB2 缺少 body 正文');
-  let body = bodyMatch[1]
+  const body = bodyMatch[1]
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/gi, (_whole, inner) => `<h2>${escapeXml(fbText(inner))}</h2>`)
     .replace(/<subtitle\b[^>]*>([\s\S]*?)<\/subtitle\s*>/gi, (_whole, inner) => `<h3>${escapeXml(fbText(inner))}</h3>`)
