@@ -1,112 +1,94 @@
-# 轻小说文库 · WEB
+# WenkuWeb（轻小说文库 · WEB）
 
-> **⚠️ 原生部署升级警告**：发行压缩包内 `data/` 仅为**空目录骨架**（内置 12 本轻量示例书位于独立 `samples/` 目录）。升级现有站点时**切勿整包覆盖你的 `data/` 目录**；首次原生运行如需灌入 12 本示例书，请显式执行 `node tools/seed.mjs`（若 `data/library.json` 已存在将自动跳过以保护现有书库）。
+[![CI](https://github.com/RAMDON-huang/wenkuweb/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMDON-huang/wenkuweb/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/RAMDON-huang/wenkuweb?label=release)](https://github.com/RAMDON-huang/wenkuweb/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![Node.js >= 22](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](package.json)
+[![Zero Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-success.svg)](package.json)
 
-把 Wenku8_Flutter v0.5.6 的观感复刻成网页：**档案式排版 + 3D 竖脊书架 + 极简阅读器**，导入自己的 EPUB，跑起来给别人看。
+一个**自托管、零构建、零外部运行时依赖**的网页轻小说阅读器：基于原生 Node.js 22+ ESM 与原生前端 ES Modules / PWA，采用**档案式排版 + 3D 竖脊书架 + 轻量阅读器**，用于托管和阅读你自己导入的电子书。
 
-不是抓文库的爬虫，也不是现成书库（Kavita / BookOrbit）的皮肤——是一个面向"自己导入的书"的独立阅读站。
+> **关于本项目与当前状态说明（必读）**
+>
+> - **定位清晰**：这不是爬文库/抓盗版书源的爬虫，也不是现有书库系统的皮肤，而是面向「**自己导入的本地电子书**」的独立自托管阅读站。视觉与交互观感参考自 `Wenku8_Flutter`，不内置任何在线书源或抓取功能。
+> - **当前版本（`v0.9.9`）**：已能稳定日常自托管使用，前端与后端均保持零外部运行时依赖（无需数据库、无需前端打包构建），支持电脑与手机自适应阅读。
+> - **近期主动精简说明**：为了保持代码轻便、界面干净且易于长期维护，从 `v0.7.18` 到 `v0.9.9` 已彻底移除并清理了部分早期试验功能（包括 **WebDAV / S3 网盘同步与导入**、**莫奈多主色与图片取色**、**全屏液态玻璃模糊引擎与无效滑块**、**关于页旧版内嵌管理入口**）。相关代码已连根删净，不再残留死代码。
+> - **工程与测试现状**：已接入 Biome 格式/静态检查、TypeScript `checkJs` 类型校验、58 项单元测试（行覆盖率门禁 ≥ 43%）、15 项浏览器 E2E 测试、桌面/移动端无头视觉布局回归与 GitHub Actions 自动 CI / 发版，详见 [`docs/ROADMAP.md`](docs/ROADMAP.md) 与 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)。
+
+> **⚠️ 原生部署升级提示**
+>
+> 发行压缩包内 `data/` 仅保留空目录骨架（内置 12 本公版轻量示例书位于独立 `samples/` 目录）。升级现有站点时**切勿整包覆盖你的 `data/` 目录**；首次原生运行如需灌入示例书，请显式执行 `node tools/seed.mjs`（若 `data/library.json` 已存在将自动跳过，不会覆盖现有书库）。
+
+---
+
+## 核心功能
+
+| 模块 | 当前已实现能力 |
+|---|---|
+| **发现与书架** | 档案式页眉与编号体系、**3D 立体竖脊书架**（支持旋转聚焦封面、按系列套卡分组）、列表/宫格多视图、多密度切换、冷启动加载骨架屏、筛选与即时搜索 |
+| **本机书库** | 支持浏览器 IndexedDB 本机导入、本机阅读进度持久化、多卷合订本管理、本地封面替换与批量整理 |
+| **多格式导入** | 支持 `EPUB` / `TXT` / `Markdown` / `HTML` / `ZIP` / `PDF` / `DOCX` 自动转 EPUB；支持 TXT 自定义章节正则、封面提取与异步非阻塞 PDF 解析 |
+| **阅读器** | 原生分页 / 滚动模式、横排 / 竖排、宽屏（≥ 880px）双页对开、纸白 / 米黄 / 护眼 / 夜间纸色、字号/行距/边距调节、自定义上传字体；**全屏统一为「点中间弹/收工具栏，点左右两侧直接翻页」**（支持单手/竖排布局与键盘翻页） |
+| **阅读增强** | 插图全屏查看（缩放/平移/保存）、高亮与批注、摘录分享卡、阅读统计与阶段阅读报告、本机 StarDict 离线词典查词 |
+| **在线/自定义听书** | 内置 `edge-tts` 在线中文音色、0.5–3.0× 语速、段落高亮、双击起播、自动续章与睡眠定时；上游异常自动降级浏览器语音；支持自定义 OpenAI/JSON 语音接口代理（受频率限制与身份保护） |
+| **跨设备同步** | 昵称 + 6 位随机同步码（服务端仅存哈希、明文只展示一次），支持阅读进度、书架、书签、统计、历史与偏好 LWW/墓碑合并跨端同步 |
+| **独立后台 `/admin`** | 独立管理页面 `/admin`（`ADMIN_TOKEN` + HttpOnly Cookie + 防暴力限流）、批量编目与分卷管理、NAS 收件箱扫描入库、全站邀请码访问门禁、读者档案管控、快照导出/恢复与健康体检 |
+| **高速加载** | 入库自动异步按章预解析至 `data/parsed/`（含 WebP 封面/插图缩略图与 gzip 压缩）；老书或缺失预解析自动无缝回退整本 EPUB 模式 |
+| **极简主题** | 专注**原色浅色**与**原色深色**两套经典纸面配色（支持跟随系统），无额外主题负担 |
+
+---
+
+## 当前已知边界与不做清单
+
+- **不做在线书源 / 爬虫 / 批量导出整库**：仅面向个人自托管合法电子书。
+- **竖排模式不支持双页对开**：竖排自动保持单栏阅读。
+- **在线听书依赖微软上游**：如上游协议变更导致 `503`，前端会自动降级为浏览器本地语音。
+- **管理员无法查看明文同步码**：服务端仅保存加盐哈希，丢失同步码时管理员可在后台重置。
+- **移动端部分次级按钮尺寸**：按当前维护者使用习惯保持紧凑尺寸（详见 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)）。
+
+---
 
 ## 快速开始
 
-```bash
-# Node 22+
-node server.js
-# 打开 http://127.0.0.1:4321
-```
+### 方式一：Docker Compose 部署（推荐）
 
-默认监听 `::`（IPv4 + IPv6 双栈，端口 `4321`；若宿主机禁用 IPv6 自动回退 `0.0.0.0`），同一局域网内可直接访问 `http://你的IP:4321`。
-端口可改：`PORT=8080 node server.js`。
-
-首次启动书架是空的：右上角「＋ 导入 EPUB」，或把 `.epub` 拖进页面。
-仓库内置 12 本轻量示例书（`samples/`），首次灌入示例数据：
+`docker-compose.yml` 强制要求设置长随机 `ADMIN_TOKEN`，防止弱口令暴露。
 
 ```bash
-node tools/seed.mjs            # 从 samples/ 生成 library.json 并写进 data/
-```
+# 1. 复制环境变量模板并生成随机管理员令牌
+cp .env.example .env
+echo "ADMIN_TOKEN=$(openssl rand -hex 32)" >> .env
 
-## 已实现
+# （可选）首次空库启动时自动灌入 12 本内置公版示例书：
+# 在 .env 中设置 SEED_DATA=1（默认 0 为空库启动，已有书库不会被覆盖）
 
-| 模块 | 内容 |
-|---|---|
-| 首页 | 页眉档案栅格/角标、`01 / CATALOG` 分节、**3D 书架**（竖向书脊、编号 `NO.00x`、档号 `WK-xxxxx`、聚焦书转正展示封面）、翻页器、底部四栏导航 |
-| 导入 | EPUB/TXT/MD/HTML/ZIP/PDF/DOCX；导入队列、失败原因与重试、TXT 自定义章节正则、分卷合订、封面更换/恢复 |
-| 阅读器 | epub.js 分页/滚动、宋体/黑体、字号/行距/边距、纸白/米黄/护眼/夜间四套纸色、目录抽屉、点击左右翻页、键盘 ←/→、进度自动保存与恢复 |
-| 阅读增强 | 插图全屏查看（缩放/平移/保存/长按移除占位）、摘录分享卡、8 版式阅读报告、StarDict 本地词典查词 |
-| 听书 | edge-tts 在线音色（11 个中文）、分段缓冲、0.5–3.0×、段落高亮跟随、双击起播、自动续章、睡眠定时；上游失败自动切系统语音 |
-| 大屏/云 | ≥880px 双页对开；设置页 WebDAV 浏览/导入、S3 备份/恢复；SSRF/管理员门禁 |
-| 身份/同步 | 昵称 + 随机 6 位同步码（只存哈希、只展示一次、昵称唯一且不可改）；进度/书签/统计/书架/最近 10 条历史跨设备同步 |
-| 系列 | 发现/书架 3D 按套分组（第 1 卷封面 + 系列名 + 卷数），点套选卷；列表/宫格按分卷；书架默认空、收藏才上架 |
-| 管理员 | 版本号连点 5 次 + `ADMIN_TOKEN`（HttpOnly Cookie）；导入/删书/换封面/用户列表/重置同步码/删除用户/备份 |
-| 多人 | 游客按 cookie 区分；绑定同步码后按 profile 同步，互不干扰 |
-| 数据 | `data/library.json` + `data/epub/` + `data/covers/` + `data/progress/` + `data/profiles/`，无数据库依赖 |
-
-## 设计规格摘要
-
-视觉与交互对齐 Wenku8_Flutter v0.5.6（[`docs/archive/`](docs/archive/) 归档了早期 0.5.x 阶段的排版与动效验收记录）：
-- 字体：`ReadingDisplay` = Barlow Condensed（仅拉丁）、`ReadingSerifDisplay` = Noto Serif SC Bold 子集；正文用系统宋体。
-- 颜色：Classic `#F4F3EF / #FDFCFA / #F2F0E9`；Monet `SchemeTonalSpot`（P C36 / S C16 / T H+60 C24 / N C6 / NV C8）。
-- 编号体系：9px 等宽、字距 1.05；页眉标题 23/800/-0.7；分节标题 18/700/-0.3。
-
-## 目录
-
-```
-wenkuweb/
-├── server.js              # 零依赖 HTTP 服务 + 书库/进度 API
-├── public/
-│   ├── index.html         # 书架
-│   ├── read.html          # 阅读器
-│   ├── css/app.css        # 档案式视觉系统
-│   ├── css/reader.css
-│   ├── js/shelf.js        # 3D 书架、拖拽、导入
-│   ├── js/reader.js       # epub.js 封装、主题、进度
-│   ├── fonts/             # 从 APK 提取的字体
-│   ├── branding/          # 从 APK 提取的图标
-│   └── vendor/            # epub.js + jszip
-├── server/                # 服务端业务模块（鉴权、同步、后台、导入、预解析、TTS/云端）
-├── test/                  # 零依赖自动化测试（核心纯模块单测 + HTTP API 冒烟）
-├── tools/                 # 种子数据、门禁校验与运维脚本
-├── samples/               # 12 本内置轻量示例 EPUB + 封面（按需灌入 data/）
-└── data/                  # 运行时数据（.gitignore 已忽略）
-```
-
-## 还没做 / 已知限制
-
-- 浏览器本地导入（“本地”页目前仍是服务器书库的未分组视图，真正 IndexedDB 本地书待定）
-- 原版的“合并成一本书、跨卷连续读”（本版选的是套卡选卷模型）
-- 竖排双页（竖排强制单栏）
-- 在线书源、桌面小组件（不做）
-- 真实外部 WebDAV/S3 只做过 mock，TLS/STS 未覆盖
-- TTS 依赖微软上游，DRM 变更会 503（自动降级系统语音）
-- 管理员看不到明文同步码（只存哈希），只能指纹 + 重置
-
-## Docker 部署（推荐）
-
-### 1. 必填环境变量（`.env`）
-
-`docker-compose.yml` 已强制校验 `ADMIN_TOKEN`（`${ADMIN_TOKEN:?请在 .env 设置长随机串}`），未配置时 `docker compose up` 会直接报错拒绝启动，避免弱口令裸奔。请先基于 `.env.example` 创建 `.env`（`cp .env.example .env`）：
-
-```bash
-# 生成 64 位十六进制长随机串
-echo "ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
-# 可选：首次启动写入 12 本内置公版示例书（默认 0 为空库启动）
-# echo "SEED_DATA=1" >> .env
-```
-
-### 2. 启动与种子书说明
-
-- **`SEED_DATA=0`（默认）**：空库启动，容器入口日志会明确提示「空库启动，设 `SEED_DATA=1` 才有 12 本」，适合直接导入自己的 EPUB。
-- **`SEED_DATA=1`**：仅在数据卷尚无 `library.json` 的首次启动时，自动写入镜像内置的 12 本公版书（发现页可见，书架默认空）；已有书库不会被覆盖。
-
-```bash
+# 2. 构建并后台启动
 docker compose up -d --build
-# http://NAS-IP:4321
 ```
 
-数据卷：`wenkuweb-data:/app/data`；若需重新灌入示例书或清空重来，请删除该卷后再以 `SEED_DATA=1` 启动。
+启动后访问：
+- 阅读前台：`http://<你的IP或域名>:4321`
+- 管理后台：`http://<你的IP或域名>:4321/admin`
 
-## 部署建议
+数据持久化卷为 `wenkuweb-data:/app/data`，NAS 收件箱默认挂载 `./inbox:/app/inbox`。
 
-单机直接跑即可；要挂公网：
+### 方式二：原生 Node.js 运行
+
+环境要求：**Node.js >= 22.0.0**（无需运行 `npm install` 即可直接启动服务）。
+
+```bash
+# （可选）首次灌入 12 本内置公版示例书
+node tools/seed.mjs
+
+# 启动服务（默认监听 :: 双栈端口 4321，可通过 PORT=8080 覆盖）
+node server.js
+```
+
+打开浏览器访问 `http://127.0.0.1:4321` 即可。未设置 `ADMIN_TOKEN` 时，仅允许本机回环地址执行管理写操作。
+
+### 公网访问建议
+
+如需挂公网，建议使用 Nginx / Caddy 反代并开启 HTTPS，或搭配 Cloudflare Tunnel / Frp：
 
 ```nginx
 server {
@@ -119,88 +101,104 @@ server {
 }
 ```
 
-没有公网 IP 时可搭配 Cloudflare Tunnel、Frp 或 IPv6 + CDN（如 ESA/Cloudflare）对外提供 HTTPS 访问。
+> 请只托管你有权使用的电子书内容；公网无门禁公开分发受版权保护的作品可能涉及版权风险，建议在 `/admin` 中开启「邀请码访问门禁」。
 
-> 只托管你自己有权处理的内容；公开站点会构成对正文的再分发，注意版权。
+---
 
+## 独立后台 `/admin` 与 NAS Agent API
 
-
-## 图书管理员后台与 NAS Agent 接入（0.7.0）
-
-- **独立后台地址**：`http://<你的域名或NAS-IP>:4321/admin`，使用环境变量 `ADMIN_TOKEN` 登录（HttpOnly Cookie 会话，含按 IP 登录失败限流保护）。
-- **NAS 收件箱目录**：`docker-compose.yml` 默认挂载 `./inbox:/app/inbox`（可通过 `INBOX_DIR` 覆盖）。NAS Agent 将去广告/清洗后的 `.epub` 放入该目录后，可在 `/admin`「NAS 收件箱」一键扫描入库，或通过 API 自动触发。
-- **邀请码访问门禁**：默认关闭（公网打开即读）。可在 `/admin`「用户与邀请码」随时开关；开启后，已绑定 6 位同步码的老朋友免输邀请码直接放行，新访客需输入邀请码。
-- **读者管控**：支持在 `/admin` 查看读者档案、禁用/启用同步码、强制踢下线、重置 6 位同步码与删除档案。
-- **快照与运维**：支持在 `/admin` 查看运行状态/磁盘占用/最近错误日志，以及一键导出/恢复 JSON 数据快照（不含重型 EPUB 文件）。
-
-### NAS Agent 常用 Bearer API
-
-所有 `/api/admin/*` 及写操作接口均支持请求头 `Authorization: Bearer <ADMIN_TOKEN>`（或 `X-Admin-Token: <ADMIN_TOKEN>`）：
+所有 `/api/admin/*` 与写操作接口均支持 `Authorization: Bearer <ADMIN_TOKEN>`（或 `X-Admin-Token: <ADMIN_TOKEN>`），适合搭配 NAS 自动化脚本 / Agent 扫描入库：
 
 ```bash
-# 1. 按 SHA-256 或关键词查重（包含隐藏书籍）
-curl -H "Authorization: Bearer $ADMIN_TOKEN" "http://NAS:4321/api/admin/books?sha256=<FILE_SHA256>"
+# 1. 按 SHA-256 或关键词查重（含隐藏书籍）
+curl -H "Authorization: Bearer $ADMIN_TOKEN" \
+  "http://127.0.0.1:4321/api/admin/books?sha256=<FILE_SHA256>"
 
-# 2. 直接上传 EPUB（自动提元数据/封面/系列 + 自动跳过重复）
-curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN"   -H "Content-Type: application/epub+zip"   --data-binary @book.epub   "http://NAS:4321/api/books?extractMeta=1&skipDuplicate=1&autoSeries=1"
+# 2. 直接上传 EPUB（自动提元数据/封面/系列 + 跳过重复）
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/epub+zip" \
+  --data-binary @book.epub \
+  "http://127.0.0.1:4321/api/books?extractMeta=1&skipDuplicate=1&autoSeries=1"
 
-# 3. 触发 NAS 挂载收件箱扫描入库
-curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN"   -H "Content-Type: application/json"   -d '{"skipDuplicates":true,"autoSeries":true,"removeAfterImport":true}'   "http://NAS:4321/api/admin/inbox/scan"
+# 3. 扫描 NAS 收件箱目录（./inbox）自动入库
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"skipDuplicates":true,"autoSeries":true,"removeAfterImport":true}' \
+  "http://127.0.0.1:4321/api/admin/inbox/scan"
 
-# 4. 批量操作（hide / unhide / update / auto-series / delete）
-curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN"   -H "Content-Type: application/json"   -d '{"action":"auto-series"}'   "http://NAS:4321/api/admin/books/batch"
-
-# 5. 全库健康体检 & 运行状态
-curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" "http://NAS:4321/api/admin/health-check"
-curl -H "Authorization: Bearer $ADMIN_TOKEN" "http://NAS:4321/api/admin/status"
+# 4. 批量操作（hide / unhide / update / auto-series / delete）与全库体检
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"auto-series"}' \
+  "http://127.0.0.1:4321/api/admin/books/batch"
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" \
+  "http://127.0.0.1:4321/api/admin/health-check"
 ```
 
-## 章节预解析与高速加载（v0.7.17+）
+### 存量书章节预解析与回滚
 
-为避免家庭宽带 / NAS 场景下浏览器整本下载大体积 EPUB（如 8 MB+ 插图卷），服务端在入库时会自动将 EPUB 异步预解析为按章静态产物，存放于派生目录 `data/parsed/<bookId>/`（`data/epub/` 原件永不改动）：
+入库时会自动生成轻量派生目录 `data/parsed/<bookId>/`（原始 `data/epub/` 永不修改）。对存量老书可按需批量重建：
+
+```bash
+# Docker
+docker exec wenkuweb node tools/rebuild-parsed.mjs
+# 原生运行（支持 --force 全量重建 / --id <bookId> 单本重建）
+node tools/rebuild-parsed.mjs
+```
+
+如需回滚为整本 EPUB 模式，直接删除 `data/parsed/` 即可，零数据损失。更多环境变量说明见 [`.env.example`](.env.example)。
+
+---
+
+## 目录结构
 
 ```text
-data/parsed/<bookId>/
-├── meta.json          # 书籍结构与目录（通常 < 5 KB）
-├── ch/000.json        # 单章轻量正文块 JSON（不含图片二进制，通常 10–60 KB）
-└── assets/<sha1>.webp # 独立插图（Docker 内置 cwebp 自动转 WebP；无 cwebp 时降级原图）
+wenkuweb/
+├── server.js              # 零依赖 HTTP 服务入口与模块装配
+├── server/                # 后端业务模块（routes/、profile/、auth、admin、import、chapter-parser、tts 等）
+├── public/                # 零构建前端（index.html、read.html、admin.html、sw.js、css/、js/、vendor/）
+├── tools/                 # 种子灌入（seed.mjs）、预解析重建与质量门禁脚本（check-*.mjs）
+├── test/                  # 单元测试、HTTP API 回归、Playwright E2E 与双端视觉布局回归
+├── samples/               # 12 本内置轻量公版示例书与封面
+├── docs/                  # 架构说明、决策记录、已知问题、路线图与历史归档
+└── data/                  # 运行时数据目录（.gitignore 已忽略）
 ```
 
-- **只读可缓存接口**：`GET /api/books/:id/structure`、`GET /api/books/:id/ch/:index`、`GET /api/books/:id/assets/:name`（均带 `ETag` 与 `Cache-Control` 缓存头）。
-- **自动回退**：未预解析的老书或解析失败时，`/structure` 返回 `404`，阅读器自动无缝回退整本 `/api/books/:id/file` 模式。
-- **存量老书批量生成**：
-  ```bash
-  # Docker 部署
-  docker exec wenkuweb node tools/rebuild-parsed.mjs
-  # 原生部署（支持 --force 强制全量重建，--id <bookId> 单本重建）
-  node tools/rebuild-parsed.mjs
-  ```
-- **环境变量说明**：
-  - `WARM_ON_IMPORT`（默认 `0`）：设为 `1` 后，新书入库预解析完成时服务端会主动请求一次本机 `/structure` 与 `/ch/0`，用于把首章推入前置缓存/边缘节点；失败仅记日志，不阻塞入库。推荐在配合 CDN / 边缘缓存（如 ESA / Cloudflare）时开启。
-  - `WARM_INCLUDE_FILE`（默认 `0`）：配合 `WARM_ON_IMPORT=1` 使用，设为 `1` 时额外预热一次整本 `/file`（仅在大带宽或需边缘缓存原包时开启）。
-- **磁盘开销**：`data/parsed/` 为纯派生目录，总占用约为原 EPUB 体积的 `0.7×–1.15×`（含大量 PNG/JPG 插图且启用 `cwebp` 转码时通常小于原包）。
-- **一行回滚**：删掉派生目录即可全站立即回退整本模式，零数据损失：
-  ```bash
-  rm -rf /app/data/parsed
-  ```
+---
 
+## 本地开发与质量校验
 
-## 测试、CI 与开源协作
-
-本项目坚持零外部运行时依赖，使用 Node.js 22+ 内置测试运行器（`node:test`）：
+运行时零依赖；开发与测试依赖（Biome、TypeScript、Playwright）仅用于本地和 CI 质量检查，不进入生产镜像。
 
 ```bash
-# 运行全部门禁（仓库卫生、版本一致、SW 预缓存、核心单测与 HTTP API 冒烟）
+# 安装开发依赖（仅本地开发 / 跑测试时需要）
+npm ci
+
+# 格式校验 + 静态规则检查 + 双端类型检查
+npm run format:check
+npm run lint
+npm run typecheck
+
+# 完整门禁（仓库卫生 + 版本一致性 + SW 预缓存守卫 + 58 项单元测试）
 npm run check
 
-# 运行轻量静态检查（需先 npm ci / npm install 安装开发依赖）
-npm run lint
+# 覆盖率门禁（行覆盖率 >= 43%）
+npm run test:coverage
 
-# 仅运行单元与接口冒烟测试
-npm test
+# 浏览器 E2E 与桌面/移动端无头视觉布局回归（首次需 npx playwright install chromium）
+npm run test:e2e
+npm run test:visual
 ```
 
-- 前后端目录职责与零构建加载机制见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-- 已知待验证 UX/性能追踪清单见 [`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)
-- 贡献规范与安全策略见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`SECURITY.md`](SECURITY.md)
+---
+
+## 文档导航与开源协议
+
+- 文档总览：[`docs/README.md`](docs/README.md)
+- 系统架构：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- 关键架构决策（ADR）：[`docs/DECISIONS.md`](docs/DECISIONS.md)
+- 已知问题与取舍记录：[`docs/KNOWN-ISSUES.md`](docs/KNOWN-ISSUES.md)
+- 后续路线图：[`docs/ROADMAP.md`](docs/ROADMAP.md)
+- 更新日志：[`CHANGELOG.md`](CHANGELOG.md)
+- 贡献指南 / 安全策略 / 行为准则：[`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 - 开源许可证：[`GPL-3.0-or-later`](LICENSE)
