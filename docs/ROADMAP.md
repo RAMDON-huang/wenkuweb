@@ -5,11 +5,12 @@
 ## 已在 v0.9.7 – v0.9.9 落地的关键里程碑
 
 - [x] 全库 Biome 统一格式化 + `recommended` 规则集 + 后端/测试/工具及新拆纯前端模块严格零未使用变量门禁
-- [x] TypeScript `checkJs` 类型检查覆盖全部 `server.js`、`server/**/*.js`、核心 `tools/*.mjs` 与 8 个前端纯逻辑模块
+- [x] TypeScript `checkJs` 类型检查覆盖全部 `server.js`、`server/**/*.js`、核心 `tools/*.mjs` 与 7 个前端纯逻辑模块
 - [x] 拆分 `server.js`（已抽离 `server/toc.js`、`server/progress-store.js`、`server/routes/{books,progress,static}.js`）
 - [x] 渐进拆分前端模块（已抽离 `profile-sync-helpers.js`、`settings-helpers.js`、`reader/{tap-zones,frame-rate,note-modal}.js`、`pages/formatters.js` 并全部纳入 SW 预缓存守卫）
+- [x] 清理已下线功能死代码（移除云同步/WebDAV/S3 前后端、莫奈取色、失效液态玻璃折射引擎与滑块、以及关于页内嵌管理员面板，共清理 ~6,900 行）
 - [x] 落地两项阅读与加载体验改进：阅读器点击分区统一（点中间弹工具栏、两边翻页）+ 首页列表/宫格与详情页加载骨架屏
-- [x] 单元测试扩充至 63 条且 Windows/Linux 全绿（新增 `server/cloud.js`、`server/tts.js` 与阅读器纯逻辑单测），总行覆盖率提升至 **45.11%**（门禁 ≥ 43%）
+- [x] 单元测试扩充至 58 条且 Windows/Linux 全绿（新增 `server/tts.js` 与阅读器纯逻辑单测），总行覆盖率保持在 **44.79%**（门禁 ≥ 43%）
 - [x] 新增桌面/移动无头 Playwright 视觉与布局回归套件（`npm run test:visual`，含阅读器点击分区真浏览器校验）并接入 GitHub Actions CI
 - [x] 完善 Node 22/24 测试矩阵、Tag 自动发版、Dependabot、行为准则、ADR 与文档索引
 
@@ -36,7 +37,7 @@
 
 ### 3. 深度测试覆盖率继续拉升（P2）
 
-- 当前行覆盖率门禁为 `>= 43%`（实测 45.11%）。下一步重点补强：`server/local-books.js`（当前约 24%）、`server/cloud.js` 代理流式路径与 `server/tts.js` WebSocket 帧状态机 mock 测试，以及阅读器前端核心引擎（`reader-engine.js`、`reader-marks.js`），向 **55%+** 推进。
+- 当前行覆盖率门禁为 `>= 43%`（实测 44.79%）。下一步重点补强：`server/local-books.js`（当前约 24%）、`server/tts.js` WebSocket 帧状态机 mock 测试，以及阅读器前端核心引擎（`reader-engine.js`、`reader-marks.js`），向 **55%+** 推进。
 - 在现有无头 Playwright 视觉布局回归（`test/e2e-visual.spec.mjs`）基础上，按需引入跨平台像素快照基线比对（配合 CI Artifact 审阅 diff）。
 
 ### 4. 开源社区治理微调（P2）
