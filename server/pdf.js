@@ -25,7 +25,7 @@ function hasPdftotext() {
       windowsHide: true,
       encoding: 'utf8',
     });
-    if (result.error && result.error.code === 'ENOENT') {
+    if (result.error && /** @type {any} */ (result.error).code === 'ENOENT') {
       pdftotextState = false;
     } else {
       const output = `${result.stdout || ''}${result.stderr || ''}`;
@@ -473,7 +473,7 @@ function extractContentText(content, cmap) {
         break;
       }
       case 'TJ': {
-        let token = pendingStrings.pop();
+        let token = /** @type {any} */ (pendingStrings.pop());
         if (!token && arrayItems.length) token = { kind: 'array', items: arrayItems };
         arrayItems = [];
         if (token?.kind === 'array') {

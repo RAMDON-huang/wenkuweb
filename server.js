@@ -145,7 +145,10 @@ function saveLibrary() {
   return writeChain;
 }
 
-/** Shared by POST /api/books (EPUB upload), POST /api/import, and NAS inbox scan. */
+/**
+ * Shared by POST /api/books (EPUB upload), POST /api/import, and NAS inbox scan.
+ * @param {{ title: any, author: any, summary?: any, series?: any, volume?: any, tags?: any, buffer: any, hasCover?: boolean, sha256?: any }} input
+ */
 async function storeBook({ title, author, summary, series, volume, tags, buffer, hasCover = false, sha256 }) {
   const id = crypto.randomUUID();
   await atomicWrite(path.join(EPUB_DIR, `${id}.epub`), buffer);

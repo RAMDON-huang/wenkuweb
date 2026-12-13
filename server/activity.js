@@ -3,7 +3,10 @@ import path from 'node:path';
 
 const MAX_BYTES = 1024 * 1024;
 
-/** 轻量活动日志：追加写 JSONL，记录书库录入与系列巡检。 */
+/**
+ * 轻量活动日志：追加写 JSONL，记录书库录入与系列巡检。
+ * @param {{ file?: string, maxEntries?: number, logger?: Console }} [options]
+ */
 export function createActivityLog({ file, maxEntries = 2000, logger = console } = {}) {
   let chain = Promise.resolve();
 

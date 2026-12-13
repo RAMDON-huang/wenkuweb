@@ -133,6 +133,7 @@ export function json(res, code, obj, headers = {}, { cacheable = false } = {}) {
     'content-type': 'application/json; charset=utf-8',
     ...extra,
   };
+  /** @type {string | Buffer} */
   let body = raw;
   if (raw.length >= GZIP_MIN_BYTES && acceptsGzip(res.req)) {
     body = zlib.gzipSync(raw, { level: 6 });
@@ -173,6 +174,11 @@ export function appendSetCookie(res, cookie) {
   else res.setHeader('set-cookie', [String(existing), cookie]);
 }
 
+/**
+ * @param {string} name
+ * @param {string} value
+ * @param {{ maxAge?: number, secure?: boolean, httpOnly?: boolean, sameSite?: string, path?: string }} [options]
+ */
 export function serializedCookie(
   name,
   value,
@@ -186,6 +192,10 @@ export function serializedCookie(
   return parts.join('; ');
 }
 
+/**
+ * @param {string} name
+ * @param {{ maxAge?: number, secure?: boolean, httpOnly?: boolean, sameSite?: string, path?: string }} [options]
+ */
 export function clearCookie(name, options = {}) {
   return serializedCookie(name, '', { ...options, maxAge: 0 });
 }
@@ -239,6 +249,7 @@ export async function readBody(req, limit = MAX_UPLOAD) {
     });
     req.on('end', () => {
       if (over) {
+        /** @type {Error & { status?: number }} */
         const error = new Error(`请求体超过 ${Math.floor(limit / 1024 / 1024)} MiB 限制`);
         error.status = 413;
         reject(error);
@@ -310,6 +321,9 @@ function parseRange(header, size) {
  * - If-None-Match / If-Modified-Since -> 304
  * - `bytes=a-b` -> 206 + Content-Range, bad range -> 416
  * - HEAD returns headers only (no body)
+ * @param {import('node:http').ServerResponse} res
+ * @param {string} file
+ * @param {{ cache?: string, type?: string }} [options]
  */
 export function sendFile(res, file, { cache = 'no-cache', type } = {}) {
   const req = res.req;

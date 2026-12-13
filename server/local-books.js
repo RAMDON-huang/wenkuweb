@@ -430,6 +430,11 @@ export async function createLocalBooksService({
     return used;
   }
 
+  /**
+   * @template T
+   * @param {() => Promise<T>} task
+   * @returns {Promise<T>}
+   */
   function withGlobalLock(task) {
     const run = globalChain.catch(() => {}).then(task);
     globalChain = run.then(

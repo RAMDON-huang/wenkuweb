@@ -256,6 +256,7 @@ function renderBlock(block) {
 
 function buildChaptersFromBlocks(blocks, { fallbackTitle, suggestedTitle, splitLevel = 0, skipIndex = -1 }) {
   const chapters = [];
+  /** @type {{ title: string, parts: string[] } | null} */
   let current = null;
   const start = (title) => {
     current = { title: cleanBookTitle(title, fallbackTitle), parts: [] };
@@ -308,6 +309,10 @@ function buildChaptersFromBlocks(blocks, { fallbackTitle, suggestedTitle, splitL
   return { title: cleanBookTitle(suggestedTitle || fallbackTitle), chapters: result };
 }
 
+/**
+ * @param {string} text
+ * @param {{ fallbackTitle?: string, resolveImage?: any }} [options]
+ */
 export function convertMarkdown(text, { fallbackTitle = '正文', resolveImage } = {}) {
   const blocks = parseMarkdown(text, resolveImage);
   const headings = blocks.filter((block) => block.type === 'heading');
@@ -339,6 +344,10 @@ function htmlAttribute(tag, name) {
   return match ? decodeEntities(match[1] ?? match[2] ?? match[3] ?? '') : '';
 }
 
+/**
+ * @param {string} html
+ * @param {{ fallbackTitle?: string, resolveImage?: any }} [options]
+ */
 export function convertHtml(html, { fallbackTitle = '正文', resolveImage } = {}) {
   const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
   const documentTitle = titleMatch ? decodeEntities(titleMatch[1]).replace(/\s+/g, ' ').trim() : '';

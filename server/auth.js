@@ -137,6 +137,7 @@ function verifyAdminPasswordHash(password, salt, expectedHex) {
   }
 }
 
+/** @param {{ adminToken?: string, dataDir?: string | null, logger?: Console }} [options] */
 export function createAuth({ adminToken, dataDir = null, logger = console } = {}) {
   const envConfigured = typeof adminToken === 'string' && adminToken.length > 0;
   const customAuthFile = dataDir ? path.join(dataDir, 'admin-auth.json') : null;
@@ -287,6 +288,7 @@ export function createAuth({ adminToken, dataDir = null, logger = console } = {}
     if (!customAuthFile) throw new Error('未配置数据目录，无法持久化管理员密码');
     const pwd = String(newPassword ?? '');
     if (pwd.length < 4 || pwd.length > 128 || !pwd.trim()) {
+      /** @type {Error & { status?: number }} */
       const err = new Error('密码长度需在 4 到 128 个字符之间，且不能全为空格');
       err.status = 400;
       throw err;

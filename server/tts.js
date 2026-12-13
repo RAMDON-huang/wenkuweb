@@ -279,12 +279,17 @@ function timestampHeader(date) {
 // ───────────────────────────── 最小 WebSocket 客户端 ─────────────────────────────
 
 class UpstreamError extends Error {
-  constructor(message, { code = '', status = 0, retryable = false } = {}) {
+  constructor(message, { code = '', status = 0, retryable = false, detail = '' } = {}) {
     super(message);
     this.name = 'UpstreamError';
     this.code = code;
     this.status = status;
     this.retryable = retryable;
+    this.detail = detail;
+    /** @type {string | undefined} */
+    this.serverDate = undefined;
+    /** @type {string | undefined} */
+    this.body = undefined;
   }
 }
 
@@ -390,6 +395,10 @@ class EdgeConnection {
     this.closed = false;
     this.paused = false;
     this.closeReason = '';
+    /** @type {((opcode: number, payload: Buffer) => void) | undefined} */
+    this.onMessage = undefined;
+    /** @type {(() => void) | undefined} */
+    this.onClose = undefined;
     this.reader = new FrameReader(
       (opcode, payload) => this.onMessage?.(opcode, payload),
       (code, reason) => {
@@ -508,7 +517,7 @@ function connectUpstream({ timeoutMs = HANDSHAKE_TIMEOUT_MS } = {}) {
           error.body = body.slice(0, 200);
           reject(error);
         });
-        response.on('error', (error) => {
+        response.on('error', (/** @type {any} */ error) => {
           reject(
             new UpstreamError(`上游握手失败：${error?.code || error?.message || '网络错误'}`, {
               code: 'handshake_failed',
@@ -529,7 +538,7 @@ function connectUpstream({ timeoutMs = HANDSHAKE_TIMEOUT_MS } = {}) {
     request.on('timeout', () => {
       request.destroy(new UpstreamError('上游连接超时', { code: 'timeout' }));
     });
-    request.on('error', (error) => {
+    request.on('error', (/** @type {any} */ error) => {
       clearTimeout(timer);
       if (error instanceof UpstreamError) reject(error);
       else {
@@ -590,6 +599,7 @@ function parseAudioFrame(message) {
  */
 async function synthesize({ text, voice, rate, pitch, timeoutMs, onAudio, registerResume, signal }) {
   const deadline = Date.now() + timeoutMs;
+  /** @type {EdgeConnection | undefined} */
   let connection;
   let timedOut = false;
   let aborted = false;
@@ -1240,7 +1250,7 @@ async function handleHealth(res, ctx) {
  * @param {import('node:http').IncomingMessage} req
  * @param {import('node:http').ServerResponse} res
  * @param {URL} url
- * @param {{ isAdmin?: (req: any) => boolean, readBody?: Function, json?: Function, noStore?: Function }} [ctx]
+ * @param {{ isAdmin?: (req: any) => boolean, requireAccess?: (req: any, res: any) => boolean, readBody?: Function, json?: Function, noStore?: Function }} [ctx]
  */
 export async function handle(req, res, url, ctx = {}) {
   // url 正常是 URL 对象；也兼容宿主只传解码后的 pathname 字符串。

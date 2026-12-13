@@ -353,6 +353,7 @@ export async function createFontService({ rootDir, dataDir, readBody, json }) {
     for (const source of font.sourceUrls) {
       try {
         const raw = await fetchWithLimit(source, MAX_DOWNLOAD_BYTES);
+        /** @type {Buffer} */
         let data = raw;
         if (font.archiveEntry) {
           let entries;

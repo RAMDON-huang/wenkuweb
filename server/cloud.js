@@ -50,6 +50,8 @@ class CloudError extends Error {
     super(message);
     this.name = 'CloudError';
     this.status = status;
+    /** @type {string | undefined} */
+    this.code = undefined;
   }
 }
 
@@ -125,10 +127,13 @@ const PRIVATE_V4_RANGES = [
   ['203.0.113.0', 24],
   ['224.0.0.0', 4],
   ['240.0.0.0', 4],
-].map(([base, bits]) => {
-  const start = ipv4ToInt(base);
-  return [start, start + 2 ** (32 - bits) - 1];
-});
+].map(
+  /** @param {[string, number]} entry */
+  ([base, bits]) => {
+    const start = ipv4ToInt(base);
+    return [start, start + 2 ** (32 - bits) - 1];
+  }
+);
 
 function isPrivateV4(ip) {
   const value = ipv4ToInt(ip);
@@ -1027,6 +1032,9 @@ function s3ObjectUrl(config, key) {
  * `pathStyle: false` that is `${bucket}.${base.host}`, not `base.host`; reusing
  * the base pin would connect the virtual-host URL to the wrong endpoint (or
  * fail the TLS handshake).
+ * @param {any} config
+ * @param {string} key
+ * @param {{ lookup?: any }} [options]
  */
 async function s3ResolvePinned(config, key, { lookup } = {}) {
   const { url, canonicalPath } = s3ObjectUrl(config, key);

@@ -517,6 +517,7 @@ function sanitizeInlineHtml(html) {
 /**
  * 解析单本 EPUB 到 <parsedRoot>/<bookId>/
  * 幂等：若已存在同 sha256 且同 PARSE_VERSION 的有效产物，直接跳过。
+ * @param {{ bookId: string, epubBuffer?: Buffer | null, epubPath?: string, parsedRoot: string, bookMeta?: any, force?: boolean }} options
  */
 export async function parseEpubToDisk({ bookId, epubBuffer, epubPath, parsedRoot, bookMeta = null, force = false }) {
   const bookDir = path.join(parsedRoot, bookId);
