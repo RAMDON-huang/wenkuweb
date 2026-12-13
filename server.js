@@ -17,18 +17,20 @@ import {
   sendFile,
   serializedCookie,
 } from './server/http-util.js';
-import { readZip } from './server/zip.js';
 import { createAuth, loadOrCreateSecret } from './server/auth.js';
 import { createActivityLog } from './server/activity.js';
 import { createAdminService } from './server/admin.js';
 import { createProfileService } from './server/profile-store.js';
 import { createLocalBooksService, normalizeBookPatch } from './server/local-books.js';
 import { createSiteConfig } from './server/site-config.js';
-import { extractEpubMeta, parseSeriesFromTitle, sha256Buffer } from './server/epub-meta.js';
-import { parseEpubToDisk, assetMimeType, padChapterIndex } from './server/chapter-parser.js';
-import { ensureCoverThumb, clearCoverThumbs, normalizeCoverWidth } from './server/cover-thumbs.js';
+import { sha256Buffer } from './server/epub-meta.js';
+import { parseEpubToDisk } from './server/chapter-parser.js';
+import { clearCoverThumbs } from './server/cover-thumbs.js';
 import { extractToc } from './server/toc.js';
 import { createProgressStore } from './server/progress-store.js';
+import { createBooksRoutes } from './server/routes/books.js';
+import { createProgressRoutes } from './server/routes/progress.js';
+import { createStaticRoutes } from './server/routes/static.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(ROOT, 'public');
@@ -54,25 +56,6 @@ const {
   purgeProgressForBook,
 } = createProgressStore({ progressDir: PROGRESS_DIR });
 
-// Browser/CDN cache policy for the static shell. HTML and sw.js must stay
-// fresh so a deploy is picked up immediately; versionless JS/CSS must also
-// revalidate (the service worker owns long-lived offline caching) so a CDN
-// edge can never keep serving a previous deploy for an hour; fonts and images
-// rarely change and can be cached for a week.
-function staticCacheControl(pathname) {
-  if (pathname === '/' || pathname.endsWith('.html') || pathname === '/sw.js') return 'no-cache';
-  if (pathname === '/manifest.webmanifest') return 'public, max-age=86400';
-  if (pathname.startsWith('/js/') || pathname.startsWith('/css/')) return 'no-cache';
-  if (
-    pathname.startsWith('/vendor/') ||
-    pathname.startsWith('/fonts/') ||
-    pathname.startsWith('/branding/') ||
-    pathname.startsWith('/assets/')
-  ) {
-    return 'public, max-age=604800';
-  }
-  return 'no-cache';
-}
 const STARTED_AT = Date.now();
 const activityLog = createActivityLog({ file: ACTIVITY_FILE });
 const RECENT_ERRORS = [];
@@ -278,7 +261,7 @@ async function deleteBookById(id) {
   if (library.length === before) return null;
   await saveLibrary();
   const cleaned = await purgeProgressForBook(id);
-  tocMemory.delete(id);
+  booksRoutes.invalidateTocMemory(id);
   await fsp.rm(path.join(EPUB_DIR, `${id}.epub`), { force: true });
   await fsp.rm(path.join(COVER_DIR, `${id}.jpg`), { force: true });
   await fsp.rm(path.join(TOC_CACHE_DIR, `${id}.json`), { force: true });
@@ -471,13 +454,39 @@ const moduleCtx = {
   dataDir: DATA,
 };
 
-function isPrivateBookResponse(book) {
-  return book?.hidden === true || siteConfig.getConfig().inviteGateEnabled === true;
-}
+const booksRoutes = createBooksRoutes({
+  epubDir: EPUB_DIR,
+  coverDir: COVER_DIR,
+  parsedDir: PARSED_DIR,
+  cacheDir: CACHE_DIR,
+  tocCacheDir: TOC_CACHE_DIR,
+  uploadLimitBytes: UPLOAD_LIMIT_BYTES,
+  readLib: () => library,
+  saveLibrary,
+  storeBook,
+  writeCover,
+  deleteBookById,
+  patchPublicBook,
+  scheduleParseAndWarm,
+  ensureReader,
+  loadProgress,
+  withProgress,
+  siteConfig,
+  auth,
+  localBooksService,
+  activityLog,
+});
 
-function bookCacheControl(book, publicPolicy) {
-  return isPrivateBookResponse(book) ? 'private, no-store' : publicPolicy;
-}
+const progressRoutes = createProgressRoutes({
+  ensureReader,
+  loadProgress,
+  saveProgress,
+});
+
+const staticRoutes = createStaticRoutes({
+  publicDir: PUB,
+  buildId: BUILD_ID,
+});
 
 async function loadOptionalModule(entry) {
   if (optionalCache.has(entry.name)) return optionalCache.get(entry.name);
@@ -534,42 +543,6 @@ function isProtectedWrite(method, pathname) {
   );
 }
 
-/* ---------------- EPUB 目录解析 + data/cache/toc 缓存 ---------------- */
-
-const tocMemory = new Map(); // bookId -> { stamp, source, chapters }
-
-async function loadTocCacheFile(bookId, st) {
-  const file = path.join(TOC_CACHE_DIR, `${bookId}.json`);
-  try {
-    const record = JSON.parse(await fsp.readFile(file, 'utf8'));
-    if (
-      record &&
-      record.bookId === bookId &&
-      record.size === st.size &&
-      record.mtimeMs === Math.floor(st.mtimeMs) &&
-      Array.isArray(record.chapters)
-    ) {
-      return record;
-    }
-  } catch {
-    /* 缓存缺失/损坏：重新解析 */
-  }
-  return null;
-}
-
-async function saveTocCacheFile(bookId, st, source, chapters) {
-  const record = {
-    bookId,
-    size: st.size,
-    mtimeMs: Math.floor(st.mtimeMs),
-    source,
-    parsedAt: Date.now(),
-    chapters,
-  };
-  await atomicWrite(path.join(TOC_CACHE_DIR, `${bookId}.json`), JSON.stringify(record), 'utf8');
-  return record;
-}
-
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -622,398 +595,14 @@ const server = http.createServer(async (req, res) => {
       return await fontService.handle(req, res, pathname, url);
     }
 
-    if (pathname === '/api/library' && req.method === 'GET') {
-      if (!siteConfig.requireAccess(req, res)) return;
-      const readerId = ensureReader(req, res);
-      const progress = await loadProgress(readerId);
-      const books = library.filter((b) => b.hidden !== true).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-      return json(res, 200, { books: withProgress(books, progress), reader: readerId });
-    }
+    if (await booksRoutes.handle(req, res, url, pathname)) return;
 
-    if (pathname === '/api/books' && req.method === 'POST') {
-      const rawTitle = (url.searchParams.get('title') || '').trim().slice(0, 120);
-      const rawAuthor = (url.searchParams.get('author') || '').trim().slice(0, 80);
-      const rawSeries = (url.searchParams.get('series') || '').trim().slice(0, 80);
-      const rawVolume = (url.searchParams.get('volume') || '').trim().slice(0, 40);
-      const rawSummary = (url.searchParams.get('summary') || '').trim().slice(0, 2000);
-      const extractMetaFlag = url.searchParams.get('extractMeta') === '1' || !rawTitle;
-      const skipDuplicate = url.searchParams.get('skipDuplicate') === '1';
-      const autoSeriesFlag = url.searchParams.get('autoSeries') === '1';
-      const body = await readBody(req, UPLOAD_LIMIT_BYTES);
-      if (!body.length) return json(res, 400, { error: 'empty body' });
-      if (body.subarray(0, 2).toString() !== 'PK') return json(res, 400, { error: 'not an epub/zip' });
-      const hash = sha256Buffer(body);
-      if (skipDuplicate) {
-        const existing = library.find((b) => b.sha256 === hash);
-        if (existing) return json(res, 200, { ...existing, duplicate: true });
-      }
-      let title = rawTitle || '未命名书籍';
-      let author = rawAuthor || '佚名';
-      let summary = rawSummary;
-      let coverBuffer = null;
-      if (extractMetaFlag) {
-        const meta = extractEpubMeta(body, rawTitle);
-        if (meta.ok) {
-          if (!rawTitle && meta.title) title = meta.title;
-          if (!rawAuthor && meta.author) author = meta.author;
-          if (!rawSummary && meta.summary) summary = meta.summary;
-          if (meta.coverBuffer) coverBuffer = meta.coverBuffer;
-        }
-      }
-      let series = rawSeries;
-      let volume = rawVolume;
-      if (!series && autoSeriesFlag) {
-        const parsed = parseSeriesFromTitle(title);
-        series = parsed.series;
-        if (!volume) volume = parsed.volume;
-      }
-      const book = await storeBook({
-        title,
-        author,
-        summary,
-        series,
-        volume,
-        buffer: body,
-        hasCover: Boolean(coverBuffer),
-        sha256: hash,
-      });
-      if (coverBuffer) await writeCover(book.id, coverBuffer);
-      activityLog.append({
-        type: 'import',
-        source: 'upload',
-        title: book.title,
-        author: book.author,
-        series: book.series || '',
-        volume: book.volume || '',
-        detail: 'EPUB 直接上传入库',
-        meta: { id: book.id, size: book.size },
-      });
-      return json(res, 200, book);
-    }
-
-    const parsedMatch = pathname.match(
-      /^\/api\/books\/([A-Za-z0-9-]{8,64})\/(structure|ch\/(\d{1,5})|assets\/([a-f0-9]{16,40}\.[a-z0-9]{2,5}))$/
-    );
-    if (parsedMatch && (req.method === 'GET' || req.method === 'HEAD')) {
-      const [, id, sub, chIdxStr, assetName] = parsedMatch;
-      if (!siteConfig.requireAccess(req, res)) return;
-      const book = library.find((b) => b.id === id);
-      if (!book) return json(res, 404, { error: 'not found' });
-      if (book.hidden === true && !auth.isAdmin(req)) return json(res, 404, { error: 'not found' });
-
-      if (sub === 'structure') {
-        const metaFile = path.join(PARSED_DIR, id, 'meta.json');
-        if (!fs.existsSync(metaFile)) {
-          // 首次点开未解析的老书时，顺手在后台触发预解析，保证下次秒开
-          scheduleParseAndWarm(book);
-          return json(res, 404, { error: 'not parsed' });
-        }
-        return await sendFile(res, metaFile, {
-          type: 'application/json; charset=utf-8',
-          cache: bookCacheControl(book, 'no-cache'),
-        });
-      }
-      if (chIdxStr !== undefined) {
-        const chFile = path.join(PARSED_DIR, id, 'ch', `${padChapterIndex(chIdxStr)}.json`);
-        if (!fs.existsSync(chFile)) return json(res, 404, { error: 'chapter not found' });
-        const hasVersion = Boolean((url.searchParams.get('v') || '').trim());
-        return await sendFile(res, chFile, {
-          type: 'application/json; charset=utf-8',
-          cache: bookCacheControl(book, hasVersion ? 'public, max-age=31536000, immutable' : 'public, max-age=3600'),
-        });
-      }
-      if (assetName) {
-        const assetFile = path.join(PARSED_DIR, id, 'assets', assetName);
-        if (!fs.existsSync(assetFile)) return json(res, 404, { error: 'asset not found' });
-        return await sendFile(res, assetFile, {
-          type: assetMimeType(assetName),
-          cache: bookCacheControl(book, 'public, max-age=31536000, immutable'),
-        });
-      }
-    }
-
-    const bookMatch = pathname.match(/^\/api\/books\/([A-Za-z0-9-]{8,64})(?:\/(cover|file|toc|reparse))?$/);
-    if (bookMatch) {
-      const [, id, part] = bookMatch;
-
-      // Private local books live under the reader's wk_profile identity, not
-      // the admin-managed public library. A local id is recognizable without
-      // touching another profile's files (the owner uuid is embedded), so a
-      // non-owner gets a deterministic 403 while an admin without that profile
-      // still cannot read the book.
-      if (!part && req.method === 'PATCH') {
-        if (localBooksService.isLocalBookId(id)) {
-          return await localBooksService.handleBooksPatch(req, res, id);
-        }
-        if (!auth.requireAdmin(req, res)) return;
-        const target = library.find((b) => b.id === id);
-        if (!target) return json(res, 404, { error: 'not found' });
-        return await patchPublicBook(req, res, target);
-      }
-
-      const isGetLike = req.method === 'GET' || req.method === 'HEAD';
-      if (isGetLike && !siteConfig.requireAccess(req, res)) return;
-      const book = library.find((b) => b.id === id);
-      if (!book) return json(res, 404, { error: 'not found' });
-      if (isGetLike && book.hidden === true && !auth.isAdmin(req)) {
-        return json(res, 404, { error: 'not found' });
-      }
-
-      if (!part && isGetLike) return json(res, 200, book);
-      if (!part && req.method === 'DELETE') {
-        const result = await deleteBookById(id);
-        return json(res, 200, { ok: true, progressEntriesRemoved: result?.progressEntriesRemoved || 0 });
-      }
-
-      if (part === 'file' && isGetLike) {
-        const file = path.join(EPUB_DIR, `${id}.epub`);
-        if (!fs.existsSync(file)) return json(res, 404, { error: 'file missing' });
-        return await sendFile(res, file, {
-          type: 'application/epub+zip',
-          cache: bookCacheControl(book, 'public, max-age=3600'),
-        });
-      }
-
-      if (part === 'file' && (req.method === 'PUT' || req.method === 'POST')) {
-        const refreshCover = url.searchParams.get('refreshCover') === '1';
-        const refreshMeta = url.searchParams.get('refreshMeta') === '1';
-        const body = await readBody(req, UPLOAD_LIMIT_BYTES);
-        if (!body.length) return json(res, 400, { error: 'empty body' });
-        if (body.subarray(0, 2).toString() !== 'PK') return json(res, 400, { error: 'not an epub/zip' });
-        const hash = sha256Buffer(body);
-        await atomicWrite(path.join(EPUB_DIR, `${id}.epub`), body);
-        book.size = body.length;
-        book.sha256 = hash;
-        book.updatedAt = Date.now();
-
-        let coverUpdated = false;
-        let metaUpdated = false;
-        if (refreshCover || refreshMeta) {
-          const meta = extractEpubMeta(body, book.title);
-          if (meta.ok) {
-            if (refreshMeta) {
-              if (meta.title) {
-                book.title = meta.title;
-                metaUpdated = true;
-              }
-              if (meta.author) {
-                book.author = meta.author;
-                metaUpdated = true;
-              }
-              if (meta.summary) {
-                book.summary = meta.summary;
-                metaUpdated = true;
-              }
-            }
-            if (refreshCover && meta.coverBuffer) {
-              await writeCover(book.id, meta.coverBuffer);
-              book.hasCover = true;
-              coverUpdated = true;
-            }
-          }
-        }
-
-        tocMemory.delete(id);
-        await fsp.rm(path.join(TOC_CACHE_DIR, `${id}.json`), { force: true });
-        await fsp.rm(path.join(PARSED_DIR, id), { recursive: true, force: true });
-        await clearCoverThumbs(CACHE_DIR, id);
-        await saveLibrary();
-        scheduleParseAndWarm(book, body);
-
-        activityLog.append({
-          type: 'import',
-          source: 'replace',
-          title: book.title,
-          author: book.author,
-          series: book.series || '',
-          volume: book.volume || '',
-          detail: `替换 EPUB 文件（保留进度，${coverUpdated ? '已更新封面' : '保留原封面'}）`,
-          meta: { id: book.id, size: book.size },
-        });
-        return json(res, 200, { ok: true, book, size: body.length, coverUpdated, metaUpdated });
-      }
-
-      if (part === 'reparse' && req.method === 'POST') {
-        const file = path.join(EPUB_DIR, `${id}.epub`);
-        if (!fs.existsSync(file)) return json(res, 404, { error: 'file missing' });
-        const body = await fsp.readFile(file);
-        tocMemory.delete(id);
-        await fsp.rm(path.join(TOC_CACHE_DIR, `${id}.json`), { force: true });
-        await fsp.rm(path.join(PARSED_DIR, id), { recursive: true, force: true });
-        scheduleParseAndWarm(book, body);
-        return json(res, 200, { ok: true, id });
-      }
-
-      if (part === 'toc' && isGetLike) {
-        const file = path.join(EPUB_DIR, `${id}.epub`);
-        let st;
-        try {
-          st = await fsp.stat(file);
-        } catch {
-          return json(res, 404, { error: 'file missing' });
-        }
-        if (!st.isFile()) return json(res, 404, { error: 'file missing' });
-        const stamp = `${st.size}:${Math.floor(st.mtimeMs)}`;
-
-        let cached = null;
-        let cacheHit = false;
-        const hot = tocMemory.get(id);
-        if (hot && hot.stamp === stamp) {
-          cached = hot;
-          cacheHit = true;
-        } else {
-          const disk = await loadTocCacheFile(id, st);
-          if (disk) {
-            cached = { stamp, source: disk.source, chapters: disk.chapters };
-            tocMemory.set(id, cached);
-            cacheHit = true;
-          }
-        }
-
-        if (!cached) {
-          const started = Date.now();
-          let parsed;
-          try {
-            const buffer = await fsp.readFile(file);
-            const entries = readZip(buffer, {
-              maxEntries: 6000,
-              maxEntryBytes: 64 * 1024 * 1024,
-              maxTotalBytes: 180 * 1024 * 1024,
-            });
-            parsed = extractToc(entries);
-          } catch (error) {
-            console.error('[toc]', id, '解析失败:', error?.message || error);
-            return json(res, 422, { error: `EPUB 目录解析失败：${error?.message || error}` });
-          }
-          if (!parsed.chapters.length) return json(res, 422, { error: 'EPUB 目录为空' });
-          cached = { stamp, source: parsed.source, chapters: parsed.chapters };
-          tocMemory.set(id, cached);
-          await saveTocCacheFile(id, st, parsed.source, parsed.chapters);
-          console.log(
-            `[toc] ${id} parsed source=${parsed.source} chapters=${parsed.chapters.length} ${Date.now() - started}ms`
-          );
-        } else {
-          console.log(`[toc] ${id} cache hit chapters=${cached.chapters.length}`);
-        }
-
-        const tocPrivate = isPrivateBookResponse(book);
-        return json(
-          res,
-          200,
-          {
-            bookId: id,
-            source: cached.source,
-            chapters: cached.chapters,
-            cached: cacheHit,
-          },
-          {
-            'x-toc-cache': cacheHit ? 'hit' : 'miss',
-            ...(tocPrivate ? {} : { 'cache-control': 'public, max-age=86400' }),
-          },
-          { cacheable: !tocPrivate }
-        );
-      }
-
-      if (part === 'cover' && req.method === 'POST') {
-        const body = await readBody(req, 12 * 1024 * 1024);
-        if (!body.length) return json(res, 400, { error: 'empty' });
-        await atomicWrite(path.join(COVER_DIR, `${id}.jpg`), body);
-        await clearCoverThumbs(CACHE_DIR, id);
-        book.hasCover = true;
-        await saveLibrary();
-        return json(res, 200, { ok: true, size: body.length });
-      }
-
-      if (part === 'cover' && req.method === 'DELETE') {
-        // "恢复自动封面": drop the user-provided cover, keep the book.
-        await fsp.rm(path.join(COVER_DIR, `${id}.jpg`), { force: true });
-        await clearCoverThumbs(CACHE_DIR, id);
-        if (book.hasCover) {
-          book.hasCover = false;
-          await saveLibrary();
-        }
-        return json(res, 200, { ok: true });
-      }
-
-      if (part === 'cover' && isGetLike) {
-        const file = path.join(COVER_DIR, `${id}.jpg`);
-        if (!fs.existsSync(file)) return json(res, 404, { error: 'no cover' });
-        const width = normalizeCoverWidth(url.searchParams.get('w'));
-        if (width) {
-          const thumb = await ensureCoverThumb({ id, width, srcFile: file, cacheDir: CACHE_DIR }).catch((error) => {
-            console.error('[cover-thumb]', id, error?.message || error);
-            return null;
-          });
-          if (thumb)
-            return await sendFile(res, thumb, {
-              cache: bookCacheControl(book, 'public, max-age=86400'),
-              type: 'image/webp',
-            });
-        }
-        return await sendFile(res, file, {
-          cache: bookCacheControl(book, 'public, max-age=86400'),
-          type: 'image/jpeg',
-        });
-      }
-    }
-
-    const progMatch = pathname.match(/^\/api\/progress\/([A-Za-z0-9-]{8,64})$/);
-    if (progMatch) {
-      const id = progMatch[1];
-      if (req.method === 'GET') {
-        const readerId = ensureReader(req, res);
-        const all = await loadProgress(readerId);
-        return json(res, 200, all[id] || {});
-      }
-      if (req.method === 'PUT' || req.method === 'POST') {
-        const readerId = ensureReader(req, res);
-        const body = await readJsonBody(req);
-        const cfi = typeof body.cfi === 'string' ? body.cfi.slice(0, 500) : '';
-        const percent = Number(body.percent);
-        const knownUpdatedAt = Number(body.knownUpdatedAt || 0);
-        const force = body.force === true;
-        if (!cfi) return json(res, 400, { error: 'cfi required' });
-        const result = await saveProgress(readerId, id, cfi, Number.isFinite(percent) ? percent : 0, {
-          knownUpdatedAt,
-          force,
-        });
-        if (result?.stale) return json(res, 200, { ok: false, stale: true, progress: result.progress });
-        return json(res, 200, { ok: true, updatedAt: result?.progress?.updatedAt || Date.now() });
-      }
-    }
+    if (await progressRoutes.handle(req, res, pathname)) return;
 
     // Optional TTS/Cloud modules registered by sibling tracks.
     if (await handleOptionalModules(req, res, url)) return;
 
-    // static
-    const rel =
-      pathname === '/' ? '/index.html' : pathname === '/admin' || pathname === '/admin/' ? '/admin.html' : pathname;
-    const file = path.normalize(path.join(PUB, rel));
-    if (!file.startsWith(PUB + path.sep) && file !== PUB) return json(res, 403, { error: 'forbidden' });
-    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) return json(res, 404, { error: 'not found' });
-    // sw.js：注入本次构建号，保证每次部署 SW 内容都变化（浏览器才会更新 SW）。
-    if (pathname === '/sw.js') {
-      const src = fs.readFileSync(file, 'utf8').replace(/__BUILD_ID__/g, BUILD_ID);
-      res.writeHead(200, {
-        'Content-Type': 'text/javascript; charset=utf-8',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'CDN-Cache-Control': 'no-store',
-        Pragma: 'no-cache',
-      });
-      return res.end(src);
-    }
-    // index.html / read.html：注入当前 BUILD_ID，供前端自动比对 /api/health 并在命中旧缓存时自清重载。
-    if (rel === '/index.html' || rel === '/read.html' || rel === '/admin.html') {
-      const html = fs.readFileSync(file, 'utf8').replace(/__BUILD_ID__/g, BUILD_ID);
-      res.writeHead(200, {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'CDN-Cache-Control': 'no-store',
-        Pragma: 'no-cache',
-      });
-      return res.end(html);
-    }
-    return await sendFile(res, file, { cache: staticCacheControl(pathname) });
+    return await staticRoutes.handle(req, res, pathname);
   } catch (err) {
     console.error('[error]', req.method, pathname, err?.message || err);
     recordServerError(req.method, pathname, err?.message || err);
