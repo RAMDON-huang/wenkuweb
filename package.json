@@ -19,7 +19,8 @@
     "check:sw": "node tools/check-sw-precache.mjs",
     "check:hygiene": "node tools/check-hygiene.mjs",
     "check:version": "node tools/check-version.mjs",
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"server/**\" --test-coverage-include=\"public/js/**\" --test-coverage-lines=33 \"test/*.test.mjs\"",
     "check": "npm run check:hygiene && npm run check:version && npm run check:sw && npm test",
     "test:e2e": "node --test test/e2e-smoke.spec.mjs test/e2e-local-shelf.spec.mjs"
   },
