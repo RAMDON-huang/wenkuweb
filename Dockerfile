@@ -5,10 +5,15 @@ ENV NODE_ENV=production \
     PORT=4321 \
     DATA_DIR=/app/data
 
-# PDF 文本抽取优先用 poppler；其它格式走零依赖内置解析
+# PDF 文本抽取优先用 poppler；同步应用 Debian 安全更新，并移除生产运行时不需要的 npm/yarn/corepack 以缩小镜像并消除其自带依赖漏洞
 RUN apt-get update \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends poppler-utils webp \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+           /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY package.json server.js docker-entrypoint.sh ./
 COPY server ./server

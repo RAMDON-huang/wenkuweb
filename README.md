@@ -27,6 +27,42 @@
 
 ---
 
+## 界面预览
+
+### 电脑端（桌面浏览器）
+
+| 发现首页 · 3D 竖脊书架 | 图书详情与章节目录 |
+| :---: | :---: |
+| ![发现首页 3D 书架](docs/screenshots/home-desktop.png) | ![图书详情页](docs/screenshots/detail-desktop.png) |
+
+| 日间双页对开阅读 | 夜间护眼与阅读工具栏 |
+| :---: | :---: |
+| ![日间双页阅读器](docs/screenshots/reader-day-desktop.png) | ![夜间阅读器与工具栏](docs/screenshots/reader-night-desktop.png) |
+
+<details>
+<summary>点击展开：独立管理后台 <code>/admin</code> 预览</summary>
+
+![独立管理后台](docs/screenshots/admin-desktop.png)
+
+</details>
+
+### 手机端（移动端自适应）
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/home-mobile.png" width="280" alt="手机端首页 3D 书架" /><br />
+      <sub><b>手机端首页 · 3D 书架</b></sub>
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/reader-mobile.png" width="280" alt="手机端阅读器" /><br />
+      <sub><b>手机端沉浸阅读</b></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 核心功能
 
 | 模块 | 当前已实现能力 |
