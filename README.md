@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/RAMDON-huang/wenkuweb/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMDON-huang/wenkuweb/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/RAMDON-huang/wenkuweb?label=release)](https://github.com/RAMDON-huang/wenkuweb/releases)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![Node.js >= 22](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](package.json)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-success.svg)](package.json)
 
@@ -254,4 +254,4 @@ npm run test:visual
 - 后续路线图：[`docs/ROADMAP.md`](docs/ROADMAP.md)
 - 更新日志：[`CHANGELOG.md`](CHANGELOG.md)
 - 贡献指南 / 安全策略 / 行为准则：[`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
-- 开源许可证：[`GPL-3.0-or-later`](LICENSE)
+- 源码许可协议：[`MITNC-1.0`（MIT + NO CLAUDE License）](LICENSE)

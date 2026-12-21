@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢参与 WenkuWeb 的维护与改进。本项目基于 **GPL-3.0-or-later** 开源，坚持**零外部运行时依赖**（原生 Node.js 22+ ESM + 原生前端 ESM/CSS）。
+感谢参与 WenkuWeb 的维护与改进。本项目采用 **MITNC-1.0（MIT + NO CLAUDE License）** 源码许可协议，坚持**零外部运行时依赖**（原生 Node.js 22+ ESM + 原生前端 ESM/CSS）。
 
 架构说明见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（历史阶段验收记录归档于 [`docs/archive/`](docs/archive/)）。
 

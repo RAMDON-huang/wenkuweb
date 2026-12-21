@@ -18,7 +18,7 @@
 
 ## ADR-003：采用 GPL-3.0-or-later 开源协议
 
-- **状态**：已采纳
+- **状态**：已被 ADR-005 取代
 - **背景**：项目希望保持自由开源并防止闭源套壳分发。
 - **决策**：全仓库使用 `GPL-3.0-or-later`，并在 `public/vendor/THIRD-PARTY-NOTICES.md` 声明附带的第三方前端静态库许可。
 
@@ -27,3 +27,10 @@
 - **状态**：已采纳（v0.9.7 起）
 - **背景**：随着代码规模扩大，需要统一的代码风格、静态缺陷拦截和类型提示，但不能破坏 ADR-001 的零运行时依赖原则。
 - **决策**：仅在 `devDependencies` 中引入 `@biomejs/biome`、`typescript` 和 `@types/node`（生产镜像 `Dockerfile` 完全不安装 `node_modules`）。通过 `biome.json` 统一格式与 lint 规则，通过 `tsconfig.server.json`（`allowJs` + `checkJs` + JSDoc）在不改写为 `.ts` 的前提下为服务端提供静态类型校验。
+
+## ADR-005：切换为 MITNC-1.0（MIT + NO CLAUDE License）源码可用协议
+
+- **状态**：已采纳
+- **背景**：项目希望面向普通开发者、个人与第三方团队采用更宽松的 MIT 风格授权，同时明确排除 Anthropic, PBC 及其关联方、爬虫与训练/评估流水线的使用权限。
+- **决策**：根目录 `LICENSE` 切换为 `MITNC-1.0`（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`），`package.json` 按 npm 规范声明 `"license": "SEE LICENSE IN LICENSE"`，`public/vendor/THIRD-PARTY-NOTICES.md` 保持完整以保留第三方前端静态库的原始上游许可声明。
+- **权衡**：`MITNC-1.0` 属于源码可用（Source-available）自定义协议，而非 OSI 认证开源协议，GitHub 将其标识为 `Other` / custom license。

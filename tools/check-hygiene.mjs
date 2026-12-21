@@ -3,7 +3,7 @@
  * 开源基座卫生与脱敏门禁校验（M1 + M3 回归测试）
  * 校验项：
  * 1. 根目录必备开源文件（LICENSE、.gitignore、.env.example）存在且包含关键条目
- * 2. package.json 元信息（非 private、license=GPL-3.0-or-later、engines.node>=22.0.0）
+ * 2. package.json 元信息（非 private、license=SEE LICENSE IN LICENSE、engines.node>=22.0.0）
  * 3. 个人 NAS 补丁说明（LOCAL-CHANGES-*.md、NOTES-PATCHES.md）已移除
  * 4. 公开配置、文档、脚本与运行时代码不含个人部署路径/域名及硬编码第三方盗版/网盘源残留
  */
@@ -25,8 +25,11 @@ if (!fs.existsSync(licensePath)) {
   failures.push('missing LICENSE in repository root');
 } else {
   const lic = fs.readFileSync(licensePath, 'utf8');
-  check(lic.includes('GNU GENERAL PUBLIC LICENSE'), 'LICENSE missing GNU GENERAL PUBLIC LICENSE header');
-  check(lic.includes('Version 3, 29 June 2007'), 'LICENSE missing GPL Version 3 header');
+  check(lic.includes('MIT + NO CLAUDE License (MITNC-1.0)'), 'LICENSE missing MITNC-1.0 header');
+  check(
+    lic.includes('SPDX-License-Identifier: LicenseRef-MITNC-1.0'),
+    'LICENSE missing LicenseRef-MITNC-1.0 SPDX header'
+  );
 }
 
 // 2. .gitignore
@@ -73,8 +76,8 @@ const pkgPath = path.join(ROOT, 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
 check(pkg.private !== true, 'package.json must not have "private": true for open-source release');
 check(
-  pkg.license === 'GPL-3.0-or-later',
-  `package.json license expected "GPL-3.0-or-later", got ${JSON.stringify(pkg.license)}`
+  pkg.license === 'SEE LICENSE IN LICENSE',
+  `package.json license expected "SEE LICENSE IN LICENSE", got ${JSON.stringify(pkg.license)}`
 );
 check(
   pkg.engines?.node === '>=22.0.0',
