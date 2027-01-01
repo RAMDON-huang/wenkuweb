@@ -26,9 +26,9 @@
     "test:visual": "node --test test/e2e-visual.spec.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.12",
     "@types/node": "22.20.8",
-    "playwright": "1.55.1",
+    "playwright": "1.66.1",
     "typescript": "5.9.3"
   }
 }
